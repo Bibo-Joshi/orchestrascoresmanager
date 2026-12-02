@@ -76,7 +76,11 @@ final class AdminControllerTest extends TestCase {
 		$response = $this->controller->getAvailableScoreFields();
 
 		$this->assertInstanceOf(DataResponse::class, $response);
-		$this->assertSame(['fields' => $fields], $response->getData());
+		$this->assertEquals(['fields' => (object)$fields], $response->getData());
+		$this->assertSame(
+			json_encode(['fields' => (object)$fields], JSON_THROW_ON_ERROR),
+			json_encode($response->getData(), JSON_THROW_ON_ERROR),
+		);
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 
@@ -95,7 +99,11 @@ final class AdminControllerTest extends TestCase {
 		$response = $this->controller->postAvailableScoreFields($fields);
 
 		$this->assertInstanceOf(DataResponse::class, $response);
-		$this->assertSame(['fields' => $fields], $response->getData());
+		$this->assertEquals(['fields' => (object)$fields], $response->getData());
+		$this->assertSame(
+			json_encode(['fields' => (object)$fields], JSON_THROW_ON_ERROR),
+			json_encode($response->getData(), JSON_THROW_ON_ERROR),
+		);
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 

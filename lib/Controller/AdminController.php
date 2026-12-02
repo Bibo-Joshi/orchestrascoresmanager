@@ -63,13 +63,14 @@ class AdminController extends OCSController {
 	 * Get the explicitly configured availability of score fields
 	 *
 	 * @return DataResponse<Http::STATUS_OK, array{fields: array<string, bool>}, array{}> Current settings
+	 * @psalm-return DataResponse<Http::STATUS_OK, array{fields: \stdClass}, array{}>
 	 *
 	 * 200: Successful response with the score field availability settings
 	 */
 	#[ApiRoute(verb: 'GET', url: '/admin/availableScoreFields')]
 	public function getAvailableScoreFields(): DataResponse {
 		return new DataResponse([
-			'fields' => $this->configService->getAvailableScoreFields(),
+			'fields' => (object)$this->configService->getAvailableScoreFields(),
 		]);
 	}
 
@@ -80,6 +81,7 @@ class AdminController extends OCSController {
 	 *
 	 * @param array<string, bool> $fields Explicit field availability settings
 	 * @return DataResponse<Http::STATUS_OK, array{fields: array<string, bool>}, array{}> Updated settings
+	 * @psalm-return DataResponse<Http::STATUS_OK, array{fields: \stdClass}, array{}>
 	 * @throws OCSBadRequestException If input validation fails
 	 *
 	 * 200: Successful update of settings
@@ -115,7 +117,7 @@ class AdminController extends OCSController {
 		$this->configService->setAvailableScoreFields($fields);
 
 		return new DataResponse([
-			'fields' => $this->configService->getAvailableScoreFields(),
+			'fields' => (object)$this->configService->getAvailableScoreFields(),
 		]);
 	}
 }
