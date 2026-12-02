@@ -49,4 +49,25 @@ class ConfigService {
 		return in_array($groupId, $allowedGroups, true);
 	}
 
+	/**
+	 * Get the explicitly configured availability of score fields.
+	 *
+	 * Fields without an explicit setting are available by default.
+	 *
+	 * @return array<string, bool>
+	 */
+	public function getAvailableScoreFields(): array {
+		/** @var array<string, bool> */
+		return $this->appConfig->getAppValueArray('available_score_fields');
+	}
+
+	/**
+	 * Set the explicitly configured availability of score fields.
+	 *
+	 * @param array<string, bool> $fields
+	 */
+	public function setAvailableScoreFields(array $fields): void {
+		$this->appConfig->setAppValueArray('available_score_fields', $fields);
+	}
+
 }

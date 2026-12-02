@@ -43,3 +43,26 @@ export interface AdminPostEditGroupsData {
     };
   };
 }
+
+export interface AdminGetAvailableScoreFieldsData {
+  ocs: {
+    meta: OCSMeta;
+    data: {
+      fields: Record<string, boolean>;
+    };
+  };
+}
+
+export interface AdminPostAvailableScoreFieldsPayload {
+  /** Explicit field availability settings */
+  fields: Record<string, boolean>;
+}
+
+export interface AdminPostAvailableScoreFieldsData {
+  ocs: {
+    meta: OCSMeta;
+    data: {
+      fields: Record<string, boolean>;
+    };
+  };
+}
