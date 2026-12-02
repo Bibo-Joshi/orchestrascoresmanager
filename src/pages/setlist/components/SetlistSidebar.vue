@@ -152,6 +152,7 @@ const nameEditable = ref(false)
 const isSaving = ref(false)
 const isSavingError = ref(false)
 const isInitializing = ref(false)
+let formEditVersion = 0
 
 interface FormData {
 	title: string
@@ -236,6 +237,7 @@ async function initializeFormData() {
 		return
 	}
 
+	const initialEditVersion = formEditVersion
 	await folderCollectionsStore.initialize()
 	await loadInactiveSelectedVersion(setlist.folderCollectionVersionId)
 	if (props.editable) {
@@ -245,7 +247,7 @@ async function initializeFormData() {
 		return
 	}
 
-	if (debouncedSave.pending()) {
+	if (formEditVersion !== initialEditVersion) {
 		// Keep unsaved user edits made while loading
 		return
 	}
@@ -298,6 +300,7 @@ watch(
 		if (isInitializing.value) {
 			return
 		}
+		formEditVersion++
 		debouncedSave()
 	},
 	{ deep: true },
@@ -364,6 +367,13 @@ async function handleSave() {
 				defaultTemplateId: formData.value.defaultTemplateId,
 			})
 			isSavingError.value = false
+
+			formData.value.defaultModerationTimeStr = defaultModerationDuration !== null
+				? formatDurationHHMMSS(defaultModerationDuration)
+				: ''
+			formData.value.durationStr = duration !== null
+				? formatDurationHHMM(duration)
+				: ''
 		},
 		t('Failed to update setlist: '),
 		() => {
