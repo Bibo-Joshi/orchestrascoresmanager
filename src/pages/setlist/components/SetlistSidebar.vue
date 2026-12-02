@@ -112,7 +112,7 @@ import type { Setlist } from '@/api/generated/openapi/data-contracts'
 
 import { showError } from '@nextcloud/dialogs'
 import debounce from 'lodash.debounce'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import NcAppSidebar from '@nextcloud/vue/components/NcAppSidebar'
 import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -151,7 +151,8 @@ const { buttonSize } = useBreakpoints()
 const nameEditable = ref(false)
 const isSaving = ref(false)
 const isSavingError = ref(false)
-const skipNextSave = ref(false)
+const isInitializing = ref(false)
+let formEditVersion = 0
 
 interface FormData {
 	title: string
@@ -162,6 +163,7 @@ interface FormData {
 	defaultTemplateId: number | null
 	isDraft: boolean
 	isPublished: boolean
+	folderCollectionVersionId: number | null
 }
 
 const formData = ref<FormData>({
@@ -173,43 +175,58 @@ const formData = ref<FormData>({
 	defaultTemplateId: null,
 	isDraft: false,
 	isPublished: false,
+	folderCollectionVersionId: null,
 })
 
-const selectedFolderCollectionVersion = ref<{ label: string, value: number | null } | null>(null)
-const folderCollectionVersionOptions = ref<Array<{ label: string, value: number | null }>>([])
+type FolderCollectionVersionOption = { label: string, value: number | null }
+
+// Selected version that is no longer the active one of its collection
+const inactiveSelectedVersion = ref<{ id: number, folderCollectionId: number, validFrom: string } | null>(null)
 
 /**
- * Get active folder collection versions for the dropdown
- *
- * @param selectedID - The currently selected folder collection version ID (if any) to ensure it's included in options
- * @return An array of options for the folder collection version select dropdown
+ * Options for the folder collection version select: active versions, plus the
+ * currently selected inactive version. Reactive, so it updates once the store loads.
  */
-async function getFolderCollectionVersionOptions(selectedID: number | null = null) {
-	const options: Array<{ label: string, value: number | null }> = []
+const folderCollectionVersionOptions = computed<FolderCollectionVersionOption[]>(() => {
+	const options: FolderCollectionVersionOption[] = folderCollectionsStore.folderCollectionsSorted
+		.filter((collection) => collection.activeVersionId)
+		.map((collection) => ({ label: collection.title, value: collection.activeVersionId }))
 
-	for (const collection of folderCollectionsStore.folderCollectionsSorted) {
-		if (collection.activeVersionId) {
-			options.push({
-				label: collection.title,
-				value: collection.activeVersionId,
-			})
-		}
-	}
-
-	if (selectedID && !options.some((opt) => opt.value === selectedID)) {
-		// If the currently selected version is not in the options, add it
-		const fcv = (await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(selectedID)).data.ocs.data
-		const fc = folderCollectionsStore.getFolderCollectionById(fcv.folderCollectionId)
+	const inactive = inactiveSelectedVersion.value
+	if (inactive && inactive.id === formData.value.folderCollectionVersionId && !options.some((opt) => opt.value === inactive.id)) {
+		const fc = folderCollectionsStore.getFolderCollectionById(inactive.folderCollectionId)
 		if (fc) {
-			options.push({
-				label: `${fc.title} (${formatDateStr(fcv.validFrom)})`,
-				value: selectedID,
-			})
+			options.push({ label: `${fc.title} (${formatDateStr(inactive.validFrom)})`, value: inactive.id })
 		}
 	}
 
 	return options
+})
+
+const selectedFolderCollectionVersion = computed<FolderCollectionVersionOption | null>({
+	get: () => folderCollectionVersionOptions.value.find(({ value }) => value === formData.value.folderCollectionVersionId) ?? null,
+	set: (option) => {
+		formData.value.folderCollectionVersionId = option?.value ?? null
+	},
+})
+
+/**
+ * Load details of the setlist's version if it is not an active version
+ *
+ * @param selectedID - The currently selected folder collection version ID (if any)
+ */
+async function loadInactiveSelectedVersion(selectedID: number | null) {
+	const isActive = folderCollectionsStore.folderCollectionsSorted.some((c) => c.activeVersionId === selectedID)
+	if (!selectedID || isActive) {
+		inactiveSelectedVersion.value = null
+		return
+	}
+	const fcv = (await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(selectedID)).data.ocs.data
+	inactiveSelectedVersion.value = { id: selectedID, folderCollectionId: fcv.folderCollectionId, validFrom: fcv.validFrom }
 }
+
+const debouncedSave = debounce(handleSave, 800)
+onUnmounted(() => debouncedSave.cancel())
 
 /**
  * Initialize form data from setlist
@@ -220,7 +237,9 @@ async function initializeFormData() {
 		return
 	}
 
-	const options = await getFolderCollectionVersionOptions(setlist.folderCollectionVersionId)
+	const initialEditVersion = formEditVersion
+	await folderCollectionsStore.initialize()
+	await loadInactiveSelectedVersion(setlist.folderCollectionVersionId)
 	if (props.editable) {
 		await tryShowError(() => pdfTemplatesStore.initialize(), t('Failed to load PDF templates'))
 	}
@@ -228,7 +247,12 @@ async function initializeFormData() {
 		return
 	}
 
-	skipNextSave.value = true
+	if (formEditVersion !== initialEditVersion) {
+		// Keep unsaved user edits made while loading
+		return
+	}
+
+	isInitializing.value = true
 
 	formData.value = {
 		title: setlist.title,
@@ -243,14 +267,12 @@ async function initializeFormData() {
 		defaultTemplateId: setlist.defaultTemplateId,
 		isDraft: setlist.isDraft,
 		isPublished: setlist.isPublished,
+		folderCollectionVersionId: setlist.folderCollectionVersionId,
 	}
 
-	folderCollectionVersionOptions.value = options
-	selectedFolderCollectionVersion.value = options.find(({ value }) => value === setlist.folderCollectionVersionId) ?? null
+	await nextTick()
+	isInitializing.value = false
 }
-
-const debouncedSave = debounce(handleSave, 800)
-onUnmounted(() => debouncedSave.cancel())
 
 watch(
 	() => pdfTemplatesStore.templates.map((template) => template.id),
@@ -273,26 +295,16 @@ watch(() => props.setlist?.id, async (newId, oldId) => {
  * Watch all form fields and auto-save with debounce
  */
 watch(
-	() => ({
-		formData: formData.value,
-		selectedFolderCollection: selectedFolderCollectionVersion.value,
-	}),
+	formData,
 	() => {
-		if (skipNextSave.value) {
-			skipNextSave.value = false
+		if (isInitializing.value) {
 			return
 		}
+		formEditVersion++
 		debouncedSave()
 	},
 	{ deep: true },
 )
-
-/**
- * Initialize folder collections store when component mounts
- */
-onMounted(async () => {
-	await folderCollectionsStore.initialize()
-})
 
 /**
  * Restrict input to time format characters
@@ -349,12 +361,19 @@ async function handleSave() {
 				description: formData.value.description,
 				defaultModerationDuration,
 				duration,
-				folderCollectionVersionId: selectedFolderCollectionVersion.value?.value ?? null,
+				folderCollectionVersionId: formData.value.folderCollectionVersionId,
 				isDraft: formData.value.isDraft,
 				isPublished: formData.value.isPublished,
 				defaultTemplateId: formData.value.defaultTemplateId,
 			})
 			isSavingError.value = false
+
+			formData.value.defaultModerationTimeStr = defaultModerationDuration !== null
+				? formatDurationHHMMSS(defaultModerationDuration)
+				: ''
+			formData.value.durationStr = duration !== null
+				? formatDurationHHMM(duration)
+				: ''
 		},
 		t('Failed to update setlist: '),
 		() => {
