@@ -35,6 +35,10 @@ import { parseArrayValue } from '@/utils/arrayUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 import { isBreakEntry, resolveScoreField } from '@/utils/setlistScoreUtils'
 import { parseDurationHHMMSS } from '@/utils/timeFormatUtils'
 
@@ -69,6 +73,13 @@ const scoreBooksStore = useScoreBooksStore()
 const setlistEntriesStore = useSetlistEntriesStore()
 
 const { columnPin, isMobile } = useBreakpoints()
+
+const availableScoreFields = loadScoreFieldAvailability()
+
+const scoreDurationIsAvailable = computed(() => isScoreFieldAvailable(availableScoreFields, 'duration'))
+
+const unavailableScoreColumns = computed(() => new Set<string>((['difficulty', 'gemaIds'] as const)
+	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field))))
 
 // Ref to access FullPageTable exposed methods
 type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean, getGridApi?: () => GridApi | null }
@@ -329,7 +340,7 @@ async function handleCellValueChanged(event: CellValueChangedEvent): Promise<voi
  * Column definitions
  */
 const fullModeColumnIsHidden = computed<boolean>(() => props.viewMode !== 'full')
-const columnDefs = computed<ColDef[]>(() => {
+const allColumnDefs = computed<ColDef[]>(() => {
 	const cols: ColDef[] = [
 		{
 			headerName: '',
@@ -387,7 +398,9 @@ const columnDefs = computed<ColDef[]>(() => {
 			valueGetter: (params) => {
 				const entry = params.data as TableEntry
 				const score = getScoreForEntry(entry)
-				return entry?.breakDuration ?? score?.duration ?? null
+				return entry?.breakDuration
+					?? (scoreDurationIsAvailable.value ? score?.duration : null)
+					?? null
 			},
 			// Only editable for break entries
 			editable: (params) => {
@@ -466,28 +479,39 @@ const columnDefs = computed<ColDef[]>(() => {
 	return cols
 })
 
+// Apply instance-wide score field availability to the table only.
+const columnDefs = computed<ColDef[]>(() => allColumnDefs.value.filter((column) => !column.colId || !unavailableScoreColumns.value.has(column.colId)))
+
 /**
- * Return the columns currently displayed in the table, in display order,
- * as PDF column configs. Uses the AG Grid API when available so that any
- * column reordering done by the user is reflected in the result.
+ * Return all available PDF columns independently of score field visibility.
+ * Preserve the grid column order and append administratively disabled columns.
  */
 function getPdfColumns(): PdfColumnConfig[] {
-	const api = tableRef.value?.getGridApi?.()
-	if (api) {
-		return (api.getColumns() || [])
-			.filter((col) => !!col.getColDef().colId)
-			.map((col) => ({
-				id: col.getColDef().colId as PdfColumnId,
-				label: col.getColDef().headerName ?? '',
-			}))
-	}
-	// Fallback: use the computed column defs in definition order
-	return columnDefs.value
+	const allColumns = allColumnDefs.value
 		.filter((col) => !!col.colId)
 		.map((col) => ({
 			id: col.colId as PdfColumnId,
 			label: col.headerName ?? '',
 		}))
+
+	const api = tableRef.value?.getGridApi?.()
+	if (!api) {
+		return allColumns
+	}
+
+	const gridColumns = (api.getColumns() || [])
+		.filter((col) => !!col.getColDef().colId)
+		.map((col) => ({
+			id: col.getColDef().colId as PdfColumnId,
+			label: col.getColDef().headerName ?? '',
+		}))
+
+	const gridColumnIds = new Set(gridColumns.map((col) => col.id))
+
+	return [
+		...gridColumns,
+		...allColumns.filter((col) => !gridColumnIds.has(col.id)),
+	]
 }
 
 // Expose tableRef for export functionality and getPdfColumns for PdfExportDialog
