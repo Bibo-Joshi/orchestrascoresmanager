@@ -8,6 +8,7 @@ use OCA\OrchestraScoresManager\AppInfo\Application;
 use OCA\OrchestraScoresManager\Controller\PageController;
 use OCA\OrchestraScoresManager\Db\ScoreMapper;
 use OCA\OrchestraScoresManager\Db\TagMapper;
+use OCA\OrchestraScoresManager\Service\ConfigService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
 use OCA\OrchestraScoresManager\Service\PermissionService;
 use OCA\OrchestraScoresManager\Service\ScoreBookService;
@@ -17,6 +18,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +33,7 @@ final class PageControllerTest extends TestCase {
 	private ScoreBookService $scoreBookService;
 	private FolderCollectionService $folderCollectionService;
 	private SetlistService $setlistService;
+	private ConfigService $configService;
 	private IRequest $request;
 	private PageController $controller;
 
@@ -45,6 +48,7 @@ final class PageControllerTest extends TestCase {
 		$this->scoreBookService = $this->createMock(ScoreBookService::class);
 		$this->folderCollectionService = $this->createMock(FolderCollectionService::class);
 		$this->setlistService = $this->createMock(SetlistService::class);
+		$this->configService = $this->createMock(ConfigService::class);
 		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new PageController(
@@ -57,7 +61,8 @@ final class PageControllerTest extends TestCase {
 			$this->tagMapper,
 			$this->scoreBookService,
 			$this->folderCollectionService,
-			$this->setlistService
+			$this->setlistService,
+			$this->configService
 		);
 	}
 
@@ -101,7 +106,7 @@ final class PageControllerTest extends TestCase {
 			->with('all', null, null)
 			->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState');
 
 		$response = $this->controller->pages();
@@ -137,7 +142,7 @@ final class PageControllerTest extends TestCase {
 			->with('all', null, null)
 			->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState')
 			->willReturnCallback(function ($key, $value) {
 				if ($key === 'editable') {
@@ -164,7 +169,7 @@ final class PageControllerTest extends TestCase {
 		$this->folderCollectionService->method('getAllFolderCollections')->willReturn([]);
 		$this->setlistService->method('getSetlists')->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState')
 			->willReturnCallback(function ($key, $value) {
 				if ($key === 'scores') {
@@ -191,7 +196,7 @@ final class PageControllerTest extends TestCase {
 		$this->folderCollectionService->method('getAllFolderCollections')->willReturn([]);
 		$this->setlistService->method('getSetlists')->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState')
 			->willReturnCallback(function ($key, $value) {
 				if ($key === 'tags') {
@@ -215,7 +220,7 @@ final class PageControllerTest extends TestCase {
 		$this->folderCollectionService->method('getAllFolderCollections')->willReturn([]);
 		$this->setlistService->method('getSetlists')->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState')
 			->willReturnCallback(function ($key, $value) use ($scoreBooks) {
 				if ($key === 'scoreBooks') {
@@ -238,7 +243,7 @@ final class PageControllerTest extends TestCase {
 			->willReturn($folderCollections);
 		$this->setlistService->method('getSetlists')->willReturn([]);
 
-		$this->initialStateService->expects($this->exactly(6))
+		$this->initialStateService->expects($this->exactly(7))
 			->method('provideInitialState')
 			->willReturnCallback(function ($key, $value) use ($folderCollections) {
 				if ($key === 'folderCollections') {
@@ -247,5 +252,33 @@ final class PageControllerTest extends TestCase {
 			});
 
 		$this->controller->pages();
+	}
+
+	#[TestWith([[]])]
+	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	public function testPagesProvidesAvailableScoreFieldsState(array $fields): void {
+		$this->permissionService->method('canCurrentUserEdit')->willReturn(true);
+		$this->scoreMapper->method('findAll')->willReturn([]);
+		$this->tagMapper->method('findAll')->willReturn([]);
+		$this->scoreBookService->method('getAllScoreBooks')->willReturn([]);
+		$this->folderCollectionService->method('getAllFolderCollections')->willReturn([]);
+		$this->setlistService->method('getSetlists')->willReturn([]);
+
+		$this->configService->expects($this->once())
+			->method('getAvailableScoreFields')
+			->willReturn($fields);
+
+		$initialStates = [];
+
+		$this->initialStateService->expects($this->exactly(7))
+			->method('provideInitialState')
+			->willReturnCallback(function ($key, $value) use (&$initialStates) {
+				$initialStates[$key] = $value;
+			});
+
+		$this->controller->pages();
+
+		$this->assertArrayHasKey('available_score_fields', $initialStates);
+		$this->assertSame($fields, $initialStates['available_score_fields']);
 	}
 }
