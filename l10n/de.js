@@ -71,6 +71,8 @@ OC.L10N.register(
     "Select the groups that are allowed to edit the orchestra scores table." : "Wählen Sie die Gruppen aus, die die Orchester-Noten-Tabelle bearbeiten dürfen.",
     "Allowed Groups" : "Erlaubte Gruppen",
     "Select groups…" : "Gruppen auswählen…",
+    "Available Score Fields" : "Verfügbare Partiturfelder",
+    "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data." : "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten.",
     "Invalid default moderation time format. Use (HH:)MM:SS" : "Ungültiges Format für Standard-Moderationszeit. Verwenden Sie (HH:)MM:SS",
     "Failed to save settings" : "Einstellungen speichern fehlgeschlagen",
     "Settings" : "Einstellungen",
