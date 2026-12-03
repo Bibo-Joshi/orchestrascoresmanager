@@ -213,7 +213,7 @@ class NotationPresetService {
 		if ($title === '') {
 			throw new InvalidArgumentException($this->l->t('Notation preset title is required'));
 		}
-		NotationInputValidator::validateTitleLength($title, $this->l, 'Notation preset title must not be longer than %d characters');
+		NotationInputValidator::validateTitleLength($title, fn (int $limit): string => $this->l->t('Notation preset title must not be longer than %d characters', [$limit]));
 	}
 
 	/**

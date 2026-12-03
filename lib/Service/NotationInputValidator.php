@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OCA\OrchestraScoresManager\Service;
 
 use InvalidArgumentException;
-use OCP\IL10N;
 
 /**
  * Shared validation for notation titles and optional text.
@@ -31,13 +30,12 @@ final class NotationInputValidator {
 	 * Reject text longer than the shared title limit.
 	 *
 	 * @param string $title Title to validate
-	 * @param IL10N $l Localization service
-	 * @param non-empty-string $message Translation message for an overlong title
+	 * @param callable(int): string $message Translated message for an overlong title
 	 * @throws InvalidArgumentException If the title exceeds the maximum length
 	 */
-	public static function validateTitleLength(string $title, IL10N $l, string $message): void {
+	public static function validateTitleLength(string $title, callable $message): void {
 		if (mb_strlen($title) > self::MAX_TITLE_LENGTH) {
-			throw new InvalidArgumentException($l->t($message, [self::MAX_TITLE_LENGTH]));
+			throw new InvalidArgumentException($message(self::MAX_TITLE_LENGTH));
 		}
 	}
 }

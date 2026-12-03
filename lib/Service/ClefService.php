@@ -232,7 +232,7 @@ class ClefService {
 			throw new InvalidArgumentException($this->l->t('Clef octave must be between -2 and 2'));
 		}
 		if ($title !== null) {
-			NotationInputValidator::validateTitleLength($title, $this->l, 'Clef title must not be longer than %d characters');
+			NotationInputValidator::validateTitleLength($title, fn (int $limit): string => $this->l->t('Clef title must not be longer than %d characters', [$limit]));
 		}
 	}
 

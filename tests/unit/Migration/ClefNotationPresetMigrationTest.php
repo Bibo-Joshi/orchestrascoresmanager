@@ -75,7 +75,7 @@ final class ClefNotationPresetMigrationTest extends TestCase {
 		$this->assertFalse($presetTable->getColumn('description')->getNotnull());
 		$this->assertSame(['clef_id'], $presetTable->getForeignKeys()['fk_osm_np_clef']->getLocalColumns());
 		$this->assertSame(['id'], $presetTable->getForeignKeys()['fk_osm_np_clef']->getForeignColumns());
-		$this->assertSame('RESTRICT', $presetTable->getForeignKeys()['fk_osm_np_clef']->onDelete());
+		$this->assertSame('RESTRICT', $presetTable->getForeignKeys()['fk_osm_np_clef']->getOption('onDelete'));
 		$this->assertTrue($presetTable->hasIndex('idx_osm_np_clef_id'));
 	}
 
