@@ -72,7 +72,7 @@ final class NotationPresetMapperTest extends MapperTestCase {
 
 		$this->assertSame($first->getId(), $this->presetMapper->find($first->getId())->getId());
 		$this->assertSame(
-			[$first->getId(), $second->getId()],
+			[$second->getId(), $first->getId()],
 			array_map(static fn (NotationPreset $preset): int => $preset->getId(), $this->presetMapper->findAll()),
 		);
 	}

@@ -168,7 +168,7 @@ class ClefService {
 	/**
 	 * Resolve an existing clef ID or find-or-create a new clef payload.
 	 *
-	 * @param array{id: int}|array{sign: value-of<ClefSign>, line?: int|null, octave?: int, title?: string|null} $input Existing-ID form or new-clef form
+	 * @param array $input Existing-ID form or new-clef form, validated at runtime
 	 * @return Clef Resolved clef
 	 * @throws InvalidArgumentException If the input is malformed or the clef does not exist
 	 * @throws Exception

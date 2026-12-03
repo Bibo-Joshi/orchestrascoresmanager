@@ -32,7 +32,7 @@ final class NotationInputValidator {
 	 *
 	 * @param string $title Title to validate
 	 * @param IL10N $l Localization service
-	 * @param string $message Translation message for an overlong title
+	 * @param non-empty-string $message Translation message for an overlong title
 	 * @throws InvalidArgumentException If the title exceeds the maximum length
 	 */
 	public static function validateTitleLength(string $title, IL10N $l, string $message): void {

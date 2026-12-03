@@ -6,8 +6,8 @@ namespace OCA\OrchestraScoresManager\Tests\unit\Controller;
 
 use OCA\OrchestraScoresManager\Controller\NotationPresetApiController;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
-use OCA\OrchestraScoresManager\Service\NotationPresetService;
 use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
+use OCA\OrchestraScoresManager\Service\NotationPresetService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;

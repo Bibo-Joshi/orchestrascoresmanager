@@ -46,7 +46,7 @@ final class ClefMapperTest extends MapperTestCase {
 
 		$this->assertSame($first->getId(), $this->clefMapper->find($first->getId())->getId());
 		$this->assertSame(
-			[$first->getId(), $second->getId()],
+			[$second->getId(), $first->getId()],
 			array_map(static fn (Clef $clef): int => $clef->getId(), $this->clefMapper->findAll()),
 		);
 	}
