@@ -11,6 +11,13 @@
  */
 
 import {
+  ClefApiDeleteClefData,
+  ClefApiGetClefData,
+  ClefApiGetClefsData,
+  ClefApiPatchClefData,
+  ClefApiPatchClefPayload,
+  ClefApiPostClefData,
+  ClefApiPostClefPayload,
   CommentApiDeleteCommentData,
   CommentApiGetCommentData,
   FolderCollectionApiDeleteFolderCollectionData,
@@ -36,6 +43,13 @@ import {
   FolderCollectionVersionApiGetFolderCollectionVersionData,
   FolderCollectionVersionApiPatchFolderCollectionVersionData,
   FolderCollectionVersionApiPatchFolderCollectionVersionPayload,
+  NotationPresetApiDeleteNotationPresetData,
+  NotationPresetApiGetNotationPresetData,
+  NotationPresetApiGetNotationPresetsData,
+  NotationPresetApiPatchNotationPresetData,
+  NotationPresetApiPatchNotationPresetPayload,
+  NotationPresetApiPostNotationPresetData,
+  NotationPresetApiPostNotationPresetPayload,
   OCSMeta,
   ScoreApiDeleteScoreData,
   ScoreApiGetScoreCommentsData,
@@ -102,6 +116,142 @@ import { HttpClient, RequestParams } from "./http-client";
 export class Ocs<
   SecurityDataType = unknown,
 > extends HttpClient<SecurityDataType> {
+  /**
+   * @description Available clefs
+   *
+   * @tags clef_api
+   * @name ClefApiGetClefs
+   * @summary Return all clefs
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/clefs
+   * @secure
+   */
+  clefApiGetClefs = (params: RequestParams = {}) =>
+    this.request<
+      ClefApiGetClefsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/clefs`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Reused or created clef
+   *
+   * @tags clef_api
+   * @name ClefApiPostClef
+   * @summary Create a clef or return an identical existing clef
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/clefs
+   * @secure
+   */
+  clefApiPostClef = (
+    data: ClefApiPostClefPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ClefApiPostClefData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/clefs`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Clef
+   *
+   * @tags clef_api
+   * @name ClefApiGetClef
+   * @summary Get a clef by ID
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/clefs/{id}
+   * @secure
+   */
+  clefApiGetClef = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ClefApiGetClefData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/clefs/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Updated clef
+   *
+   * @tags clef_api
+   * @name ClefApiPatchClef
+   * @summary Update a clef. A change affects all notation presets that reference it
+   * @request PATCH:/ocs/v2.php/apps/orchestrascoresmanager/clefs/{id}
+   * @secure
+   */
+  clefApiPatchClef = (
+    id: number,
+    data?: ClefApiPatchClefPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ClefApiPatchClefData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/clefs/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Empty response
+   *
+   * @tags clef_api
+   * @name ClefApiDeleteClef
+   * @summary Delete a clef that is not referenced by a notation preset
+   * @request DELETE:/ocs/v2.php/apps/orchestrascoresmanager/clefs/{id}
+   * @secure
+   */
+  clefApiDeleteClef = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ClefApiDeleteClefData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/clefs/${id}`,
+      method: "DELETE",
+      secure: true,
+      format: "json",
+      ...params,
+    });
   /**
    * @description the comment
    *
@@ -634,6 +784,148 @@ export class Ocs<
       body: data,
       secure: true,
       type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Available presets
+   *
+   * @tags notation_preset_api
+   * @name NotationPresetApiGetNotationPresets
+   * @summary Return all notation presets
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/notation-presets
+   * @secure
+   */
+  notationPresetApiGetNotationPresets = (params: RequestParams = {}) =>
+    this.request<
+      NotationPresetApiGetNotationPresetsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/notation-presets`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Created preset
+   *
+   * @tags notation_preset_api
+   * @name NotationPresetApiPostNotationPreset
+   * @summary Create a notation preset with an existing or new clef
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/notation-presets
+   * @secure
+   */
+  notationPresetApiPostNotationPreset = (
+    data: NotationPresetApiPostNotationPresetPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      NotationPresetApiPostNotationPresetData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/notation-presets`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Preset
+   *
+   * @tags notation_preset_api
+   * @name NotationPresetApiGetNotationPreset
+   * @summary Get a notation preset by ID
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/{id}
+   * @secure
+   */
+  notationPresetApiGetNotationPreset = (
+    id: number,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      NotationPresetApiGetNotationPresetData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Updated preset
+   *
+   * @tags notation_preset_api
+   * @name NotationPresetApiPatchNotationPreset
+   * @summary Update a notation preset using PATCH semantics
+   * @request PATCH:/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/{id}
+   * @secure
+   */
+  notationPresetApiPatchNotationPreset = (
+    id: number,
+    data?: NotationPresetApiPatchNotationPresetPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      NotationPresetApiPatchNotationPresetData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Empty response
+   *
+   * @tags notation_preset_api
+   * @name NotationPresetApiDeleteNotationPreset
+   * @summary Delete a notation preset
+   * @request DELETE:/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/{id}
+   * @secure
+   */
+  notationPresetApiDeleteNotationPreset = (
+    id: number,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      NotationPresetApiDeleteNotationPresetData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/notation-presets/${id}`,
+      method: "DELETE",
+      secure: true,
       format: "json",
       ...params,
     });
