@@ -100,6 +100,20 @@ namespace OCA\OrchestraScoresManager;
  *     link: string|null,
  *     comment: string|null
  * }
+ * @psalm-type OrchestraScoresManagerClef = array{
+ *     id: int,
+ *     sign: string,
+ *     line: int|null,
+ *     octave: int,
+ *     title: string|null
+ * }
+ * @psalm-type OrchestraScoresManagerNotationPreset = array{
+ *     id: int,
+ *     clefId: int,
+ *     transposition: array{diatonic: int, chromatic: int, octave: int},
+ *     title: string,
+ *     description: string|null
+ * }
  * @psalm-type OrchestraScoresManagerFolderCollectionVersion = array{
  *     id: int,
  *     folderCollectionId: int,

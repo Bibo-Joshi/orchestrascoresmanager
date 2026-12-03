@@ -398,6 +398,23 @@
     "Moderation & Breaks" : "Moderation & Pausen",
     "Overall Duration" : "Gesamtdauer",
     "Info" : "Info",
-    "Invalid duration format" : "Ungültiges Spieldauerformat"
+    "Invalid duration format" : "Ungültiges Spieldauerformat",
+    "Clef not found" : "Notenschlüssel nicht gefunden",
+    "Invalid clef input" : "Ungültige Notenschlüssel-Eingabe",
+    "Unsupported clef sign \"%s\"" : "Nicht unterstütztes Notenschlüsselzeichen \"%s\"",
+    "G, C, and F clefs require a line between 1 and 5" : "G-, C- und F-Schlüssel benötigen eine Linie zwischen 1 und 5",
+    "Percussion and TAB clefs must not have a line" : "Schlagzeug- und TAB-Schlüssel dürfen keine Linie haben",
+    "Clef octave must be between -2 and 2" : "Die Oktavlage des Schlüssels muss zwischen -2 und 2 liegen",
+    "Clef title must not be longer than %d characters" : "Der Titel des Schlüssels darf nicht länger als %d Zeichen sein",
+    "A clef with this notation already exists" : "Ein Notenschlüssel mit dieser Notation existiert bereits",
+    "Clef is still in use" : "Notenschlüssel wird noch verwendet",
+    "Notation preset not found" : "Notationsvorgabe nicht gefunden",
+    "Transposition must contain diatonic, chromatic, and octave values" : "Die Transposition muss diatonische, chromatische und Oktavwerte enthalten",
+    "Transposition values must be integers" : "Transpositionswerte müssen Ganzzahlen sein",
+    "Diatonic transposition must be between -%d and %d" : "Die diatonische Transposition muss zwischen -%d und %d liegen",
+    "Chromatic transposition must be between -%d and %d" : "Die chromatische Transposition muss zwischen -%d und %d liegen",
+    "Octave transposition must be between -%d and %d" : "Die Oktavtransposition muss zwischen -%d und %d liegen",
+    "Notation preset title is required" : "Der Titel der Notationsvorgabe ist erforderlich",
+    "Notation preset title must not be longer than %d characters" : "Der Titel der Notationsvorgabe darf nicht länger als %d Zeichen sein"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

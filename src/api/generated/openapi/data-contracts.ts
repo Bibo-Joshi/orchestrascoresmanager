@@ -10,6 +10,17 @@
  * ---------------------------------------------------------------
  */
 
+export interface Clef {
+  /** @format int64 */
+  id: number;
+  sign: string;
+  /** @format int64 */
+  line: number | null;
+  /** @format int64 */
+  octave: number;
+  title: string | null;
+}
+
 export interface Comment {
   /** @format int64 */
   id: number;
@@ -61,6 +72,23 @@ export interface FolderCollectionVersion {
   folderCollectionId: number;
   validFrom: string;
   validTo: string | null;
+}
+
+export interface NotationPreset {
+  /** @format int64 */
+  id: number;
+  /** @format int64 */
+  clefId: number;
+  transposition: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  };
+  title: string;
+  description: string | null;
 }
 
 export interface OCSMeta {
@@ -317,6 +345,88 @@ export interface UserSetlistSettings {
   defaultFolderCollectionId: number | null;
 }
 
+export interface ClefApiGetClefsData {
+  ocs: {
+    meta: OCSMeta;
+    data: Clef[];
+  };
+}
+
+export interface ClefApiPostClefPayload {
+  /** Clef sign */
+  sign: string;
+  /**
+   * Clef line for G, C, or F clefs
+   * @format int64
+   * @default null
+   */
+  line?: number | null;
+  /**
+   * Clef octave
+   * @format int64
+   * @default 0
+   */
+  octave?: number;
+  /**
+   * Optional clef title
+   * @default null
+   */
+  title?: string | null;
+}
+
+export interface ClefApiPostClefData {
+  ocs: {
+    meta: OCSMeta;
+    data: Clef;
+  };
+}
+
+export interface ClefApiGetClefData {
+  ocs: {
+    meta: OCSMeta;
+    data: Clef;
+  };
+}
+
+export interface ClefApiPatchClefPayload {
+  /**
+   * Replacement sign
+   * @default null
+   */
+  sign?: string | null;
+  /**
+   * Replacement line
+   * @format int64
+   * @default null
+   */
+  line?: number | null;
+  /**
+   * Replacement octave
+   * @format int64
+   * @default null
+   */
+  octave?: number | null;
+  /**
+   * Replacement title
+   * @default null
+   */
+  title?: string | null;
+}
+
+export interface ClefApiPatchClefData {
+  ocs: {
+    meta: OCSMeta;
+    data: Clef;
+  };
+}
+
+export interface ClefApiDeleteClefData {
+  ocs: {
+    meta: OCSMeta;
+    data: object;
+  };
+}
+
 export interface CommentApiGetCommentData {
   ocs: {
     meta: OCSMeta;
@@ -530,6 +640,117 @@ export interface FolderCollectionVersionApiPatchFolderCollectionVersionData {
   ocs: {
     meta: OCSMeta;
     data: FolderCollectionVersion;
+  };
+}
+
+export interface NotationPresetApiGetNotationPresetsData {
+  ocs: {
+    meta: OCSMeta;
+    data: NotationPreset[];
+  };
+}
+
+export interface NotationPresetApiPostNotationPresetPayload {
+  /** Clef ID or new clef notation */
+  clef:
+    | {
+        /** @format int64 */
+        id: number;
+      }
+    | {
+        sign: string;
+        /** @format int64 */
+        line?: number | null;
+        /** @format int64 */
+        octave?: number;
+        title?: string | null;
+      };
+  /** Preset transposition */
+  transposition: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  };
+  /** Preset title */
+  title: string;
+  /**
+   * Optional description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface NotationPresetApiPostNotationPresetData {
+  ocs: {
+    meta: OCSMeta;
+    data: NotationPreset;
+  };
+}
+
+export interface NotationPresetApiGetNotationPresetData {
+  ocs: {
+    meta: OCSMeta;
+    data: NotationPreset;
+  };
+}
+
+export interface NotationPresetApiPatchNotationPresetPayload {
+  /**
+   * Optional clef ID or new clef notation
+   * @default null
+   */
+  clef?:
+    | {
+        /** @format int64 */
+        id: number;
+      }
+    | {
+        sign: string;
+        /** @format int64 */
+        line?: number | null;
+        /** @format int64 */
+        octave?: number;
+        title?: string | null;
+      }
+    | null;
+  /**
+   * Replacement transposition
+   * @default null
+   */
+  transposition?: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  } | null;
+  /**
+   * Replacement title
+   * @default null
+   */
+  title?: string | null;
+  /**
+   * Replacement description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface NotationPresetApiPatchNotationPresetData {
+  ocs: {
+    meta: OCSMeta;
+    data: NotationPreset;
+  };
+}
+
+export interface NotationPresetApiDeleteNotationPresetData {
+  ocs: {
+    meta: OCSMeta;
+    data: object;
   };
 }
 

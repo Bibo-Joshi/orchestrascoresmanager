@@ -1497,3 +1497,61 @@ msgstr "Ungültiges Spieldauerformat"
 
 #~ msgid "e.g. Tag A & Tag B | Tag C"
 #~ msgstr "z. B. Male & Female | Duett"
+
+msgid "Clef not found"
+msgstr "Notenschlüssel nicht gefunden"
+
+msgid "Invalid clef input"
+msgstr "Ungültige Notenschlüssel-Eingabe"
+
+#, php-format
+msgid "Unsupported clef sign \"%s\""
+msgstr "Nicht unterstütztes Notenschlüsselzeichen \"%s\""
+
+msgid "G, C, and F clefs require a line between 1 and 5"
+msgstr "G-, C- und F-Schlüssel benötigen eine Linie zwischen 1 und 5"
+
+msgid "Percussion and TAB clefs must not have a line"
+msgstr "Schlagzeug- und TAB-Schlüssel dürfen keine Linie haben"
+
+msgid "Clef octave must be between -2 and 2"
+msgstr "Die Oktavlage des Schlüssels muss zwischen -2 und 2 liegen"
+
+#, php-format
+msgid "Clef title must not be longer than %d characters"
+msgstr "Der Titel des Schlüssels darf nicht länger als %d Zeichen sein"
+
+msgid "A clef with this notation already exists"
+msgstr "Ein Notenschlüssel mit dieser Notation existiert bereits"
+
+msgid "Clef is still in use"
+msgstr "Notenschlüssel wird noch verwendet"
+
+msgid "Notation preset not found"
+msgstr "Notationsvorgabe nicht gefunden"
+
+msgid "Transposition must contain diatonic, chromatic, and octave values"
+msgstr "Die Transposition muss diatonische, chromatische und Oktavwerte enthalten"
+
+#, php-format
+msgid "Transposition values must be integers"
+msgstr "Transpositionswerte müssen Ganzzahlen sein"
+
+#, php-format
+msgid "Diatonic transposition must be between -%d and %d"
+msgstr "Die diatonische Transposition muss zwischen -%d und %d liegen"
+
+#, php-format
+msgid "Chromatic transposition must be between -%d and %d"
+msgstr "Die chromatische Transposition muss zwischen -%d und %d liegen"
+
+#, php-format
+msgid "Octave transposition must be between -%d and %d"
+msgstr "Die Oktavtransposition muss zwischen -%d und %d liegen"
+
+msgid "Notation preset title is required"
+msgstr "Der Titel der Notationsvorgabe ist erforderlich"
+
+#, php-format
+msgid "Notation preset title must not be longer than %d characters"
+msgstr "Der Titel der Notationsvorgabe darf nicht länger als %d Zeichen sein"
