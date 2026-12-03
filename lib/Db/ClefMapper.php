@@ -23,7 +23,10 @@ class ClefMapper extends QBMapper {
 	 * @param IDBConnection $db Database connection
 	 * @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container
 	 */
-	public function __construct(IDBConnection $db) {
+	public function __construct(
+		IDBConnection $db,
+		private readonly NotationPresetMapper $notationPresetMapper,
+	) {
 		parent::__construct($db, 'osm_clefs', Clef::class);
 	}
 
@@ -95,12 +98,6 @@ class ClefMapper extends QBMapper {
 	 * @psalm-suppress PossiblyUnusedMethod - Called by ClefService
 	 */
 	public function isInUse(int $id): bool {
-		$qb = $this->db->getQueryBuilder();
-		$result = $qb->select('id')
-			->from('osm_notation_presets')
-			->where($qb->expr()->eq('clef_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
-			->setMaxResults(1)
-			->executeQuery();
-		return $result->fetchOne() !== false;
+		return $this->notationPresetMapper->existsByClefId($id);
 	}
 }

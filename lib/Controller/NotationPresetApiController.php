@@ -75,8 +75,6 @@ class NotationPresetApiController extends OCSController {
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/notation-presets')]
 	public function postNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): DataResponse {
-		$this->validateClefInput($clef);
-		$this->validateTranspositionInput($transposition);
 		$preset = $this->callService(fn () => $this->notationPresetService->createNotationPreset($clef, $transposition, $title, $description));
 		return new DataResponse($preset, Http::STATUS_CREATED);
 	}
@@ -125,12 +123,6 @@ class NotationPresetApiController extends OCSController {
 		?string $title = null,
 		?string $description = null,
 	): DataResponse {
-		if ($clef !== null) {
-			$this->validateClefInput($clef);
-		}
-		if ($transposition !== null) {
-			$this->validateTranspositionInput($transposition);
-		}
 		$preset = $this->callService(fn () => $this->notationPresetService->findNotationPresetEntity($id));
 		$updated = $this->callService(fn () => $this->notationPresetService->updateNotationPreset($preset, $clef, $transposition, $title, $description));
 		return new DataResponse($updated, Http::STATUS_OK);
@@ -153,37 +145,5 @@ class NotationPresetApiController extends OCSController {
 	public function deleteNotationPreset(int $id): DataResponse {
 		$this->callService(fn () => $this->notationPresetService->deleteNotationPreset($id));
 		return new DataResponse([]);
-	}
-
-	/**
-	 * Check scalar types in a clef request object; semantic validation belongs to ClefService.
-	 *
-	 * @param array $clef Clef request object
-	 * @throws OCSBadRequestException If a provided field has the wrong type
-	 */
-	private function validateClefInput(array $clef): void {
-		if (
-			(array_key_exists('id', $clef) && !is_int($clef['id']))
-			|| (array_key_exists('sign', $clef) && !is_string($clef['sign']))
-			|| (array_key_exists('line', $clef) && $clef['line'] !== null && !is_int($clef['line']))
-			|| (array_key_exists('octave', $clef) && !is_int($clef['octave']))
-			|| (array_key_exists('title', $clef) && $clef['title'] !== null && !is_string($clef['title']))
-		) {
-			throw new OCSBadRequestException('Clef fields have invalid types');
-		}
-	}
-
-	/**
-	 * Check scalar types in a transposition object; semantic validation belongs to NotationPresetService.
-	 *
-	 * @param array $transposition Transposition request object
-	 * @throws OCSBadRequestException If a provided field has the wrong type
-	 */
-	private function validateTranspositionInput(array $transposition): void {
-		foreach (['diatonic', 'chromatic', 'octave'] as $field) {
-			if (array_key_exists($field, $transposition) && !is_int($transposition[$field])) {
-				throw new OCSBadRequestException('Transposition fields must be integers');
-			}
-		}
 	}
 }

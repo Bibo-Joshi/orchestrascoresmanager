@@ -19,8 +19,8 @@ final class NotationPresetMapperTest extends MapperTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->clefMapper = new ClefMapper($this->db);
 		$this->presetMapper = new NotationPresetMapper($this->db);
+		$this->clefMapper = new ClefMapper($this->db, $this->presetMapper);
 	}
 
 	/**
@@ -63,6 +63,18 @@ final class NotationPresetMapperTest extends MapperTestCase {
 
 		$this->assertCount(1, $found);
 		$this->assertSame($matching->getId(), $found[0]->getId());
+	}
+
+	public function testFindAndFindAll(): void {
+		$clef = $this->createClef();
+		$second = $this->createPreset($clef->getId(), 1, 0, 0);
+		$first = $this->createPreset($clef->getId(), 0, 0, 0);
+
+		$this->assertSame($first->getId(), $this->presetMapper->find($first->getId())->getId());
+		$this->assertSame(
+			[$first->getId(), $second->getId()],
+			array_map(static fn (NotationPreset $preset): int => $preset->getId(), $this->presetMapper->findAll()),
+		);
 	}
 
 	public function testFindByClefIdAndExistsByClefId(): void {

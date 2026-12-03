@@ -47,8 +47,8 @@ final class NotationPresetScopeTest extends ScopePolicyTestCase {
 	 * @return array<int, object> Seeded presets indexed by ID
 	 */
 	protected function seed(): array {
-		$clefMapper = new ClefMapper($this->db);
 		$presetMapper = new NotationPresetMapper($this->db);
+		$clefMapper = new ClefMapper($this->db, $presetMapper);
 		$clef = new Clef();
 		$clef->setSign('G');
 		$clef->setLine(2);

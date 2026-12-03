@@ -12,7 +12,10 @@ use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Service\AuthorizationService;
 use OCA\OrchestraScoresManager\Service\ClefService;
 use OCA\OrchestraScoresManager\Service\NotationPresetService;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,8 +66,58 @@ final class NotationPresetServiceTest extends TestCase {
 		$this->assertNull($result['description']);
 	}
 
+	public function testFindAndGetNotationPresetSerializeEntity(): void {
+		$preset = NotationPreset::fromParams([
+			'clefId' => 1,
+			'transpositionDiatonic' => 0,
+			'transpositionChromatic' => 0,
+			'transpositionOctave' => 0,
+			'title' => 'Flute',
+			'description' => null,
+		]);
+		$preset->setId(2);
+		$this->presetMapper->expects($this->exactly(2))->method('find')->with(2)->willReturn($preset);
+
+		$this->assertSame($preset, $this->service->findNotationPresetEntity(2));
+		$this->assertSame($preset->jsonSerialize(), $this->service->getNotationPresetById(2));
+	}
+
+	#[DataProvider('missingPresetExceptionProvider')]
+	public function testFindNotationPresetTranslatesMissingRows(\Throwable $exception): void {
+		$this->presetMapper->method('find')->willThrowException($exception);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Notation preset not found');
+		$this->service->findNotationPresetEntity(999);
+	}
+
+	/**
+	 * @return array<string, array{\Throwable}>
+	 */
+	public static function missingPresetExceptionProvider(): array {
+		return [
+			'not found' => [new DoesNotExistException('missing')],
+			'multiple rows' => [new MultipleObjectsReturnedException('multiple')],
+		];
+	}
+
+	public function testGetAllNotationPresetsSerializesRows(): void {
+		$preset = NotationPreset::fromParams([
+			'clefId' => 1,
+			'transpositionDiatonic' => 0,
+			'transpositionChromatic' => 0,
+			'transpositionOctave' => 0,
+			'title' => 'Flute',
+			'description' => null,
+		]);
+		$preset->setId(2);
+		$this->presetMapper->expects($this->once())->method('findAll')->willReturn([$preset]);
+
+		$this->assertSame([$preset->jsonSerialize()], $this->service->getAllNotationPresets());
+	}
+
 	public function testCreateRejectsOutOfRangeTransposition(): void {
-		$this->clefService->method('resolveClef')->willReturn(new Clef());
+		$this->clefService->expects($this->never())->method('resolveClef');
 		$this->presetMapper->expects($this->never())->method('insert');
 
 		$this->expectException(InvalidArgumentException::class);
@@ -77,20 +130,59 @@ final class NotationPresetServiceTest extends TestCase {
 	}
 
 	public function testCreateRejectsMissingTranspositionValue(): void {
-		$this->clefService->method('resolveClef')->willReturn(new Clef());
+		$this->clefService->expects($this->never())->method('resolveClef');
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('must contain diatonic');
 		$this->service->createNotationPreset(['id' => 1], ['diatonic' => 0], 'Preset');
 	}
 
+	#[DataProvider('invalidTranspositionProvider')]
+	public function testCreateRejectsInvalidTransposition(array $transposition, string $message): void {
+		$this->clefService->expects($this->never())->method('resolveClef');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+		$this->service->createNotationPreset(['id' => 1], $transposition, 'Preset');
+	}
+
+	/**
+	 * @return array<string, array{array, string}>
+	 */
+	public static function invalidTranspositionProvider(): array {
+		return [
+			'unknown key' => [['diatonic' => 0, 'chromatic' => 0, 'octave' => 0, 'extra' => 1], 'must contain diatonic'],
+			'not an integer' => [['diatonic' => '0', 'chromatic' => 0, 'octave' => 0], 'values must be integers'],
+			'chromatic is not an integer' => [['diatonic' => 0, 'chromatic' => '0', 'octave' => 0], 'values must be integers'],
+			'octave is not an integer' => [['diatonic' => 0, 'chromatic' => 0, 'octave' => '0'], 'values must be integers'],
+			'diatonic too low' => [['diatonic' => -36, 'chromatic' => 0, 'octave' => 0], 'between -35 and 35'],
+			'diatonic too high' => [['diatonic' => 36, 'chromatic' => 0, 'octave' => 0], 'between -35 and 35'],
+			'chromatic too low' => [['diatonic' => 0, 'chromatic' => -49, 'octave' => 0], 'between -48 and 48'],
+			'chromatic too high' => [['diatonic' => 0, 'chromatic' => 49, 'octave' => 0], 'between -48 and 48'],
+			'octave too low' => [['diatonic' => 0, 'chromatic' => 0, 'octave' => -5], 'between -4 and 4'],
+			'octave too high' => [['diatonic' => 0, 'chromatic' => 0, 'octave' => 5], 'between -4 and 4'],
+		];
+	}
+
 	public function testCreateRejectsEmptyTitle(): void {
-		$this->clefService->method('resolveClef')->willReturn(new Clef());
+		$this->clefService->expects($this->never())->method('resolveClef');
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('title is required');
 		$this->service->createNotationPreset(
 			['id' => 1],
 			['diatonic' => 0, 'chromatic' => 0, 'octave' => 0],
 			'  ',
+		);
+	}
+
+	public function testCreateRejectsOverlongTitle(): void {
+		$this->clefService->expects($this->never())->method('resolveClef');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('title must not be longer than 160 characters');
+		$this->service->createNotationPreset(
+			['id' => 1],
+			['diatonic' => 0, 'chromatic' => 0, 'octave' => 0],
+			str_repeat('x', 161),
 		);
 	}
 
@@ -115,5 +207,69 @@ final class NotationPresetServiceTest extends TestCase {
 			'title' => 'Updated',
 			'description' => 'Existing',
 		], $result);
+	}
+
+	public function testUpdateAppliesClefTranspositionAndDescriptionChanges(): void {
+		$preset = NotationPreset::fromParams([
+			'clefId' => 1,
+			'transpositionDiatonic' => 0,
+			'transpositionChromatic' => 0,
+			'transpositionOctave' => 0,
+			'title' => 'Original',
+			'description' => 'Original description',
+		]);
+		$preset->setId(8);
+		$clef = new Clef();
+		$clef->setId(5);
+		$this->clefService->expects($this->once())->method('resolveClef')->with(['id' => 5])->willReturn($clef);
+		$this->presetMapper->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$result = $this->service->updateNotationPreset(
+			$preset,
+			['id' => 5],
+			['diatonic' => -2, 'chromatic' => 3, 'octave' => 1],
+			' New title ',
+			'  ',
+		);
+
+		$this->assertSame(5, $result['clefId']);
+		$this->assertSame(['diatonic' => -2, 'chromatic' => 3, 'octave' => 1], $result['transposition']);
+		$this->assertSame('New title', $result['title']);
+		$this->assertNull($result['description']);
+	}
+
+	public function testUpdateRejectsInvalidTranspositionBeforeWriting(): void {
+		$preset = new NotationPreset();
+		$this->presetMapper->expects($this->never())->method('update');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->service->updateNotationPreset($preset, transposition: ['diatonic' => 0]);
+	}
+
+	public function testUpdateRejectsAnEmptyTitleBeforeWriting(): void {
+		$preset = new NotationPreset();
+		$this->presetMapper->expects($this->never())->method('update');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('title is required');
+		$this->service->updateNotationPreset($preset, title: '  ');
+	}
+
+	public function testDeleteRemovesExistingPreset(): void {
+		$preset = new NotationPreset();
+		$preset->setId(7);
+		$this->presetMapper->expects($this->once())->method('find')->with(7)->willReturn($preset);
+		$this->presetMapper->expects($this->once())->method('delete')->with($preset);
+
+		$this->service->deleteNotationPreset(7);
+	}
+
+	public function testDeleteUnknownPresetIsRejected(): void {
+		$this->presetMapper->method('find')->willThrowException(new DoesNotExistException('missing'));
+		$this->presetMapper->expects($this->never())->method('delete');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Notation preset not found');
+		$this->service->deleteNotationPreset(999);
 	}
 }

@@ -19,8 +19,6 @@ use OCP\IL10N;
  * Business operations for clefs.
  */
 class ClefService {
-	private const MAX_TITLE_LENGTH = 160;
-
 	/**
 	 * Create the clef service.
 	 *
@@ -93,7 +91,7 @@ class ClefService {
 		$this->authorizationService->authorizePolicy($this->clefPolicy, PolicyInterface::ACTION_CREATE);
 
 		$sign = trim($sign);
-		$title = $this->normalize($title);
+		$title = NotationInputValidator::normalize($title);
 		$this->validateNotation($sign, $line, $octave, $title);
 
 		$existing = $this->clefMapper->findByNotation($sign, $line, $octave, $title);
@@ -136,7 +134,7 @@ class ClefService {
 		$newSign = $sign === null ? $clef->getSign() : trim($sign);
 		$newLine = $line ?? $clef->getLine();
 		$newOctave = $octave ?? $clef->getOctave();
-		$newTitle = $title === null ? $clef->getTitle() : $this->normalize($title);
+		$newTitle = $title === null ? $clef->getTitle() : NotationInputValidator::normalize($title);
 		$this->validateNotation($newSign, $newLine, $newOctave, $newTitle);
 
 		$existing = $this->clefMapper->findByNotation($newSign, $newLine, $newOctave, $newTitle);
@@ -170,7 +168,7 @@ class ClefService {
 	/**
 	 * Resolve an existing clef ID or find-or-create a new clef payload.
 	 *
-	 * @param array $input Existing-ID form or new-clef form
+	 * @param array{id: int}|array{sign: value-of<ClefSign>, line?: int|null, octave?: int, title?: string|null} $input Existing-ID form or new-clef form
 	 * @return Clef Resolved clef
 	 * @throws InvalidArgumentException If the input is malformed or the clef does not exist
 	 * @throws Exception
@@ -233,8 +231,8 @@ class ClefService {
 		if ($octave < -2 || $octave > 2) {
 			throw new InvalidArgumentException($this->l->t('Clef octave must be between -2 and 2'));
 		}
-		if ($title !== null && mb_strlen($title) > self::MAX_TITLE_LENGTH) {
-			throw new InvalidArgumentException($this->l->t('Clef title must not be longer than %d characters', [self::MAX_TITLE_LENGTH]));
+		if ($title !== null) {
+			NotationInputValidator::validateTitleLength($title, $this->l, 'Clef title must not be longer than %d characters');
 		}
 	}
 
@@ -244,11 +242,4 @@ class ClefService {
 	 * @param string|null $value Input value
 	 * @return string|null Normalized value
 	 */
-	private function normalize(?string $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-		$value = trim($value);
-		return $value === '' ? null : $value;
-	}
 }

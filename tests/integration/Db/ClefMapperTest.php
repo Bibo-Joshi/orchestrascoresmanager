@@ -18,8 +18,8 @@ final class ClefMapperTest extends MapperTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->clefMapper = new ClefMapper($this->db);
 		$this->presetMapper = new NotationPresetMapper($this->db);
+		$this->clefMapper = new ClefMapper($this->db, $this->presetMapper);
 	}
 
 	/**
@@ -38,6 +38,17 @@ final class ClefMapperTest extends MapperTestCase {
 			'octave' => $octave,
 			'title' => $title,
 		]));
+	}
+
+	public function testFindAndFindAll(): void {
+		$second = $this->createClef('F', 4, 0, null);
+		$first = $this->createClef('G', 2, 0, null);
+
+		$this->assertSame($first->getId(), $this->clefMapper->find($first->getId())->getId());
+		$this->assertSame(
+			[$first->getId(), $second->getId()],
+			array_map(static fn (Clef $clef): int => $clef->getId(), $this->clefMapper->findAll()),
+		);
 	}
 
 	public function testFindByNotationMatchesNullableFieldsExactly(): void {

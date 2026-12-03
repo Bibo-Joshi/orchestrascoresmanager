@@ -18,7 +18,6 @@ use OCP\IL10N;
  * Business operations for notation presets.
  */
 class NotationPresetService {
-	private const MAX_TITLE_LENGTH = 160;
 	private const MAX_DIATONIC_TRANSPOSITION = 35;
 	private const MAX_CHROMATIC_TRANSPOSITION = 48;
 	private const MAX_OCTAVE_TRANSPOSITION = 4;
@@ -99,11 +98,11 @@ class NotationPresetService {
 	public function createNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_CREATE);
 
-		$resolvedClef = $this->clefService->resolveClef($clef);
 		$transposition = $this->validateTransposition($transposition);
-		$title = $this->normalize($title) ?? '';
+		$title = NotationInputValidator::normalize($title) ?? '';
 		$this->validateTitle($title);
-		$description = $this->normalize($description);
+		$description = NotationInputValidator::normalize($description);
+		$resolvedClef = $this->clefService->resolveClef($clef);
 
 		$preset = NotationPreset::fromParams([
 			'clefId' => $resolvedClef->getId(),
@@ -147,12 +146,12 @@ class NotationPresetService {
 			$preset->setTranspositionOctave($validatedTransposition['octave']);
 		}
 		if ($title !== null) {
-			$title = $this->normalize($title) ?? '';
+			$title = NotationInputValidator::normalize($title) ?? '';
 			$this->validateTitle($title);
 			$preset->setTitle($title);
 		}
 		if ($description !== null) {
-			$preset->setDescription($this->normalize($description));
+			$preset->setDescription(NotationInputValidator::normalize($description));
 		}
 
 		return $this->notationPresetMapper->update($preset)->jsonSerialize();
@@ -214,9 +213,7 @@ class NotationPresetService {
 		if ($title === '') {
 			throw new InvalidArgumentException($this->l->t('Notation preset title is required'));
 		}
-		if (mb_strlen($title) > self::MAX_TITLE_LENGTH) {
-			throw new InvalidArgumentException($this->l->t('Notation preset title must not be longer than %d characters', [self::MAX_TITLE_LENGTH]));
-		}
+		NotationInputValidator::validateTitleLength($title, $this->l, 'Notation preset title must not be longer than %d characters');
 	}
 
 	/**
@@ -225,11 +222,4 @@ class NotationPresetService {
 	 * @param string|null $value Input string
 	 * @return string|null Normalized value
 	 */
-	private function normalize(?string $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-		$value = trim($value);
-		return $value === '' ? null : $value;
-	}
 }
