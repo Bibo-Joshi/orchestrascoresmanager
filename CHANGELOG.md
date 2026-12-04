@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-02
+
+### Added
+
+- Add Shared Templates for Setlist PDF Exports (#159)
+- Disambiguate Score Options When Adding to Setlist (#163)
+- Consolidate Page Header Actions into a Collapsible Menu (#153)
+- Add Query Scopes as Counterpart for Policies (#151)
+- Add Search-Bar to Score Tables (#150)
+
+### Changed
+
+- Bump `nextcloud/ocp` package (#167)
+- Bump `nextcloud/ocp` package (#160)
+- Bump `nextcloud/ocp` package (#148)
+- Extend GitHub Copilot Evironment and Add Initial Skills (#155)
+- Update GitHub Copilot Instruction Files (#147)
+
+### Fixed
+
+- Fix Unreliable FolderCollectionVersion Saving in Setlist Sidebar (#171)
+- Improve ToC Reactivity (#164)
+- Webserver Independent Asset Serving (#158)
+
+### Security
+
+- Fix npm Audit (#168)
+- Fix npm Audit (#161)
+- Fix npm Audit (#157)
+- Fix npm Audit (#149)
+
 ## [2.0.0] - 2026-10-30
 
 ### Added
