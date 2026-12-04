@@ -617,11 +617,6 @@ const columnDefs = computed<ColDef[]>(() => {
 		{ field: 'tags', headerName: t('Tags'), valueParser: (params) => parseArrayValue(params.newValue) },
 	)
 
-	// Keep folder collection columns unchanged.
-	if (props.folderCollectionScores) {
-		return cols
-	}
-
 	return cols.filter((column) => !column.field || !unavailableScoreFields.value.has(column.field))
 })
 
