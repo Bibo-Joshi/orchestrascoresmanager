@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-02 09:02+0100\n"
+"POT-Creation-Date: 2026-12-04 11:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -248,10 +248,19 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-msgid "Settings updated successfully."
+msgid "Failed to update settings."
 msgstr ""
 
-msgid "Failed to update settings."
+msgid "Saving…"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Settings updated successfully."
 msgstr ""
 
 msgid "Group Permissions"
@@ -540,9 +549,6 @@ msgid "Invalid rule cell padding."
 msgstr ""
 
 msgid "Add rule"
-msgstr ""
-
-msgid "Saving…"
 msgstr ""
 
 msgid "Operation failed: "
@@ -1134,9 +1140,6 @@ msgid "Is Draft"
 msgstr ""
 
 msgid "Is Published"
-msgstr ""
-
-msgid "Saved"
 msgstr ""
 
 msgid "Drafts"
