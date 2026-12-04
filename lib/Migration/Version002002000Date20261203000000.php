@@ -18,15 +18,6 @@ use OCP\Migration\SimpleMigrationStep;
  * @psalm-suppress UnusedClass - Migration class discovered by NextCloud framework
  */
 class Version002002000Date20261203000000 extends SimpleMigrationStep {
-	/**
-	 * No pre-schema changes are needed.
-	 *
-	 * @param IOutput $output Migration output
-	 * @param Closure():ISchemaWrapper $schemaClosure Schema provider
-	 * @param array $options Migration options
-	 */
-	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-	}
 
 	/**
 	 * Create clef and notation preset tables if they do not already exist.
@@ -109,15 +100,5 @@ class Version002002000Date20261203000000 extends SimpleMigrationStep {
 		}
 
 		return $schema;
-	}
-
-	/**
-	 * No post-schema changes are needed.
-	 *
-	 * @param IOutput $output Migration output
-	 * @param Closure $schemaClosure Schema provider
-	 * @param array $options Migration options
-	 */
-	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}
 }
