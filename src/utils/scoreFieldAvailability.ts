@@ -8,7 +8,6 @@ export const configurableScoreFields = [
 	{ key: 'publisher', label: t('Publisher') },
 	{ key: 'year', label: t('Year') },
 	{ key: 'difficulty', label: t('Difficulty') },
-	{ key: 'duration', label: t('Duration') },
 	{ key: 'medleyContents', label: t('Medley Contents') },
 	{ key: 'gemaIds', label: t('GEMA IDs') },
 	{ key: 'defects', label: t('Defects') },

@@ -57,8 +57,13 @@ class ConfigService {
 	 * @return array<string, bool>
 	 */
 	public function getAvailableScoreFields(): array {
-		/** @var array<string, bool> */
-		return $this->appConfig->getAppValueArray('available_score_fields');
+		/** @var array<string, bool> $fields */
+		$fields = $this->appConfig->getAppValueArray('available_score_fields');
+
+		// Duration is always available, regardless of previous settings.
+		unset($fields['duration']);
+
+		return $fields;
 	}
 
 	/**

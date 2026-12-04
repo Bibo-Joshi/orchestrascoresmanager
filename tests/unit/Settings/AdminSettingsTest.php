@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AdminSettingsTest extends TestCase {
 	#[TestWith([[]])]
-	#[TestWith([['composer' => true, 'duration' => false]])]
+	#[TestWith([['composer' => true, 'arranger' => false]])]
 	public function testGetForm(array $fields): void {
 		$groups = ['editors'];
 

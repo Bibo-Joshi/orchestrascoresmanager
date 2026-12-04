@@ -76,8 +76,6 @@ const { columnPin, isMobile } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const scoreDurationIsAvailable = computed(() => isScoreFieldAvailable(availableScoreFields, 'duration'))
-
 const unavailableScoreColumns = computed(() => new Set<string>((['difficulty', 'gemaIds'] as const)
 	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field))))
 
@@ -398,9 +396,7 @@ const allColumnDefs = computed<ColDef[]>(() => {
 			valueGetter: (params) => {
 				const entry = params.data as TableEntry
 				const score = getScoreForEntry(entry)
-				return entry?.breakDuration
-					?? (scoreDurationIsAvailable.value ? score?.duration : null)
-					?? null
+				return entry?.breakDuration ?? score?.duration ?? null
 			},
 			// Only editable for break entries
 			editable: (params) => {

@@ -98,7 +98,6 @@ class AdminController extends OCSController {
 			'publisher',
 			'year',
 			'difficulty',
-			'duration',
 			'medleyContents',
 			'gemaIds',
 			'defects',
