@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-03 21:57+0000\n"
+"POT-Creation-Date: 2026-12-04 21:28+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -150,6 +150,28 @@ msgstr "Der Titel der Notationsvorgabe ist erforderlich"
 #, php-format
 msgid "Notation preset title must not be longer than %d characters"
 msgstr "Der Titel der Notationsvorgabe darf nicht länger als %d Zeichen sein"
+
+msgid "Part not found"
+msgstr "Stimme nicht gefunden"
+
+msgid "Part title is required"
+msgstr "Der Titel der Stimme ist erforderlich"
+
+#, php-format
+msgid "Part title must not be longer than %d characters"
+msgstr "Der Titel der Stimme darf nicht länger als %d Zeichen sein"
+
+msgid "Part variant not found"
+msgstr "Stimmenvariante nicht gefunden"
+
+msgid "Use either a notation preset or a clef and transposition"
+msgstr "Verwenden Sie entweder eine Notationsvorgabe oder einen Schlüssel und eine Transposition"
+
+msgid "Provide a notation preset or both a clef and transposition"
+msgstr "Geben Sie eine Notationsvorgabe oder sowohl einen Schlüssel als auch eine Transposition an"
+
+msgid "No notation changes were provided"
+msgstr "Es wurden keine Notationsänderungen angegeben"
 
 #, php-format
 msgid "The comment must not be longer than %d characters"

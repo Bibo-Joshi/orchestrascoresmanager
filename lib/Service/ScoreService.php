@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OCA\OrchestraScoresManager\Service;
 
 use OCA\OrchestraScoresManager\Db\CommentMapper;
+use OCA\OrchestraScoresManager\Db\PartMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Db\Score;
 use OCA\OrchestraScoresManager\Db\ScoreBookScoreLinkMapper;
 use OCA\OrchestraScoresManager\Db\ScoreFolderCollectionLinkMapper;
@@ -16,6 +18,7 @@ use OCA\OrchestraScoresManager\Policy\ScorePolicy;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use Throwable;
 
@@ -23,6 +26,8 @@ class ScoreService {
 	/** @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container */
 	public function __construct(
 		private readonly CommentMapper $commentMapper,
+		private readonly PartMapper $partMapper,
+		private readonly PartVariantMapper $partVariantMapper,
 		private readonly ScoreMapper $scoreMapper,
 		private readonly TagMapper $tagMapper,
 		private readonly ScoreBookScoreLinkMapper $scoreBookScoreLinkMapper,
@@ -30,6 +35,7 @@ class ScoreService {
 		private readonly ScoreTagLinkMapper $scoreTagLinkMapper,
 		private readonly AuthorizationService $authorizationService,
 		private readonly ScorePolicy $scorePolicy,
+		private readonly IDBConnection $db,
 		private IL10N $l,
 	) {
 	}
@@ -72,16 +78,27 @@ class ScoreService {
 			throw new \InvalidArgumentException($this->l->t('Cannot delete score because it is part of a folder collection'));
 		}
 
-		//Delete score from score books (cascade should handle this, but let's be sure)
-		$this->scoreBookScoreLinkMapper->removeScoreFromAllBooks($id);
+		$this->db->beginTransaction();
+		try {
+			// Delete score from score books (cascade should handle this, but let's be sure)
+			$this->scoreBookScoreLinkMapper->removeScoreFromAllBooks($id);
 
-		// Delete tag links first (cascade should handle this, but let's be sure)
-		$this->scoreTagLinkMapper->deleteAllTagsForScore($id);
+			// Delete tag links first (cascade should handle this, but let's be sure)
+			$this->scoreTagLinkMapper->deleteAllTagsForScore($id);
 
-		// Delete comments first (cascade should handle this, but let's be sure)
-		$this->commentMapper->deleteByScoreId($id);
+			// Delete comments first (cascade should handle this, but let's be sure)
+			$this->commentMapper->deleteByScoreId($id);
 
-		$this->scoreMapper->delete($score);
+			// Delete part variants and parts first (cascade should handle this, but let's be sure)
+			$this->partVariantMapper->deleteByScoreId($id);
+			$this->partMapper->deleteByScoreId($id);
+
+			$this->scoreMapper->delete($score);
+			$this->db->commit();
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 	}
 
 	/**
