@@ -7,6 +7,7 @@ namespace OCA\OrchestraScoresManager\Service;
 use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -26,6 +27,7 @@ class NotationPresetService {
 	 * Create the notation preset service.
 	 *
 	 * @param NotationPresetMapper $notationPresetMapper Preset mapper
+	 * @param PartVariantMapper $partVariantMapper Part variant mapper
 	 * @param ClefService $clefService Clef resolver
 	 * @param AuthorizationService $authorizationService Policy authorization service
 	 * @param NotationPresetPolicy $notationPresetPolicy Preset authorization policy
@@ -34,6 +36,7 @@ class NotationPresetService {
 	 */
 	public function __construct(
 		private readonly NotationPresetMapper $notationPresetMapper,
+		private readonly PartVariantMapper $partVariantMapper,
 		private readonly ClefService $clefService,
 		private readonly AuthorizationService $authorizationService,
 		private readonly NotationPresetPolicy $notationPresetPolicy,
@@ -136,6 +139,11 @@ class NotationPresetService {
 	): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_UPDATE, $preset);
 
+		$oldClefId = $preset->getClefId();
+		$oldDiatonic = $preset->getTranspositionDiatonic();
+		$oldChromatic = $preset->getTranspositionChromatic();
+		$oldOctave = $preset->getTranspositionOctave();
+
 		if ($clef !== null) {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
@@ -154,7 +162,16 @@ class NotationPresetService {
 			$preset->setDescription(NotationInputValidator::normalize($description));
 		}
 
-		return $this->notationPresetMapper->update($preset)->jsonSerialize();
+		$updated = $this->notationPresetMapper->update($preset);
+		if (
+			$oldClefId !== $updated->getClefId()
+			|| $oldDiatonic !== $updated->getTranspositionDiatonic()
+			|| $oldChromatic !== $updated->getTranspositionChromatic()
+			|| $oldOctave !== $updated->getTranspositionOctave()
+		) {
+			$this->partVariantMapper->unlinkMismatchingForPreset($updated);
+		}
+		return $updated->jsonSerialize();
 	}
 
 	/**
@@ -166,7 +183,9 @@ class NotationPresetService {
 	 */
 	public function deleteNotationPreset(int $id): void {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_DELETE);
-		$this->notationPresetMapper->delete($this->findNotationPresetEntity($id));
+		$preset = $this->findNotationPresetEntity($id);
+		$this->partVariantMapper->unlinkNotationPreset($id);
+		$this->notationPresetMapper->delete($preset);
 	}
 
 	/**

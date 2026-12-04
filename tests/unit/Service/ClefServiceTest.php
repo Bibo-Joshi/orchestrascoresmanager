@@ -284,4 +284,5 @@ final class ClefServiceTest extends TestCase {
 
 		$this->service->deleteClef(3);
 	}
+
 }

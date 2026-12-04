@@ -8,6 +8,7 @@ use OCA\OrchestraScoresManager\Db\Clef;
 use OCA\OrchestraScoresManager\Db\ClefMapper;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 
 /**
  * Integration tests for ClefMapper's notation lookups and reference checks.
@@ -19,7 +20,7 @@ final class ClefMapperTest extends MapperTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->presetMapper = new NotationPresetMapper($this->db);
-		$this->clefMapper = new ClefMapper($this->db, $this->presetMapper);
+		$this->clefMapper = new ClefMapper($this->db, $this->presetMapper, new PartVariantMapper($this->db));
 	}
 
 	/**
