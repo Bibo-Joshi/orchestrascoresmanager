@@ -54,6 +54,11 @@ import { parseArrayValue } from '@/utils/arrayUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
+import {
+	configurableScoreFields,
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 import { parseDurationHHMMSS } from '@/utils/timeFormatUtils'
 
 const props = defineProps<Props>()
@@ -97,6 +102,12 @@ const scoreBooksStore = useScoreBooksStore()
 const tagsStore = useTagsStore()
 const scoreSidebarStore = useScoreSidebarStore()
 const { columnPin } = useBreakpoints()
+
+const availableScoreFields = loadScoreFieldAvailability()
+
+const unavailableScoreFields = computed(() => new Set<string>(configurableScoreFields
+	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field.key))
+	.map((field) => field.key)))
 
 // Ref to access FullPageTable exposed methods
 type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean }
@@ -606,7 +617,7 @@ const columnDefs = computed<ColDef[]>(() => {
 		{ field: 'tags', headerName: t('Tags'), valueParser: (params) => parseArrayValue(params.newValue) },
 	)
 
-	return cols
+	return cols.filter((column) => !column.field || !unavailableScoreFields.value.has(column.field))
 })
 
 // Expose tableRef for export functionality
