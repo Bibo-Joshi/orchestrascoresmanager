@@ -53,7 +53,7 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the variant does not exist
 	 * @throws Exception
 	 */
-	public function find(int $id): PartVariant {
+	public function findPartVariantEntity(int $id): PartVariant {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_READ);
 		try {
 			return $this->partVariantMapper->find($id);
@@ -70,8 +70,8 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the variant does not exist
 	 * @throws Exception
 	 */
-	public function get(int $id): array {
-		return $this->find($id)->jsonSerialize();
+	public function getPartVariantById(int $id): array {
+		return $this->findPartVariantEntity($id)->jsonSerialize();
 	}
 
 	/**
@@ -82,7 +82,7 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the part does not exist
 	 * @throws Exception
 	 */
-	public function getForPart(int $partId): array {
+	public function getPartVariantsForPart(int $partId): array {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_READ);
 		$this->partService->findPartEntity($partId);
 		return array_map(
@@ -103,7 +103,7 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the parent or notation input is invalid
 	 * @throws Exception
 	 */
-	public function create(
+	public function createPartVariant(
 		int $partId,
 		?int $notationPresetId = null,
 		?array $clef = null,
@@ -139,7 +139,7 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the notation input is invalid
 	 * @throws Exception
 	 */
-	public function update(
+	public function updatePartVariant(
 		PartVariant $variant,
 		?int $notationPresetId = null,
 		?array $clef = null,
@@ -176,9 +176,9 @@ class PartVariantService {
 	 * @throws InvalidArgumentException If the variant does not exist
 	 * @throws Exception
 	 */
-	public function delete(int $id): void {
+	public function deletePartVariant(int $id): void {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_DELETE);
-		$variant = $this->find($id);
+		$variant = $this->findPartVariantEntity($id);
 		$this->partService->findPartEntity($variant->getPartId());
 		$this->partVariantMapper->delete($variant);
 	}
@@ -212,10 +212,13 @@ class PartVariantService {
 			];
 		}
 
-		if ($stored === null && ($clef === null || $transposition === null)) {
-			throw new InvalidArgumentException($this->l->t('Provide a notation preset or both a clef and transposition'));
+		if ($stored !== null && $clef === null && $transposition === null) {
+			throw new InvalidArgumentException($this->l->t('No notation changes were provided'));
 		}
-		if ($clef === null && $transposition === null) {
+		if ($stored === null && ($clef === null || $transposition === null)) {
+			throw new InvalidArgumentException($this->l->t('Provide a part variant or both a clef and transposition'));
+		}
+		if ($stored === null) {
 			throw new InvalidArgumentException($this->l->t('No notation changes were provided'));
 		}
 
@@ -227,7 +230,7 @@ class PartVariantService {
 		}
 		$values = $transposition === null
 			? $this->storedTransposition($stored)
-			: $this->validateTransposition($transposition);
+			: NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
 		$matches = $this->notationPresetMapper->findByClefAndTransposition(
 			$clefId,
 			$values['diatonic'],
@@ -281,7 +284,7 @@ class PartVariantService {
 	 * @param PartVariant|null $variant Stored variant
 	 * @return array{diatonic: int, chromatic: int, octave: int}
 	 */
-	private function storedTransposition(?PartVariant $variant): array {
+	private function storedTransposition(PartVariant $variant): array {
 		return [
 			'diatonic' => $variant->getTranspositionDiatonic(),
 			'chromatic' => $variant->getTranspositionChromatic(),
@@ -296,24 +299,4 @@ class PartVariantService {
 	 * @return array{diatonic: int, chromatic: int, octave: int}
 	 * @throws InvalidArgumentException If keys or values are invalid
 	 */
-	private function validateTransposition(array $transposition): array {
-		$keys = ['diatonic', 'chromatic', 'octave'];
-		if (
-			count($transposition) !== count($keys)
-			|| array_diff(array_keys($transposition), $keys) !== []
-			|| array_diff($keys, array_keys($transposition)) !== []
-		) {
-			throw new InvalidArgumentException($this->l->t('Transposition must contain diatonic, chromatic, and octave values'));
-		}
-		foreach ($keys as $key) {
-			if (!is_int($transposition[$key])) {
-				throw new InvalidArgumentException($this->l->t('Transposition values must be integers'));
-			}
-		}
-		return [
-			'diatonic' => $transposition['diatonic'],
-			'chromatic' => $transposition['chromatic'],
-			'octave' => $transposition['octave'],
-		];
-	}
 }

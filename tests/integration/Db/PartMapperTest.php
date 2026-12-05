@@ -39,7 +39,7 @@ final class PartMapperTest extends MapperTestCase {
 			[$first->getId(), $second->getId()],
 			array_map(static fn (Part $part): int => $part->getId(), $this->mapper->findByScoreId($firstScore->getId())),
 		);
-		$this->assertSame(2, $this->mapper->deleteByScoreId($firstScore->getId()));
+		$this->mapper->deleteByScoreId($firstScore->getId());
 		$this->assertSame([], $this->mapper->findByScoreId($firstScore->getId()));
 		$this->assertSame([$other->getId()], array_map(static fn (Part $part): int => $part->getId(), $this->mapper->findByScoreId($secondScore->getId())));
 	}

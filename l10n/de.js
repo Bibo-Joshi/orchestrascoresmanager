@@ -48,6 +48,7 @@ OC.L10N.register(
     "Part variant not found" : "Stimmenvariante nicht gefunden",
     "Use either a notation preset or a clef and transposition" : "Verwenden Sie entweder eine Notationsvorgabe oder einen Schlüssel und eine Transposition",
     "Provide a notation preset or both a clef and transposition" : "Geben Sie eine Notationsvorgabe oder sowohl einen Schlüssel als auch eine Transposition an",
+    "Provide a part variant or both a clef and transposition" : "Geben Sie eine Stimmenvariante oder sowohl einen Schlüssel als auch eine Transposition an",
     "No notation changes were provided" : "Es wurden keine Notationsänderungen angegeben",
     "The comment must not be longer than %d characters" : "Der Kommentar darf nicht länger als %d Zeichen sein",
     "Audio example not found" : "Hörbeispiel nicht gefunden",

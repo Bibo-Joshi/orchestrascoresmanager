@@ -64,13 +64,12 @@ class PartMapper extends QBMapper {
 	 * Delete all parts belonging to a score.
 	 *
 	 * @param int $scoreId Score ID
-	 * @return int Number of deleted parts
 	 * @throws Exception
 	 */
-	public function deleteByScoreId(int $scoreId): int {
+	public function deleteByScoreId(int $scoreId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
 			->where($qb->expr()->eq('score_id', $qb->createNamedParameter($scoreId, IQueryBuilder::PARAM_INT)));
-		return $qb->executeStatement();
+		$qb->executeStatement();
 	}
 }

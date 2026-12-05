@@ -13,6 +13,7 @@ use OCA\OrchestraScoresManager\Db\TagMapper;
 use OCA\OrchestraScoresManager\Service\CommentService;
 use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
+use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
 use OCP\AppFramework\Http;
@@ -34,6 +35,7 @@ final class ScoreApiControllerTest extends TestCase {
 	private CommentService $commentService;
 	private FolderCollectionService $folderCollectionService;
 	private SetlistService $setlistService;
+	private PartService $partService;
 	private IRequest $request;
 	private ScoreApiController $controller;
 
@@ -47,6 +49,7 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->commentService = $this->createMock(CommentService::class);
 		$this->folderCollectionService = $this->createMock(FolderCollectionService::class);
 		$this->setlistService = $this->createMock(SetlistService::class);
+		$this->partService = $this->createMock(PartService::class);
 		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new ScoreApiController(
@@ -58,7 +61,8 @@ final class ScoreApiControllerTest extends TestCase {
 			$this->scoreService,
 			$this->commentService,
 			$this->folderCollectionService,
-			$this->setlistService
+			$this->setlistService,
+			$this->partService
 		);
 	}
 
@@ -77,6 +81,26 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->assertInstanceOf(DataResponse::class, $response);
 		$this->assertEquals($expectedScores, $response->getData());
 		$this->assertEquals(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testPostPartReturnsCreatedObject(): void {
+		$part = ['id' => 3, 'scoreId' => 4, 'title' => 'Flute', 'description' => null];
+		$this->partService->expects($this->once())->method('createPart')->with(4, 'Flute', null)->willReturn($part);
+
+		$response = $this->controller->postPart(4, 'Flute');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($part, $response->getData());
+	}
+
+	public function testGetScorePartsReturnsParts(): void {
+		$parts = [['id' => 3, 'scoreId' => 4, 'title' => 'Flute', 'description' => null]];
+		$this->partService->expects($this->once())->method('getPartsForScore')->with(4)->willReturn($parts);
+
+		$response = $this->controller->getScoreParts(4);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($parts, $response->getData());
 	}
 
 	public function testGetScoresWithIdsReturnsSpecificScores(): void {

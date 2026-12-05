@@ -71,7 +71,7 @@ final class PartVariantServiceTest extends TestCase {
 				return $variant;
 			});
 
-		$result = $this->service->create(5, 12, description: ' Clarinet ');
+		$result = $this->service->createPartVariant(5, 12, description: ' Clarinet ');
 
 		$this->assertSame(12, $result['notationPresetId']);
 		$this->assertSame(['diatonic' => -2, 'chromatic' => -3, 'octave' => 1], $result['transposition']);
@@ -82,7 +82,7 @@ final class PartVariantServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Notation preset not found');
-		$this->service->create(5, 999);
+		$this->service->createPartVariant(5, 999);
 	}
 
 	#[DataProvider('matchCountProvider')]
@@ -95,7 +95,7 @@ final class PartVariantServiceTest extends TestCase {
 			->willReturn($this->matchingPresets($matchCount, 8));
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$result = $this->service->create(5, null, ['sign' => 'F', 'line' => 4], ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
+		$result = $this->service->createPartVariant(5, null, ['sign' => 'F', 'line' => 4], ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
 
 		$this->assertSame($expectedPresetId, $result['notationPresetId']);
 	}
@@ -115,7 +115,7 @@ final class PartVariantServiceTest extends TestCase {
 		$this->presetMapper->expects($this->once())->method('findByClefAndTransposition')->willReturn([]);
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$result = $this->service->create(5, clef: ['sign' => 'percussion'], transposition: ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
+		$result = $this->service->createPartVariant(5, clef: ['sign' => 'percussion'], transposition: ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
 
 		$this->assertSame(9, $result['clefId']);
 		$this->assertNull($result['notationPresetId']);
@@ -123,14 +123,14 @@ final class PartVariantServiceTest extends TestCase {
 
 	public function testCreateRejectsMissingOrConflictingNotationInput(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Provide a notation preset or both a clef and transposition');
-		$this->service->create(5);
+		$this->expectExceptionMessage('Provide a part variant or both a clef and transposition');
+		$this->service->createPartVariant(5);
 	}
 
 	public function testCreateRejectsPresetMixedWithExplicitNotation(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Use either a notation preset');
-		$this->service->create(5, 12, ['id' => 8]);
+		$this->service->createPartVariant(5, 12, ['id' => 8]);
 	}
 
 	public function testCreateRejectsMalformedTransposition(): void {
@@ -139,7 +139,7 @@ final class PartVariantServiceTest extends TestCase {
 		$this->clefService->method('resolveClef')->willReturn($clef);
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Transposition values must be integers');
-		$this->service->create(5, clef: ['id' => 8], transposition: ['diatonic' => '0', 'chromatic' => 0, 'octave' => 0]);
+		$this->service->createPartVariant(5, clef: ['id' => 8], transposition: ['diatonic' => '0', 'chromatic' => 0, 'octave' => 0]);
 	}
 
 	public function testCreateRejectsIncompleteTransposition(): void {
@@ -149,7 +149,7 @@ final class PartVariantServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Transposition must contain diatonic, chromatic, and octave values');
-		$this->service->create(5, clef: ['id' => 8], transposition: ['diatonic' => 0, 'chromatic' => 0]);
+		$this->service->createPartVariant(5, clef: ['id' => 8], transposition: ['diatonic' => 0, 'chromatic' => 0]);
 	}
 
 	public function testUpdateCanChangeClefAndClearStalePresetLink(): void {
@@ -161,7 +161,7 @@ final class PartVariantServiceTest extends TestCase {
 			->with(9, 0, 0, 0)->willReturn([]);
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$result = $this->service->update($variant, clef: ['id' => 9]);
+		$result = $this->service->updatePartVariant($variant, clef: ['id' => 9]);
 
 		$this->assertSame(9, $result['clefId']);
 		$this->assertNull($result['notationPresetId']);
@@ -173,7 +173,7 @@ final class PartVariantServiceTest extends TestCase {
 			->with(4, 1, 0, 0)->willReturn($this->matchingPresets(2, 4, [22, 23]));
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$result = $this->service->update($variant, transposition: ['diatonic' => 1, 'chromatic' => 0, 'octave' => 0]);
+		$result = $this->service->updatePartVariant($variant, transposition: ['diatonic' => 1, 'chromatic' => 0, 'octave' => 0]);
 
 		$this->assertSame(22, $result['notationPresetId']);
 	}
@@ -184,7 +184,7 @@ final class PartVariantServiceTest extends TestCase {
 		$this->presetService->expects($this->once())->method('findNotationPresetEntity')->with(25)->willReturn($preset);
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$result = $this->service->update($variant, 25);
+		$result = $this->service->updatePartVariant($variant, 25);
 
 		$this->assertSame(9, $result['clefId']);
 		$this->assertSame(['diatonic' => -1, 'chromatic' => -2, 'octave' => 1], $result['transposition']);
@@ -200,7 +200,7 @@ final class PartVariantServiceTest extends TestCase {
 			->with(9, -1, -2, 1)->willReturn($this->matchingPresets(1, 9));
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$result = $this->service->update(
+		$result = $this->service->updatePartVariant(
 			$variant,
 			clef: ['sign' => 'F', 'line' => 4],
 			transposition: ['diatonic' => -1, 'chromatic' => -2, 'octave' => 1],
@@ -218,14 +218,14 @@ final class PartVariantServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Clef not found');
-		$this->service->update($variant, transposition: ['diatonic' => 1, 'chromatic' => 0, 'octave' => 0]);
+		$this->service->updatePartVariant($variant, transposition: ['diatonic' => 1, 'chromatic' => 0, 'octave' => 0]);
 	}
 
 	public function testUpdateFromPresetRejectsExplicitNotationTogether(): void {
 		$variant = $this->variant(8, 2, 4, 0, 0, null);
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Use either a notation preset');
-		$this->service->update($variant, 12, ['id' => 9]);
+		$this->service->updatePartVariant($variant, 12, ['id' => 9]);
 	}
 
 	public function testUpdateDescriptionLeavesNotationUntouched(): void {
@@ -233,7 +233,7 @@ final class PartVariantServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 		$this->presetMapper->expects($this->never())->method('findByClefAndTransposition');
 
-		$result = $this->service->update($variant, description: ' Revised ');
+		$result = $this->service->updatePartVariant($variant, description: ' Revised ');
 
 		$this->assertSame(12, $result['notationPresetId']);
 		$this->assertSame('Revised', $result['description']);
@@ -243,25 +243,25 @@ final class PartVariantServiceTest extends TestCase {
 		$variant = $this->variant(8, 2, 4, 0, 0, null);
 		$variant->setId(6);
 		$this->mapper->expects($this->exactly(2))->method('find')->with(6)->willReturn($variant);
-		$this->assertSame($variant, $this->service->find(6));
-		$this->assertSame($variant->jsonSerialize(), $this->service->get(6));
+		$this->assertSame($variant, $this->service->findPartVariantEntity(6));
+		$this->assertSame($variant->jsonSerialize(), $this->service->getPartVariantById(6));
 
 		$this->mapper->expects($this->once())->method('findByPartId')->with(5)->willReturn([$variant]);
-		$this->assertSame([$variant->jsonSerialize()], $this->service->getForPart(5));
+		$this->assertSame([$variant->jsonSerialize()], $this->service->getPartVariantsForPart(5));
 	}
 
 	public function testFindTranslatesMissingVariant(): void {
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('missing'));
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Part variant not found');
-		$this->service->find(99);
+		$this->service->findPartVariantEntity(99);
 	}
 
 	public function testDeleteRemovesVariant(): void {
 		$variant = $this->variant(8, 2, 4, 0, 0, null);
 		$this->mapper->expects($this->once())->method('find')->with(6)->willReturn($variant);
 		$this->mapper->expects($this->once())->method('delete')->with($variant);
-		$this->service->delete(6);
+		$this->service->deletePartVariant(6);
 	}
 
 	private function preset(int $id, int $clefId, int $diatonic, int $chromatic, int $octave): NotationPreset {

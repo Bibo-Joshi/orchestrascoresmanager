@@ -64,24 +64,22 @@ class PartVariantMapper extends QBMapper {
 	 * Delete variants belonging to a part.
 	 *
 	 * @param int $partId Part ID
-	 * @return int Number of deleted variants
 	 * @throws Exception
 	 */
-	public function deleteByPartId(int $partId): int {
+	public function deleteByPartId(int $partId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
 			->where($qb->expr()->eq('part_id', $qb->createNamedParameter($partId, IQueryBuilder::PARAM_INT)));
-		return $qb->executeStatement();
+		$qb->executeStatement();
 	}
 
 	/**
 	 * Delete variants belonging to any part of a score using a subquery.
 	 *
 	 * @param int $scoreId Score ID
-	 * @return int Number of deleted variants
 	 * @throws Exception
 	 */
-	public function deleteByScoreId(int $scoreId): int {
+	public function deleteByScoreId(int $scoreId): void {
 		$qb = $this->db->getQueryBuilder();
 		$sub = $this->db->getQueryBuilder();
 		$sub->select('id')
@@ -89,32 +87,30 @@ class PartVariantMapper extends QBMapper {
 			->where($sub->expr()->eq('score_id', $qb->createNamedParameter($scoreId, IQueryBuilder::PARAM_INT)));
 		$qb->delete($this->getTableName())
 			->where($qb->expr()->in('part_id', $qb->createFunction($sub->getSQL())));
-		return $qb->executeStatement();
+		$qb->executeStatement();
 	}
 
 	/**
 	 * Clear references to a notation preset before it is deleted.
 	 *
 	 * @param int $presetId Preset ID
-	 * @return int Number of updated variants
 	 * @throws Exception
 	 */
-	public function unlinkNotationPreset(int $presetId): int {
+	public function unlinkNotationPreset(int $presetId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('notation_preset_id', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
 			->where($qb->expr()->eq('notation_preset_id', $qb->createNamedParameter($presetId, IQueryBuilder::PARAM_INT)));
-		return $qb->executeStatement();
+		$qb->executeStatement();
 	}
 
 	/**
 	 * Clear preset links whose variant notation no longer matches the preset.
 	 *
 	 * @param NotationPreset $preset Updated preset
-	 * @return int Number of unlinked variants
 	 * @throws Exception
 	 */
-	public function unlinkMismatchingForPreset(NotationPreset $preset): int {
+	public function unlinkMismatchingForPreset(NotationPreset $preset): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('notation_preset_id', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
@@ -125,7 +121,7 @@ class PartVariantMapper extends QBMapper {
 				$qb->expr()->neq('transposition_chromatic', $qb->createNamedParameter($preset->getTranspositionChromatic(), IQueryBuilder::PARAM_INT)),
 				$qb->expr()->neq('transposition_octave', $qb->createNamedParameter($preset->getTranspositionOctave(), IQueryBuilder::PARAM_INT)),
 			));
-		return $qb->executeStatement();
+		$qb->executeStatement();
 	}
 
 	/**

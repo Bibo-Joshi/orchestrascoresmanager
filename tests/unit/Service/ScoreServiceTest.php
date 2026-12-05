@@ -253,6 +253,20 @@ final class ScoreServiceTest extends TestCase {
 		$this->service->deleteScoreById(1);
 	}
 
+	public function testDeleteScoreByIdRollsBackWhenCleanupFails(): void {
+		$score = new Score();
+		$score->setId(1);
+		$this->scoreMapper->method('find')->willReturn($score);
+		$this->scoreFolderCollectionLinkMapper->method('findVersionsForScore')->willReturn([]);
+		$this->partVariantMapper->method('deleteByScoreId')->willThrowException(new \RuntimeException('cleanup failed'));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectExceptionObject(new \RuntimeException('cleanup failed'));
+		$this->service->deleteScoreById(1);
+	}
+
 	public function testCreateScoreRequiresAuthorization(): void {
 		$score = new Score();
 		$score->setTitle('Test Score');

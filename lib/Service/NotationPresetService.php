@@ -19,9 +19,6 @@ use OCP\IL10N;
  * Business operations for notation presets.
  */
 class NotationPresetService {
-	private const MAX_DIATONIC_TRANSPOSITION = 35;
-	private const MAX_CHROMATIC_TRANSPOSITION = 48;
-	private const MAX_OCTAVE_TRANSPOSITION = 4;
 
 	/**
 	 * Create the notation preset service.
@@ -101,7 +98,7 @@ class NotationPresetService {
 	public function createNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_CREATE);
 
-		$transposition = $this->validateTransposition($transposition);
+		$transposition = NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
 		$title = NotationInputValidator::normalize($title) ?? '';
 		$this->validateTitle($title);
 		$description = NotationInputValidator::normalize($description);
@@ -148,7 +145,7 @@ class NotationPresetService {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
 		if ($transposition !== null) {
-			$validatedTransposition = $this->validateTransposition($transposition);
+			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
 			$preset->setTranspositionDiatonic($validatedTransposition['diatonic']);
 			$preset->setTranspositionChromatic($validatedTransposition['chromatic']);
 			$preset->setTranspositionOctave($validatedTransposition['octave']);
@@ -186,40 +183,6 @@ class NotationPresetService {
 		$preset = $this->findNotationPresetEntity($id);
 		$this->partVariantMapper->unlinkNotationPreset($id);
 		$this->notationPresetMapper->delete($preset);
-	}
-
-	/**
-	 * Validate the complete transposition object.
-	 *
-	 * @param array $transposition Input transposition
-	 * @return array{diatonic: int, chromatic: int, octave: int} Validated transposition
-	 * @throws InvalidArgumentException If keys or values are invalid
-	 */
-	private function validateTransposition(array $transposition): array {
-		$keys = ['diatonic', 'chromatic', 'octave'];
-		if (
-			count($transposition) !== count($keys)
-			|| array_diff(array_keys($transposition), $keys) !== []
-			|| array_diff($keys, array_keys($transposition)) !== []
-		) {
-			throw new InvalidArgumentException($this->l->t('Transposition must contain diatonic, chromatic, and octave values'));
-		}
-		$diatonic = $transposition['diatonic'] ?? null;
-		$chromatic = $transposition['chromatic'] ?? null;
-		$octave = $transposition['octave'] ?? null;
-		if (!is_int($diatonic) || !is_int($chromatic) || !is_int($octave)) {
-			throw new InvalidArgumentException($this->l->t('Transposition values must be integers'));
-		}
-		if ($diatonic < -self::MAX_DIATONIC_TRANSPOSITION || $diatonic > self::MAX_DIATONIC_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Diatonic transposition must be between -%d and %d', [self::MAX_DIATONIC_TRANSPOSITION, self::MAX_DIATONIC_TRANSPOSITION]));
-		}
-		if ($chromatic < -self::MAX_CHROMATIC_TRANSPOSITION || $chromatic > self::MAX_CHROMATIC_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Chromatic transposition must be between -%d and %d', [self::MAX_CHROMATIC_TRANSPOSITION, self::MAX_CHROMATIC_TRANSPOSITION]));
-		}
-		if ($octave < -self::MAX_OCTAVE_TRANSPOSITION || $octave > self::MAX_OCTAVE_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Octave transposition must be between -%d and %d', [self::MAX_OCTAVE_TRANSPOSITION, self::MAX_OCTAVE_TRANSPOSITION]));
-		}
-		return ['diatonic' => $diatonic, 'chromatic' => $chromatic, 'octave' => $octave];
 	}
 
 	/**

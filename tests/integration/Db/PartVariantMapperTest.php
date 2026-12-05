@@ -52,7 +52,7 @@ final class PartVariantMapperTest extends MapperTestCase {
 		$this->assertCount(2, $this->mapper->findByPartId($part->getId()));
 		$this->assertTrue($this->mapper->existsByClefId($clef->getId()));
 		$this->assertTrue($this->clefMapper->isInUse($clef->getId()));
-		$this->assertSame(2, $this->mapper->deleteByPartId($part->getId()));
+		$this->mapper->deleteByPartId($part->getId());
 		$this->assertSame([], $this->mapper->findByPartId($part->getId()));
 		$this->assertFalse($this->mapper->existsByClefId($clef->getId()));
 		$this->assertFalse($this->clefMapper->isInUse($clef->getId()));
@@ -67,7 +67,7 @@ final class PartVariantMapperTest extends MapperTestCase {
 		$this->createVariant($firstPart->getId(), $clef->getId());
 		$otherVariant = $this->createVariant($secondPart->getId(), $clef->getId());
 
-		$this->assertSame(1, $this->mapper->deleteByScoreId($firstScore->getId()));
+		$this->mapper->deleteByScoreId($firstScore->getId());
 		$this->assertSame([], $this->mapper->findByPartId($firstPart->getId()));
 		$this->assertSame([$otherVariant->getId()], array_map(
 			static fn (PartVariant $variant): int => $variant->getId(),
@@ -82,7 +82,7 @@ final class PartVariantMapperTest extends MapperTestCase {
 		$preset = $this->createPreset($clef->getId(), 0);
 		$variant = $this->createVariant($part->getId(), $clef->getId(), $preset->getId());
 
-		$this->assertSame(1, $this->mapper->unlinkNotationPreset($preset->getId()));
+		$this->mapper->unlinkNotationPreset($preset->getId());
 		$this->assertNull($this->mapper->find($variant->getId())->getNotationPresetId());
 	}
 
@@ -94,7 +94,7 @@ final class PartVariantMapperTest extends MapperTestCase {
 		$matching = $this->createVariant($part->getId(), $clef->getId(), $preset->getId(), 1);
 		$mismatching = $this->createVariant($part->getId(), $clef->getId(), $preset->getId(), 0);
 
-		$this->assertSame(1, $this->mapper->unlinkMismatchingForPreset($preset));
+		$this->mapper->unlinkMismatchingForPreset($preset);
 		$this->assertSame($preset->getId(), $this->mapper->find($matching->getId())->getNotationPresetId());
 		$this->assertNull($this->mapper->find($mismatching->getId())->getNotationPresetId());
 	}

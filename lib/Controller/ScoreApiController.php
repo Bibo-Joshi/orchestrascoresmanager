@@ -12,6 +12,7 @@ use OCA\OrchestraScoresManager\Db\TagMapper;
 use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Service\CommentService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
+use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
 use OCP\AppFramework\Http;
@@ -31,6 +32,7 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerFolderCollection from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerFolderCollectionScore from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerSetlistPage from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPart from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -47,6 +49,7 @@ class ScoreApiController extends OCSController {
 		private readonly CommentService $commentService,
 		private readonly FolderCollectionService $folderCollectionService,
 		private readonly SetlistService $setlistService,
+		private readonly PartService $partService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -353,5 +356,20 @@ class ScoreApiController extends OCSController {
 	public function getScoreSetlists(int $id, ?int $limit = null, ?string $cursor = null, ?string $sortBy = null, ?string $sortOrder = null): DataResponse {
 		$page = $this->callService(fn () => $this->setlistService->getSetlistsForScore($id, $limit, $cursor, $sortBy, $sortOrder));
 		return new DataResponse($page);
+	}
+
+	/** @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPart>, array{}> */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'GET', url: '/scores/{id}/parts')]
+	public function getScoreParts(int $id): DataResponse {
+		return new DataResponse($this->callService(fn () => $this->partService->getPartsForScore($id)));
+	}
+
+	/** @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPart, array{}> */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'POST', url: '/scores/{id}/parts')]
+	public function postPart(int $id, string $title, ?string $description = null): DataResponse {
+		$part = $this->callService(fn () => $this->partService->createPart($id, $title, $description));
+		return new DataResponse($part, Http::STATUS_CREATED);
 	}
 }

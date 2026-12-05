@@ -170,6 +170,9 @@ msgstr "Verwenden Sie entweder eine Notationsvorgabe oder einen Schlüssel und e
 msgid "Provide a notation preset or both a clef and transposition"
 msgstr "Geben Sie eine Notationsvorgabe oder sowohl einen Schlüssel als auch eine Transposition an"
 
+msgid "Provide a part variant or both a clef and transposition"
+msgstr "Geben Sie eine Stimmenvariante oder sowohl einen Schlüssel als auch eine Transposition an"
+
 msgid "No notation changes were provided"
 msgstr "Es wurden keine Notationsänderungen angegeben"
 
