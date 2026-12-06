@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-04 21:28+0000\n"
+"POT-Creation-Date: 2026-12-06 16:37+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -126,24 +126,6 @@ msgstr "Neue Version muss mindestens einen Tag nach der aktuellen Version beginn
 msgid "Notation preset not found"
 msgstr "Notationsvorgabe nicht gefunden"
 
-msgid "Transposition must contain diatonic, chromatic, and octave values"
-msgstr "Die Transposition muss diatonische, chromatische und Oktavwerte enthalten"
-
-msgid "Transposition values must be integers"
-msgstr "Transpositionswerte müssen Ganzzahlen sein"
-
-#, php-format
-msgid "Diatonic transposition must be between -%d and %d"
-msgstr "Die diatonische Transposition muss zwischen -%d und %d liegen"
-
-#, php-format
-msgid "Chromatic transposition must be between -%d and %d"
-msgstr "Die chromatische Transposition muss zwischen -%d und %d liegen"
-
-#, php-format
-msgid "Octave transposition must be between -%d and %d"
-msgstr "Die Oktavtransposition muss zwischen -%d und %d liegen"
-
 msgid "Notation preset title is required"
 msgstr "Der Titel der Notationsvorgabe ist erforderlich"
 
@@ -167,14 +149,11 @@ msgstr "Stimmenvariante nicht gefunden"
 msgid "Use either a notation preset or a clef and transposition"
 msgstr "Verwenden Sie entweder eine Notationsvorgabe oder einen Schlüssel und eine Transposition"
 
-msgid "Provide a notation preset or both a clef and transposition"
-msgstr "Geben Sie eine Notationsvorgabe oder sowohl einen Schlüssel als auch eine Transposition an"
+msgid "No notation changes were provided"
+msgstr "Es wurden keine Notationsänderungen angegeben"
 
 msgid "Provide a part variant or both a clef and transposition"
 msgstr "Geben Sie eine Stimmenvariante oder sowohl einen Schlüssel als auch eine Transposition an"
-
-msgid "No notation changes were provided"
-msgstr "Es wurden keine Notationsänderungen angegeben"
 
 #, php-format
 msgid "The comment must not be longer than %d characters"
@@ -1340,6 +1319,27 @@ msgstr "Info"
 
 msgid "Invalid duration format"
 msgstr "Ungültiges Spieldauerformat"
+
+#~ msgid "Transposition must contain diatonic, chromatic, and octave values"
+#~ msgstr "Die Transposition muss diatonische, chromatische und Oktavwerte enthalten"
+
+#~ msgid "Transposition values must be integers"
+#~ msgstr "Transpositionswerte müssen Ganzzahlen sein"
+
+#, php-format
+#~ msgid "Diatonic transposition must be between -%d and %d"
+#~ msgstr "Die diatonische Transposition muss zwischen -%d und %d liegen"
+
+#, php-format
+#~ msgid "Chromatic transposition must be between -%d and %d"
+#~ msgstr "Die chromatische Transposition muss zwischen -%d und %d liegen"
+
+#, php-format
+#~ msgid "Octave transposition must be between -%d and %d"
+#~ msgstr "Die Oktavtransposition muss zwischen -%d und %d liegen"
+
+#~ msgid "Provide a notation preset or both a clef and transposition"
+#~ msgstr "Geben Sie eine Notationsvorgabe oder sowohl einen Schlüssel als auch eine Transposition an"
 
 #~ msgid "Delete audio example"
 #~ msgstr "Hörbeispiel löschen"

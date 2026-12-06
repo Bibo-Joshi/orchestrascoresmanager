@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-04 21:28+0000\n"
+"POT-Creation-Date: 2026-12-06 16:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,24 +133,6 @@ msgstr ""
 msgid "Notation preset not found"
 msgstr ""
 
-msgid "Transposition must contain diatonic, chromatic, and octave values"
-msgstr ""
-
-msgid "Transposition values must be integers"
-msgstr ""
-
-#, php-format
-msgid "Diatonic transposition must be between -%d and %d"
-msgstr ""
-
-#, php-format
-msgid "Chromatic transposition must be between -%d and %d"
-msgstr ""
-
-#, php-format
-msgid "Octave transposition must be between -%d and %d"
-msgstr ""
-
 msgid "Notation preset title is required"
 msgstr ""
 
@@ -174,10 +156,10 @@ msgstr ""
 msgid "Use either a notation preset or a clef and transposition"
 msgstr ""
 
-msgid "Provide a notation preset or both a clef and transposition"
+msgid "No notation changes were provided"
 msgstr ""
 
-msgid "No notation changes were provided"
+msgid "Provide a part variant or both a clef and transposition"
 msgstr ""
 
 #, php-format
