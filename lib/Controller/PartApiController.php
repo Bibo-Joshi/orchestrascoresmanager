@@ -124,36 +124,9 @@ class PartApiController extends OCSController {
 		return new DataResponse($variant, Http::STATUS_CREATED);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> */
-	#[NoAdminRequired]
-	#[ApiRoute(verb: 'GET', url: '/part-variants/{id}')]
-	public function getPartVariant(int $id): DataResponse {
-		return new DataResponse($this->callService(fn () => $this->partVariantService->getPartVariantById($id)));
-	}
-
-	/** @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> */
-	#[NoAdminRequired]
-	#[ApiRoute(verb: 'PATCH', url: '/part-variants/{id}')]
-	public function patchPartVariant(int $id, mixed $notationPresetId = null, mixed $clef = null, mixed $transposition = null, ?string $description = null): DataResponse {
-		$this->validateNotationTypes($notationPresetId, $clef, $transposition);
-		$variant = $this->callService(fn () => $this->partVariantService->findPartVariantEntity($id));
-		$updated = $this->callService(fn () => $this->partVariantService->updatePartVariant(
-			$variant,
-			is_int($notationPresetId) ? $notationPresetId : null,
-			is_array($clef) ? $clef : null,
-			is_array($transposition) ? $transposition : null,
-			$description,
-		));
-		return new DataResponse($updated, Http::STATUS_OK);
-	}
-
-	#[NoAdminRequired]
-	#[ApiRoute(verb: 'DELETE', url: '/part-variants/{id}')]
-	public function deletePartVariant(int $id): DataResponse {
-		$this->callService(fn () => $this->partVariantService->deletePartVariant($id));
-		return new DataResponse([]);
-	}
-
+	/**
+	 * @throws OCSBadRequestException If a notation value has the wrong type
+	 */
 	private function validateNotationTypes(mixed $notationPresetId, mixed $clef, mixed $transposition): void {
 		if ($notationPresetId !== null && !is_int($notationPresetId)) {
 			throw new OCSBadRequestException('The notation preset ID must be an integer');
@@ -165,20 +138,18 @@ class PartApiController extends OCSController {
 			throw new OCSBadRequestException('The transposition must be an object');
 		}
 		if (is_array($clef)) {
-			if (array_key_exists('id', $clef) && !is_int($clef['id'])) {
-				throw new OCSBadRequestException('The clef ID must be an integer');
-			}
-			if (array_key_exists('octave', $clef) && !is_int($clef['octave'])) {
-				throw new OCSBadRequestException('The clef octave must be an integer');
-			}
-			if (array_key_exists('sign', $clef) && !is_string($clef['sign'])) {
-				throw new OCSBadRequestException('The clef sign must be a string');
+			foreach (['id', 'octave'] as $key) {
+				if (array_key_exists($key, $clef) && !is_int($clef[$key])) {
+					throw new OCSBadRequestException('The clef value must be an integer');
+				}
 			}
 			if (array_key_exists('line', $clef) && $clef['line'] !== null && !is_int($clef['line'])) {
 				throw new OCSBadRequestException('The clef line must be an integer or null');
 			}
-			if (array_key_exists('title', $clef) && $clef['title'] !== null && !is_string($clef['title'])) {
-				throw new OCSBadRequestException('The clef title must be a string or null');
+			foreach (['sign', 'title'] as $key) {
+				if (array_key_exists($key, $clef) && $clef[$key] !== null && !is_string($clef[$key])) {
+					throw new OCSBadRequestException('The clef value must be a string or null');
+				}
 			}
 		}
 		if (is_array($transposition)) {

@@ -11,6 +11,7 @@ use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Db\ScoreMapper;
 use OCA\OrchestraScoresManager\Policy\PartPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
@@ -104,7 +105,7 @@ class PartService {
 		$this->authorizationService->authorizePolicy($this->partPolicy, PolicyInterface::ACTION_CREATE);
 
 		$title = trim($title);
-		$description = NotationInputValidator::normalize($description);
+		$description = TextHelper::normalize($description);
 		$this->validateTitle($title);
 		$this->requireScore($scoreId);
 
@@ -136,7 +137,7 @@ class PartService {
 			$part->setTitle($title);
 		}
 		if ($description !== null) {
-			$part->setDescription(NotationInputValidator::normalize($description));
+			$part->setDescription(TextHelper::normalize($description));
 		}
 		return $this->partMapper->update($part)->jsonSerialize();
 	}

@@ -10,6 +10,7 @@ use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
 use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
@@ -98,10 +99,10 @@ class NotationPresetService {
 	public function createNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_CREATE);
 
-		$transposition = NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
-		$title = NotationInputValidator::normalize($title) ?? '';
+		$transposition = NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
+		$title = TextHelper::normalize($title) ?? '';
 		$this->validateTitle($title);
-		$description = NotationInputValidator::normalize($description);
+		$description = TextHelper::normalize($description);
 		$resolvedClef = $this->clefService->resolveClef($clef);
 
 		$preset = NotationPreset::fromParams([
@@ -145,18 +146,18 @@ class NotationPresetService {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
 		if ($transposition !== null) {
-			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
+			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
 			$preset->setTranspositionDiatonic($validatedTransposition['diatonic']);
 			$preset->setTranspositionChromatic($validatedTransposition['chromatic']);
 			$preset->setTranspositionOctave($validatedTransposition['octave']);
 		}
 		if ($title !== null) {
-			$title = NotationInputValidator::normalize($title) ?? '';
+			$title = TextHelper::normalize($title) ?? '';
 			$this->validateTitle($title);
 			$preset->setTitle($title);
 		}
 		if ($description !== null) {
-			$preset->setDescription(NotationInputValidator::normalize($description));
+			$preset->setDescription(TextHelper::normalize($description));
 		}
 
 		$updated = $this->notationPresetMapper->update($preset);
@@ -199,9 +200,13 @@ class NotationPresetService {
 	}
 
 	/**
-	 * Trim a string and map an empty value to null.
+	 * Translate a notation validation message.
 	 *
-	 * @param string|null $value Input string
-	 * @return string|null Normalized value
+	 * @param non-empty-string $message Message identifier
+	 * @param list<int> $parameters Message parameters
 	 */
+	private function translateNotation(string $message, array $parameters): string {
+		return $this->l->t($message, $parameters);
+	}
+
 }

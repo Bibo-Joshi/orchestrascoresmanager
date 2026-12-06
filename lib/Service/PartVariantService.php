@@ -7,10 +7,12 @@ namespace OCA\OrchestraScoresManager\Service;
 use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\Part;
 use OCA\OrchestraScoresManager\Db\PartVariant;
 use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\PartVariantPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
@@ -84,7 +86,7 @@ class PartVariantService {
 	 */
 	public function getPartVariantsForPart(int $partId): array {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_READ);
-		$this->partService->findPartEntity($partId);
+		$this->requirePart($partId);
 		return array_map(
 			static fn (PartVariant $variant): array => $variant->jsonSerialize(),
 			$this->partVariantMapper->findByPartId($partId),
@@ -111,8 +113,8 @@ class PartVariantService {
 		?string $description = null,
 	): array {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_CREATE);
-		$description = NotationInputValidator::normalize($description);
-		$part = $this->partService->findPartEntity($partId);
+		$description = TextHelper::normalize($description);
+		$part = $this->requirePart($partId);
 		[$clefId, $values, $resolvedPresetId] = $this->resolveNotation($notationPresetId, $clef, $transposition);
 
 		$variant = PartVariant::fromParams([
@@ -147,7 +149,7 @@ class PartVariantService {
 		?string $description = null,
 	): array {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_UPDATE, $variant);
-		$this->partService->findPartEntity($variant->getPartId());
+		$this->requirePart($variant->getPartId());
 
 		if ($notationPresetId !== null || $clef !== null || $transposition !== null) {
 			[$clefId, $values, $resolvedPresetId] = $this->resolveNotation(
@@ -163,7 +165,7 @@ class PartVariantService {
 			$variant->setNotationPresetId($resolvedPresetId);
 		}
 		if ($description !== null) {
-			$variant->setDescription(NotationInputValidator::normalize($description));
+			$variant->setDescription(TextHelper::normalize($description));
 		}
 
 		return $this->partVariantMapper->update($variant)->jsonSerialize();
@@ -179,7 +181,7 @@ class PartVariantService {
 	public function deletePartVariant(int $id): void {
 		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_DELETE);
 		$variant = $this->findPartVariantEntity($id);
-		$this->partService->findPartEntity($variant->getPartId());
+		$this->requirePart($variant->getPartId());
 		$this->partVariantMapper->delete($variant);
 	}
 
@@ -204,6 +206,7 @@ class PartVariantService {
 			if ($clef !== null || $transposition !== null) {
 				throw new InvalidArgumentException($this->l->t('Use either a notation preset or a clef and transposition'));
 			}
+
 			$preset = $this->findPreset($notationPresetId);
 			return [
 				$preset->getClefId(),
@@ -218,10 +221,6 @@ class PartVariantService {
 		if ($stored === null && ($clef === null || $transposition === null)) {
 			throw new InvalidArgumentException($this->l->t('Provide a part variant or both a clef and transposition'));
 		}
-		if ($stored === null) {
-			throw new InvalidArgumentException($this->l->t('No notation changes were provided'));
-		}
-
 		if ($clef === null) {
 			$clefId = $stored->getClefId();
 			$this->clefService->findClefEntity($clefId);
@@ -230,7 +229,7 @@ class PartVariantService {
 		}
 		$values = $transposition === null
 			? $this->storedTransposition($stored)
-			: NotationInputValidator::validateTransposition($transposition, fn (string $message, array $parameters): string => $this->l->t($message, $parameters));
+			: NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
 		$matches = $this->notationPresetMapper->findByClefAndTransposition(
 			$clefId,
 			$values['diatonic'],
@@ -246,6 +245,28 @@ class PartVariantService {
 			}
 		}
 		return [$clefId, $values, count($matches) === 1 ? $matches[0]->getId() : null];
+	}
+
+	/**
+	 * Require the parent part for a variant operation.
+	 *
+	 * @param int $partId Parent part ID
+	 * @return Part Existing parent part
+	 * @throws InvalidArgumentException If the part does not exist
+	 * @throws Exception
+	 */
+	private function requirePart(int $partId): Part {
+		return $this->partService->findPartEntity($partId);
+	}
+
+	/**
+	 * Translate a notation validation message.
+	 *
+	 * @param non-empty-string $message Message identifier
+	 * @param list<int> $parameters Message parameters
+	 */
+	private function translateNotation(string $message, array $parameters): string {
+		return $this->l->t($message, $parameters);
 	}
 
 	/**
@@ -281,7 +302,7 @@ class PartVariantService {
 	/**
 	 * Read a stored variant's transposition.
 	 *
-	 * @param PartVariant|null $variant Stored variant
+	 * @param PartVariant $variant Stored variant
 	 * @return array{diatonic: int, chromatic: int, octave: int}
 	 */
 	private function storedTransposition(PartVariant $variant): array {
@@ -292,11 +313,4 @@ class PartVariantService {
 		];
 	}
 
-	/**
-	 * Validate the complete transposition object.
-	 *
-	 * @param array $transposition User-provided transposition
-	 * @return array{diatonic: int, chromatic: int, octave: int}
-	 * @throws InvalidArgumentException If keys or values are invalid
-	 */
 }

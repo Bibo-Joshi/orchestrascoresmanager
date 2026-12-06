@@ -16,20 +16,6 @@ final class NotationInputValidator {
 	private const MAX_OCTAVE_TRANSPOSITION = 4;
 
 	/**
-	 * Trim nullable text and map an empty value to null.
-	 *
-	 * @param string|null $value Input text
-	 * @return string|null Normalized text
-	 */
-	public static function normalize(?string $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-		$value = trim($value);
-		return $value === '' ? null : $value;
-	}
-
-	/**
 	 * Reject text longer than the shared title limit.
 	 *
 	 * @param string $title Title to validate
@@ -46,7 +32,7 @@ final class NotationInputValidator {
 	 * Validate a complete transposition object.
 	 *
 	 * @param array $transposition Input transposition
-	 * @param callable(string, list<int>): string $message Translator callback
+	 * @param callable(non-empty-string, list<int>): string $message Translator callback
 	 * @return array{diatonic: int, chromatic: int, octave: int} Validated transposition
 	 * @throws InvalidArgumentException If keys or values are invalid
 	 */
