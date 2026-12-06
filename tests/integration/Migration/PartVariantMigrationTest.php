@@ -12,6 +12,13 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class PartVariantMigrationTest extends TestCase {
+	private function tableWithId(string $name): Table {
+		$table = new Table($name);
+		$table->addColumn('id', \OCP\DB\Types::BIGINT, ['notnull' => true]);
+		$table->setPrimaryKey(['id']);
+		return $table;
+	}
+
 	private function schemaTable(Table $table): object {
 		if (interface_exists(\OCP\DB\Schema\ITable::class)) {
 			return new \OC\DB\Schema\Table($table);
@@ -25,11 +32,11 @@ final class PartVariantMigrationTest extends TestCase {
 	#[TestWith([true, true])]
 	public function testMigrationCreatesOnlyMissingTables(bool $hasParts, bool $hasVariants): void {
 		$tables = [
-			'osm_scores' => new Table('oc_osm_scores'),
-			'osm_parts' => new Table('oc_osm_parts'),
+			'osm_scores' => $this->tableWithId('oc_osm_scores'),
+			'osm_parts' => $hasParts ? $this->tableWithId('oc_osm_parts') : new Table('oc_osm_parts'),
 			'osm_part_variants' => new Table('oc_osm_part_variants'),
-			'osm_clefs' => new Table('oc_osm_clefs'),
-			'osm_notation_presets' => new Table('oc_osm_notation_presets'),
+			'osm_clefs' => $this->tableWithId('oc_osm_clefs'),
+			'osm_notation_presets' => $this->tableWithId('oc_osm_notation_presets'),
 		];
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => match ($name) {
