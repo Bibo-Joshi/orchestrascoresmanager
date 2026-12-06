@@ -99,7 +99,7 @@ class NotationPresetService {
 	public function createNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_CREATE);
 
-		$transposition = NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
+		$transposition = NotationInputValidator::validateTransposition($transposition, $this->translateNotation(...));
 		$title = TextHelper::normalize($title) ?? '';
 		$this->validateTitle($title);
 		$description = TextHelper::normalize($description);
@@ -146,7 +146,7 @@ class NotationPresetService {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
 		if ($transposition !== null) {
-			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
+			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, $this->translateNotation(...));
 			$preset->setTranspositionDiatonic($validatedTransposition['diatonic']);
 			$preset->setTranspositionChromatic($validatedTransposition['chromatic']);
 			$preset->setTranspositionOctave($validatedTransposition['octave']);
