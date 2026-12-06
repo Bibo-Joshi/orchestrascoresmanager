@@ -229,7 +229,7 @@ class PartVariantService {
 		}
 		$values = $transposition === null
 			? $this->storedTransposition($stored)
-			: NotationInputValidator::validateTransposition($transposition, [$this, 'translateNotation']);
+			: NotationInputValidator::validateTransposition($transposition, $this->translateNotation(...));
 		$matches = $this->notationPresetMapper->findByClefAndTransposition(
 			$clefId,
 			$values['diatonic'],
