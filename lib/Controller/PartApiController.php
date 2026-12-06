@@ -102,14 +102,32 @@ class PartApiController extends OCSController {
 		return new DataResponse([]);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartVariant>, array{}> */
+	/**
+	 * Get all variants for a part
+	 *
+	 * @param int $id Parent part ID
+	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartVariant>, array{}> Part variants
+	 *
+	 * 200: Successful response with the part variants
+	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/parts/{id}/variants')]
 	public function getPartVariants(int $id): DataResponse {
 		return new DataResponse($this->callService(fn () => $this->partVariantService->getPartVariantsForPart($id)));
 	}
 
-	/** @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartVariant, array{}> */
+	/**
+	 * Create a variant for a part
+	 *
+	 * @param int $id Parent part ID
+	 * @param mixed $notationPresetId Existing notation preset ID
+	 * @param mixed $clef Existing clef ID or a new clef payload
+	 * @param mixed $transposition Complete transposition payload
+	 * @param string|null $description Optional variant description
+	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartVariant, array{}> Created part variant
+	 *
+	 * 201: Part variant created successfully
+	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/parts/{id}/variants')]
 	public function postPartVariant(int $id, mixed $notationPresetId = null, mixed $clef = null, mixed $transposition = null, ?string $description = null): DataResponse {

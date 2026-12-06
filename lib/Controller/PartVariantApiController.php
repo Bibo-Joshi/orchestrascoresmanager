@@ -31,9 +31,13 @@ class PartVariantApiController extends OCSController {
 		parent::__construct($appName, $request);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartVariant>, array{}> */
 	/**
-	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}>
+	 * Get a part variant by ID
+	 *
+	 * @param int $id Part variant ID
+	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> Part variant
+	 *
+	 * 200: Successful response with the part variant
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/part-variants/{id}')]
@@ -42,7 +46,16 @@ class PartVariantApiController extends OCSController {
 	}
 
 	/**
-	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}>
+	 * Update a part variant using PATCH semantics
+	 *
+	 * @param int $id Part variant ID
+	 * @param mixed $notationPresetId Replacement notation preset ID
+	 * @param mixed $clef Replacement clef payload
+	 * @param mixed $transposition Replacement transposition payload
+	 * @param string|null $description Replacement description
+	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> Updated part variant
+	 *
+	 * 200: Part variant updated successfully
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'PATCH', url: '/part-variants/{id}')]
@@ -59,7 +72,14 @@ class PartVariantApiController extends OCSController {
 		return new DataResponse($updated, Http::STATUS_OK);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, array{}, array{}> */
+	/**
+	 * Delete a part variant
+	 *
+	 * @param int $id Part variant ID
+	 * @return DataResponse<Http::STATUS_OK, array{}, array{}> Empty response
+	 *
+	 * 200: Part variant deleted successfully
+	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'DELETE', url: '/part-variants/{id}')]
 	public function deletePartVariant(int $id): DataResponse {

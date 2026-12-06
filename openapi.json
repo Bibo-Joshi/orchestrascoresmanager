@@ -6023,344 +6023,6 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts": {
-            "get": {
-                "operationId": "part_api-get-score-parts",
-                "summary": "Get all parts for a score",
-                "description": "Score parts",
-                "tags": [
-                    "part_api"
-                ],
-                "security": [
-                    {
-                        "bearer_auth": []
-                    },
-                    {
-                        "basic_auth": []
-                    }
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Score ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        }
-                    },
-                    {
-                        "name": "OCS-APIRequest",
-                        "in": "header",
-                        "description": "Required to be true for the API request to pass",
-                        "required": true,
-                        "schema": {
-                            "type": "boolean",
-                            "default": true
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful response with the parts",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/Part"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Current user is not logged in",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "operationId": "part_api-post-part",
-                "summary": "Create a part for a score",
-                "description": "Created part",
-                "tags": [
-                    "part_api"
-                ],
-                "security": [
-                    {
-                        "bearer_auth": []
-                    },
-                    {
-                        "basic_auth": []
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "required": [
-                                    "title"
-                                ],
-                                "properties": {
-                                    "title": {
-                                        "type": "string",
-                                        "description": "Part title"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true,
-                                        "default": null,
-                                        "description": "Optional description"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Score ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        }
-                    },
-                    {
-                        "name": "OCS-APIRequest",
-                        "in": "header",
-                        "description": "Required to be true for the API request to pass",
-                        "required": true,
-                        "schema": {
-                            "type": "boolean",
-                            "default": true
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Successful creation of the part",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {
-                                                    "$ref": "#/components/schemas/Part"
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Current user is not logged in",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}": {
             "get": {
                 "operationId": "part_api-get-part",
@@ -6851,11 +6513,11 @@
         },
         "/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}/variants": {
             "get": {
-                "operationId": "part_variant_api-get-part-variants",
-                "summary": "Get all notation variants for a part",
+                "operationId": "part_api-get-part-variants",
+                "summary": "Get all variants for a part",
                 "description": "Part variants",
                 "tags": [
-                    "part_variant_api"
+                    "part_api"
                 ],
                 "security": [
                     {
@@ -6869,7 +6531,7 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Part ID",
+                        "description": "Parent part ID",
                         "required": true,
                         "schema": {
                             "type": "integer",
@@ -6889,7 +6551,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful response with the variants",
+                        "description": "Successful response with the part variants",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6914,62 +6576,6 @@
                                                         "$ref": "#/components/schemas/PartVariant"
                                                     }
                                                 }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
                                             }
                                         }
                                     }
@@ -7008,11 +6614,11 @@
                 }
             },
             "post": {
-                "operationId": "part_variant_api-post-part-variant",
-                "summary": "Create a variant using a preset or explicit clef and transposition",
-                "description": "Created variant",
+                "operationId": "part_api-post-part-variant",
+                "summary": "Create a variant for a part",
+                "description": "Created part variant",
                 "tags": [
-                    "part_variant_api"
+                    "part_api"
                 ],
                 "security": [
                     {
@@ -7030,85 +6636,25 @@
                                 "type": "object",
                                 "properties": {
                                     "notationPresetId": {
-                                        "type": "integer",
-                                        "format": "int64",
-                                        "nullable": true,
+                                        "type": "object",
                                         "default": null,
-                                        "description": "Existing preset ID"
+                                        "description": "Existing notation preset ID"
                                     },
                                     "clef": {
-                                        "nullable": true,
+                                        "type": "object",
                                         "default": null,
-                                        "description": "Existing or new clef",
-                                        "anyOf": [
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
-                                            }
-                                        ]
+                                        "description": "Existing clef ID or a new clef payload"
                                     },
                                     "transposition": {
                                         "type": "object",
-                                        "nullable": true,
                                         "default": null,
-                                        "description": "Variant transposition",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            }
-                                        }
+                                        "description": "Complete transposition payload"
                                     },
                                     "description": {
                                         "type": "string",
                                         "nullable": true,
                                         "default": null,
-                                        "description": "Optional description"
+                                        "description": "Optional variant description"
                                     }
                                 }
                             }
@@ -7119,7 +6665,7 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Part ID",
+                        "description": "Parent part ID",
                         "required": true,
                         "schema": {
                             "type": "integer",
@@ -7139,7 +6685,7 @@
                 ],
                 "responses": {
                     "201": {
-                        "description": "Successful creation of the variant",
+                        "description": "Part variant created successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7161,62 +6707,6 @@
                                                 "data": {
                                                     "$ref": "#/components/schemas/PartVariant"
                                                 }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
                                             }
                                         }
                                     }
@@ -7258,8 +6748,8 @@
         "/ocs/v2.php/apps/orchestrascoresmanager/part-variants/{id}": {
             "get": {
                 "operationId": "part_variant_api-get-part-variant",
-                "summary": "Get a variant by ID",
-                "description": "Variant",
+                "summary": "Get a part variant by ID",
+                "description": "Part variant",
                 "tags": [
                     "part_variant_api"
                 ],
@@ -7275,7 +6765,7 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Variant ID",
+                        "description": "Part variant ID",
                         "required": true,
                         "schema": {
                             "type": "integer",
@@ -7295,7 +6785,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful response with the variant",
+                        "description": "Successful response with the part variant",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7317,62 +6807,6 @@
                                                 "data": {
                                                     "$ref": "#/components/schemas/PartVariant"
                                                 }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
                                             }
                                         }
                                     }
@@ -7412,8 +6846,8 @@
             },
             "patch": {
                 "operationId": "part_variant_api-patch-part-variant",
-                "summary": "Update a variant using PATCH semantics",
-                "description": "Updated variant",
+                "summary": "Update a part variant using PATCH semantics",
+                "description": "Updated part variant",
                 "tags": [
                     "part_variant_api"
                 ],
@@ -7433,79 +6867,19 @@
                                 "type": "object",
                                 "properties": {
                                     "notationPresetId": {
-                                        "type": "integer",
-                                        "format": "int64",
-                                        "nullable": true,
+                                        "type": "object",
                                         "default": null,
-                                        "description": "Replacement preset ID"
+                                        "description": "Replacement notation preset ID"
                                     },
                                     "clef": {
-                                        "nullable": true,
+                                        "type": "object",
                                         "default": null,
-                                        "description": "Replacement clef",
-                                        "anyOf": [
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
-                                            }
-                                        ]
+                                        "description": "Replacement clef payload"
                                     },
                                     "transposition": {
                                         "type": "object",
-                                        "nullable": true,
                                         "default": null,
-                                        "description": "Replacement transposition",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            }
-                                        }
+                                        "description": "Replacement transposition payload"
                                     },
                                     "description": {
                                         "type": "string",
@@ -7522,7 +6896,7 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Variant ID",
+                        "description": "Part variant ID",
                         "required": true,
                         "schema": {
                             "type": "integer",
@@ -7542,7 +6916,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful update of the variant",
+                        "description": "Part variant updated successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7564,62 +6938,6 @@
                                                 "data": {
                                                     "$ref": "#/components/schemas/PartVariant"
                                                 }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
                                             }
                                         }
                                     }
@@ -7676,7 +6994,7 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Variant ID",
+                        "description": "Part variant ID",
                         "required": true,
                         "schema": {
                             "type": "integer",
@@ -7696,7 +7014,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful deletion of the variant",
+                        "description": "Part variant deleted successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7718,62 +7036,6 @@
                                                 "data": {
                                                     "type": "object"
                                                 }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "If the request is invalid",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "If the user lacks permission",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "ocs"
-                                    ],
-                                    "properties": {
-                                        "ocs": {
-                                            "type": "object",
-                                            "required": [
-                                                "meta",
-                                                "data"
-                                            ],
-                                            "properties": {
-                                                "meta": {
-                                                    "$ref": "#/components/schemas/OCSMeta"
-                                                },
-                                                "data": {}
                                             }
                                         }
                                     }
@@ -9271,6 +8533,232 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Current user is not logged in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts": {
+            "get": {
+                "operationId": "score_api-get-score-parts",
+                "summary": "Get all parts for a specific score",
+                "description": "the list of parts",
+                "tags": [
+                    "score_api"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the score",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "description": "Required to be true for the API request to pass",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response with the list of parts",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Part"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Current user is not logged in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "score_api-post-part",
+                "summary": "Create a new part for a specific score",
+                "description": "the created part",
+                "tags": [
+                    "score_api"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "description": "The title of the part"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "The optional description of the part"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the score",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "description": "Required to be true for the API request to pass",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successful creation of the part",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Part"
+                                                }
                                             }
                                         }
                                     }

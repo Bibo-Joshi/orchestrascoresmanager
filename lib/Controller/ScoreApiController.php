@@ -358,14 +358,30 @@ class ScoreApiController extends OCSController {
 		return new DataResponse($page);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPart>, array{}> */
+	/**
+	 * Get all parts for a specific score
+	 *
+	 * @param int $id The ID of the score
+	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPart>, array{}> the list of parts
+	 *
+	 * 200: Successful response with the list of parts
+	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/scores/{id}/parts')]
 	public function getScoreParts(int $id): DataResponse {
 		return new DataResponse($this->callService(fn () => $this->partService->getPartsForScore($id)));
 	}
 
-	/** @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPart, array{}> */
+	/**
+	 * Create a new part for a specific score
+	 *
+	 * @param int $id The ID of the score
+	 * @param string $title The title of the part
+	 * @param string|null $description The optional description of the part
+	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPart, array{}> the created part
+	 *
+	 * 201: Successful creation of the part
+	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/scores/{id}/parts')]
 	public function postPart(int $id, string $title, ?string $description = null): DataResponse {
