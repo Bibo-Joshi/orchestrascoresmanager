@@ -52,26 +52,12 @@ final class PartVariantApiControllerTest extends TestCase {
 		$this->controller->patchPartVariant(1, null, $clef, $transposition);
 	}
 
-	public function testPostMapsMalformedClefTypesToBadRequest(): void {
-		$this->service->expects($this->never())->method('createPartVariant');
-
-		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('The clef ID must be an integer');
-		$this->controller->postPartVariant(2, null, ['id' => '3'], ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
-	}
-
 	public function testPatchMapsMalformedTranspositionTypeToBadRequest(): void {
 		$this->service->expects($this->never())->method('findPartVariantEntity');
 
 		$this->expectException(OCSBadRequestException::class);
 		$this->expectExceptionMessage('Transposition values must be integers');
 		$this->controller->patchPartVariant(1, null, ['id' => 3], ['diatonic' => 0, 'chromatic' => '0', 'octave' => 0]);
-	}
-
-	public function testPostMapsMalformedPresetIdToBadRequest(): void {
-		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('notation preset ID must be an integer');
-		$this->controller->postPartVariant(2, '4');
 	}
 
 	public function testDeleteVariantReturnsEmptyResponse(): void {

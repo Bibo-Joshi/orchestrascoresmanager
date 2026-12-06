@@ -9,6 +9,7 @@ use OCA\OrchestraScoresManager\Db\Part;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\PartVariantService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -42,6 +43,22 @@ final class PartApiControllerTest extends TestCase {
 			->with(2, null, $clef, $transposition, null)->willReturn([]);
 
 		$this->controller->postPartVariant(2, null, $clef, $transposition);
+	}
+
+	public function testPostMapsMalformedClefTypesToBadRequest(): void {
+		$this->variantService->expects($this->never())->method('createPartVariant');
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('The clef value must be an integer');
+		$this->controller->postPartVariant(2, null, ['id' => '3'], ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0]);
+	}
+
+	public function testPostMapsMalformedPresetIdToBadRequest(): void {
+		$this->variantService->expects($this->never())->method('createPartVariant');
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('notation preset ID must be an integer');
+		$this->controller->postPartVariant(2, '4');
 	}
 
 	public function testGetPartVariantsReturnsVariants(): void {
