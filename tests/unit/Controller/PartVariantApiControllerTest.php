@@ -10,6 +10,7 @@ use OCA\OrchestraScoresManager\Service\PartVariantService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class PartVariantApiControllerTest extends TestCase {
@@ -58,6 +59,25 @@ final class PartVariantApiControllerTest extends TestCase {
 		$this->expectException(OCSBadRequestException::class);
 		$this->expectExceptionMessage('Transposition values must be integers');
 		$this->controller->patchPartVariant(1, null, ['id' => 3], ['diatonic' => 0, 'chromatic' => '0', 'octave' => 0]);
+	}
+
+	#[TestWith(['4', null, null, 'The notation preset ID must be an integer'])]
+	#[TestWith([null, 'G', null, 'The clef must be an object'])]
+	#[TestWith([null, null, '0', 'The transposition must be an object'])]
+	#[TestWith([null, ['id' => '3'], null, 'The clef ID must be an integer'])]
+	#[TestWith([null, ['octave' => '1'], null, 'The clef octave must be an integer'])]
+	#[TestWith([null, ['line' => '2'], null, 'The clef line must be an integer or null'])]
+	#[TestWith([null, ['sign' => null], null, 'The clef sign must be a string'])]
+	#[TestWith([null, ['title' => 2], null, 'The clef title must be a string or null'])]
+	#[TestWith([null, null, ['diatonic' => '0'], 'Transposition values must be integers'])]
+	#[TestWith([null, null, ['octave' => '0'], 'Transposition values must be integers'])]
+	public function testPatchRejectsMalformedNotation(mixed $presetId, mixed $clef, mixed $transposition, string $message): void {
+		$this->service->expects($this->never())->method('findPartVariantEntity');
+		$this->service->expects($this->never())->method('updatePartVariant');
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage($message);
+
+		$this->controller->patchPartVariant(1, $presetId, $clef, $transposition);
 	}
 
 	public function testDeleteVariantReturnsEmptyResponse(): void {

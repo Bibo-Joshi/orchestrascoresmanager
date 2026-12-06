@@ -239,6 +239,17 @@ final class PartVariantServiceTest extends TestCase {
 		$this->assertSame('Revised', $result['description']);
 	}
 
+	public function testUpdateWithoutChangesLeavesNotationUntouched(): void {
+		$variant = $this->variant(8, 2, 4, -1, 3, 12);
+		$this->mapper->expects($this->once())->method('update')->with($variant)->willReturnArgument(0);
+		$this->presetMapper->expects($this->never())->method('findByClefAndTransposition');
+		$this->clefService->expects($this->never())->method('resolveClef');
+
+		$result = $this->service->updatePartVariant($variant);
+
+		$this->assertSame($variant->jsonSerialize(), $result);
+	}
+
 	public function testFindAndGetForPart(): void {
 		$variant = $this->variant(8, 2, 4, 0, 0, null);
 		$variant->setId(6);
