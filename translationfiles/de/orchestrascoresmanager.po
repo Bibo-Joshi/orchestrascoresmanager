@@ -312,9 +312,6 @@ msgstr "Einstellungen konnten nicht aktualisiert werden."
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
-msgid "Unsaved changes"
-msgstr "Ungespeicherte Änderungen"
-
 msgid "Saved"
 msgstr "Gespeichert"
 

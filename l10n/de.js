@@ -84,7 +84,6 @@ OC.L10N.register(
     "Create" : "Erstellen",
     "Failed to update settings." : "Einstellungen konnten nicht aktualisiert werden.",
     "Saving…" : "Wird gespeichert…",
-    "Unsaved changes" : "Ungespeicherte Änderungen",
     "Saved" : "Gespeichert",
     "Settings updated successfully." : "Einstellungen erfolgreich aktualisiert.",
     "Group Permissions" : "Gruppenberechtigungen",

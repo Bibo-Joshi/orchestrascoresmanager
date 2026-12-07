@@ -311,9 +311,6 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-msgid "Unsaved changes"
-msgstr ""
-
 msgid "Saved"
 msgstr ""
 
