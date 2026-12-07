@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrchestraScoresManager\Tests\unit\Service;
 
 use OCA\OrchestraScoresManager\Db\CommentMapper;
+use OCA\OrchestraScoresManager\Db\ConductorsScoreMapper;
 use OCA\OrchestraScoresManager\Db\PartMapper;
 use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Db\Score;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ScoreServiceTest extends TestCase {
 	private CommentMapper $commentMapper;
+	private ConductorsScoreMapper $conductorsScoreMapper;
 	private PartMapper $partMapper;
 	private PartVariantMapper $partVariantMapper;
 	private ScoreMapper $scoreMapper;
@@ -47,6 +49,7 @@ final class ScoreServiceTest extends TestCase {
 		parent::setUp();
 
 		$this->commentMapper = $this->createMock(CommentMapper::class);
+		$this->conductorsScoreMapper = $this->createMock(ConductorsScoreMapper::class);
 		$this->partMapper = $this->createMock(PartMapper::class);
 		$this->partVariantMapper = $this->createMock(PartVariantMapper::class);
 		$this->scoreMapper = $this->createMock(ScoreMapper::class);
@@ -63,6 +66,7 @@ final class ScoreServiceTest extends TestCase {
 
 		$this->service = new ScoreService(
 			$this->commentMapper,
+			$this->conductorsScoreMapper,
 			$this->partMapper,
 			$this->partVariantMapper,
 			$this->scoreMapper,
@@ -214,6 +218,10 @@ final class ScoreServiceTest extends TestCase {
 			->with(1);
 
 		$this->commentMapper->expects($this->once())
+			->method('deleteByScoreId')
+			->with(1);
+
+		$this->conductorsScoreMapper->expects($this->once())
 			->method('deleteByScoreId')
 			->with(1);
 

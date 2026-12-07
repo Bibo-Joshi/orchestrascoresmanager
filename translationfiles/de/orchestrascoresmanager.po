@@ -70,6 +70,24 @@ msgstr "Sammlungstyp kann nach der Erstellung nicht mehr geändert werden."
 msgid "Score not found"
 msgstr "Partitur nicht gefunden"
 
+# conductors scores
+msgid "Conductors score not found"
+msgstr "Dirigentenpartitur nicht gefunden"
+
+#, php-format
+msgid "A conductor's score of type \"%s\" already exists for this score"
+msgstr "Eine Dirigentenpartitur vom Typ \"%s\" existiert bereits für diese Partitur"
+
+msgid "The score ID cannot be changed"
+msgstr "Die Partitur-ID kann nicht geändert werden"
+
+msgid "The conductors score type cannot be changed"
+msgstr "Der Typ der Dirigentenpartitur kann nicht geändert werden"
+
+#, php-format
+msgid "Unsupported conductor's score variant type \"%s\""
+msgstr "Nicht unterstützter Typ für die Dirigentenpartiturvariante \"%s\""
+
 msgid "Cannot add score individually when its score book is already in the collection"
 msgstr "Partitur kann nicht einzeln hinzugefügt werden, wenn ihr Notenbuch bereits in der Sammlung ist"
 

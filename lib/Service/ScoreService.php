@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OrchestraScoresManager\Service;
 
 use OCA\OrchestraScoresManager\Db\CommentMapper;
+use OCA\OrchestraScoresManager\Db\ConductorsScoreMapper;
 use OCA\OrchestraScoresManager\Db\PartMapper;
 use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Db\Score;
@@ -26,6 +27,7 @@ class ScoreService {
 	/** @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container */
 	public function __construct(
 		private readonly CommentMapper $commentMapper,
+		private readonly ConductorsScoreMapper $conductorsScoreMapper,
 		private readonly PartMapper $partMapper,
 		private readonly PartVariantMapper $partVariantMapper,
 		private readonly ScoreMapper $scoreMapper,
@@ -88,6 +90,9 @@ class ScoreService {
 
 			// Delete comments first (cascade should handle this, but let's be sure)
 			$this->commentMapper->deleteByScoreId($id);
+
+			// Delete conductors scores first (cascade should handle this, but let's be sure)
+			$this->conductorsScoreMapper->deleteByScoreId($id);
 
 			// Delete part variants and parts first (cascade should handle this, but let's be sure)
 			$this->partVariantMapper->deleteByScoreId($id);
