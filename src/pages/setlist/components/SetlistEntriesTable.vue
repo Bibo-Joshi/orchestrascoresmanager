@@ -475,39 +475,31 @@ const allColumnDefs = computed<ColDef[]>(() => {
 	return cols
 })
 
-// Apply instance-wide score field availability to the table only.
+// Apply instance-wide score field availability.
 const columnDefs = computed<ColDef[]>(() => allColumnDefs.value.filter((column) => !column.colId || !unavailableScoreColumns.value.has(column.colId)))
 
 /**
- * Return all available PDF columns independently of score field visibility.
- * Preserve the grid column order and append administratively disabled columns.
+ * Return the columns currently displayed in the table, in display order,
+ * as PDF column configs. Uses the AG Grid API when available so that any
+ * column reordering done by the user is reflected in the result.
  */
 function getPdfColumns(): PdfColumnConfig[] {
-	const allColumns = allColumnDefs.value
+	const api = tableRef.value?.getGridApi?.()
+	if (api) {
+		return (api.getColumns() || [])
+			.filter((col) => !!col.getColDef().colId)
+			.map((col) => ({
+				id: col.getColDef().colId as PdfColumnId,
+				label: col.getColDef().headerName ?? '',
+			}))
+	}
+	// Fallback: use the computed column defs in definition order
+	return columnDefs.value
 		.filter((col) => !!col.colId)
 		.map((col) => ({
 			id: col.colId as PdfColumnId,
 			label: col.headerName ?? '',
 		}))
-
-	const api = tableRef.value?.getGridApi?.()
-	if (!api) {
-		return allColumns
-	}
-
-	const gridColumns = (api.getColumns() || [])
-		.filter((col) => !!col.getColDef().colId)
-		.map((col) => ({
-			id: col.getColDef().colId as PdfColumnId,
-			label: col.getColDef().headerName ?? '',
-		}))
-
-	const gridColumnIds = new Set(gridColumns.map((col) => col.id))
-
-	return [
-		...gridColumns,
-		...allColumns.filter((col) => !gridColumnIds.has(col.id)),
-	]
 }
 
 // Expose tableRef for export functionality and getPdfColumns for PdfExportDialog
