@@ -21,6 +21,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 final class PartVariantServiceTest extends TestCase {
 	private PartVariantMapper $mapper;
@@ -248,6 +249,14 @@ final class PartVariantServiceTest extends TestCase {
 		$result = $this->service->updatePartVariant($variant);
 
 		$this->assertSame($variant->jsonSerialize(), $result);
+	}
+
+	public function testResolveNotationRejectsNoChangesForStoredVariant(): void {
+		$resolveNotation = new ReflectionMethod($this->service, 'resolveNotation');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('No notation changes were provided');
+		$resolveNotation->invoke($this->service, null, null, null, $this->variant(8, 2, 4, -1, 3, 12));
 	}
 
 	public function testFindAndGetForPart(): void {
