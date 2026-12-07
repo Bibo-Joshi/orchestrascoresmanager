@@ -103,7 +103,6 @@ class AdminController extends OCSController {
 			'defects',
 			'digitalStatus',
 			'physicalCopiesStatus',
-			'tags',
 		];
 
 		foreach ($fields as $field => $available) {

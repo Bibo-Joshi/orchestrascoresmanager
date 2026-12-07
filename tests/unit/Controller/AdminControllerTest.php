@@ -86,7 +86,7 @@ final class AdminControllerTest extends TestCase {
 
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
-	#[TestWith([['tags' => false, 'difficulty' => false]])]
+	#[TestWith([['publisher' => false, 'difficulty' => false]])]
 	public function testPostAvailableScoreFields(array $fields): void {
 		$this->configService->expects($this->once())
 			->method('setAvailableScoreFields')
@@ -111,6 +111,8 @@ final class AdminControllerTest extends TestCase {
 	#[TestWith([['title' => true]])]
 	#[TestWith([['duration' => false]])]
 	#[TestWith([['duration' => true]])]
+	#[TestWith([['tags' => false]])]
+	#[TestWith([['tags' => true]])]
 	#[TestWith([['scoreBook' => false]])]
 	#[TestWith([['viaScoreBook' => false]])]
 	#[TestWith([['id' => false]])]
