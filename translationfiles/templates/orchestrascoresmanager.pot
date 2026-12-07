@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-04 11:59+0100\n"
+"POT-Creation-Date: 2026-12-07 10:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,35 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 msgid "Insufficient permissions"
+msgstr ""
+
+msgid "Clef not found"
+msgstr ""
+
+msgid "A clef with this notation already exists"
+msgstr ""
+
+msgid "Clef is still in use"
+msgstr ""
+
+msgid "Invalid clef input"
+msgstr ""
+
+#, php-format
+msgid "Unsupported clef sign \"%s\""
+msgstr ""
+
+msgid "G, C, and F clefs require a line between 1 and 5"
+msgstr ""
+
+msgid "Percussion and TAB clefs must not have a line"
+msgstr ""
+
+msgid "Clef octave must be between -2 and 2"
+msgstr ""
+
+#, php-format
+msgid "Clef title must not be longer than %d characters"
 msgstr ""
 
 msgid "Folder collection not found"
@@ -99,6 +128,34 @@ msgid ""
 msgstr ""
 
 msgid "New version must start at least one day after the current version"
+msgstr ""
+
+msgid "Notation preset not found"
+msgstr ""
+
+msgid "Transposition must contain diatonic, chromatic, and octave values"
+msgstr ""
+
+msgid "Transposition values must be integers"
+msgstr ""
+
+#, php-format
+msgid "Diatonic transposition must be between -%d and %d"
+msgstr ""
+
+#, php-format
+msgid "Chromatic transposition must be between -%d and %d"
+msgstr ""
+
+#, php-format
+msgid "Octave transposition must be between -%d and %d"
+msgstr ""
+
+msgid "Notation preset title is required"
+msgstr ""
+
+#, php-format
+msgid "Notation preset title must not be longer than %d characters"
 msgstr ""
 
 #, php-format
