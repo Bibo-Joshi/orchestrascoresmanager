@@ -105,21 +105,6 @@ final class ConfigServiceTest extends TestCase {
 		$this->assertSame($fields, $this->service->getAvailableScoreFields());
 	}
 
-	#[TestWith([['duration' => false], []])]
-	#[TestWith([['duration' => false, 'composer' => true], ['composer' => true]])]
-	#[TestWith([['duration' => true, 'arranger' => false], ['arranger' => false]])]
-	public function testGetAvailableScoreFieldsIgnoresLegacyDuration(array $stored, array $expected): void {
-		$this->appConfig->expects($this->once())
-			->method('getAppValueArray')
-			->with('available_score_fields')
-			->willReturn($stored);
-
-		$this->appConfig->expects($this->never())
-			->method('setAppValueArray');
-
-		$this->assertSame($expected, $this->service->getAvailableScoreFields());
-	}
-
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
 	public function testSetAvailableScoreFields(array $fields): void {
