@@ -51,13 +51,27 @@ import {
   NotationPresetApiPostNotationPresetData,
   NotationPresetApiPostNotationPresetPayload,
   OCSMeta,
+  PartApiDeletePartData,
+  PartApiGetPartData,
+  PartApiGetPartVariantsData,
+  PartApiPatchPartData,
+  PartApiPatchPartPayload,
+  PartApiPostPartVariantData,
+  PartApiPostPartVariantPayload,
+  PartVariantApiDeletePartVariantData,
+  PartVariantApiGetPartVariantData,
+  PartVariantApiPatchPartVariantData,
+  PartVariantApiPatchPartVariantPayload,
   ScoreApiDeleteScoreData,
   ScoreApiGetScoreCommentsData,
   ScoreApiGetScoreFolderCollectionsData,
+  ScoreApiGetScorePartsData,
   ScoreApiGetScoresData,
   ScoreApiGetScoreSetlistsData,
   ScoreApiPatchScoreData,
   ScoreApiPatchScorePayload,
+  ScoreApiPostPartData,
+  ScoreApiPostPartPayload,
   ScoreApiPostScoreCommentData,
   ScoreApiPostScoreCommentPayload,
   ScoreApiPostScoreData,
@@ -930,6 +944,224 @@ export class Ocs<
       ...params,
     });
   /**
+   * @description Part
+   *
+   * @tags part_api
+   * @name PartApiGetPart
+   * @summary Get a part by ID
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}
+   * @secure
+   */
+  partApiGetPart = (id: number, params: RequestParams = {}) =>
+    this.request<
+      PartApiGetPartData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/parts/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Updated part
+   *
+   * @tags part_api
+   * @name PartApiPatchPart
+   * @summary Update a part using PATCH semantics
+   * @request PATCH:/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}
+   * @secure
+   */
+  partApiPatchPart = (
+    id: number,
+    data?: PartApiPatchPartPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      PartApiPatchPartData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/parts/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Empty response
+   *
+   * @tags part_api
+   * @name PartApiDeletePart
+   * @summary Delete a part and all of its variants
+   * @request DELETE:/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}
+   * @secure
+   */
+  partApiDeletePart = (id: number, params: RequestParams = {}) =>
+    this.request<
+      PartApiDeletePartData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/parts/${id}`,
+      method: "DELETE",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Part variants
+   *
+   * @tags part_api
+   * @name PartApiGetPartVariants
+   * @summary Get all variants for a part
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}/variants
+   * @secure
+   */
+  partApiGetPartVariants = (id: number, params: RequestParams = {}) =>
+    this.request<
+      PartApiGetPartVariantsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/parts/${id}/variants`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Created part variant
+   *
+   * @tags part_api
+   * @name PartApiPostPartVariant
+   * @summary Create a variant for a part
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/parts/{id}/variants
+   * @secure
+   */
+  partApiPostPartVariant = (
+    id: number,
+    data?: PartApiPostPartVariantPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      PartApiPostPartVariantData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/parts/${id}/variants`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Part variant
+   *
+   * @tags part_variant_api
+   * @name PartVariantApiGetPartVariant
+   * @summary Get a part variant by ID
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/part-variants/{id}
+   * @secure
+   */
+  partVariantApiGetPartVariant = (id: number, params: RequestParams = {}) =>
+    this.request<
+      PartVariantApiGetPartVariantData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/part-variants/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Updated part variant
+   *
+   * @tags part_variant_api
+   * @name PartVariantApiPatchPartVariant
+   * @summary Update a part variant using PATCH semantics
+   * @request PATCH:/ocs/v2.php/apps/orchestrascoresmanager/part-variants/{id}
+   * @secure
+   */
+  partVariantApiPatchPartVariant = (
+    id: number,
+    data?: PartVariantApiPatchPartVariantPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      PartVariantApiPatchPartVariantData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/part-variants/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Empty response
+   *
+   * @tags part_variant_api
+   * @name PartVariantApiDeletePartVariant
+   * @summary Delete a part variant
+   * @request DELETE:/ocs/v2.php/apps/orchestrascoresmanager/part-variants/{id}
+   * @secure
+   */
+  partVariantApiDeletePartVariant = (id: number, params: RequestParams = {}) =>
+    this.request<
+      PartVariantApiDeletePartVariantData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/part-variants/${id}`,
+      method: "DELETE",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
    * @description the list of scores
    *
    * @tags score_api
@@ -1184,6 +1416,62 @@ export class Ocs<
       method: "GET",
       query: query,
       secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description the list of parts
+   *
+   * @tags score_api
+   * @name ScoreApiGetScoreParts
+   * @summary Get all parts for a specific score
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts
+   * @secure
+   */
+  scoreApiGetScoreParts = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ScoreApiGetScorePartsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description the created part
+   *
+   * @tags score_api
+   * @name ScoreApiPostPart
+   * @summary Create a new part for a specific score
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts
+   * @secure
+   */
+  scoreApiPostPart = (
+    id: number,
+    data: ScoreApiPostPartPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiPostPartData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
       format: "json",
       ...params,
     });

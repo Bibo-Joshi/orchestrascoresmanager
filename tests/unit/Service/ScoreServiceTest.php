@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OCA\OrchestraScoresManager\Tests\unit\Service;
 
 use OCA\OrchestraScoresManager\Db\CommentMapper;
+use OCA\OrchestraScoresManager\Db\PartMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Db\Score;
 use OCA\OrchestraScoresManager\Db\ScoreBookScoreLinkMapper;
 use OCA\OrchestraScoresManager\Db\ScoreFolderCollectionLinkMapper;
@@ -19,6 +21,7 @@ use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\Exception;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class ScoreServiceTest extends TestCase {
 	private CommentMapper $commentMapper;
+	private PartMapper $partMapper;
+	private PartVariantMapper $partVariantMapper;
 	private ScoreMapper $scoreMapper;
 	private TagMapper $tagMapper;
 	private ScoreBookScoreLinkMapper $scoreBookScoreLinkMapper;
@@ -35,12 +40,15 @@ final class ScoreServiceTest extends TestCase {
 	private AuthorizationService $authorizationService;
 	private ScorePolicy $scorePolicy;
 	private IL10N $l10n;
+	private IDBConnection $db;
 	private ScoreService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->commentMapper = $this->createMock(CommentMapper::class);
+		$this->partMapper = $this->createMock(PartMapper::class);
+		$this->partVariantMapper = $this->createMock(PartVariantMapper::class);
 		$this->scoreMapper = $this->createMock(ScoreMapper::class);
 		$this->tagMapper = $this->createMock(TagMapper::class);
 		$this->scoreBookScoreLinkMapper = $this->createMock(ScoreBookScoreLinkMapper::class);
@@ -49,11 +57,14 @@ final class ScoreServiceTest extends TestCase {
 		$this->authorizationService = $this->createMock(AuthorizationService::class);
 		$this->scorePolicy = $this->createMock(ScorePolicy::class);
 		$this->l10n = $this->createMock(IL10N::class);
+		$this->db = $this->createMock(IDBConnection::class);
 
 		$this->l10n->method('t')->willReturnCallback(fn ($text, $params = []) => vsprintf($text, $params));
 
 		$this->service = new ScoreService(
 			$this->commentMapper,
+			$this->partMapper,
+			$this->partVariantMapper,
 			$this->scoreMapper,
 			$this->tagMapper,
 			$this->scoreBookScoreLinkMapper,
@@ -61,6 +72,7 @@ final class ScoreServiceTest extends TestCase {
 			$this->scoreTagLinkMapper,
 			$this->authorizationService,
 			$this->scorePolicy,
+			$this->db,
 			$this->l10n
 		);
 	}
@@ -205,6 +217,11 @@ final class ScoreServiceTest extends TestCase {
 			->method('deleteByScoreId')
 			->with(1);
 
+		$this->partVariantMapper->expects($this->once())->method('deleteByScoreId')->with(1);
+		$this->partMapper->expects($this->once())->method('deleteByScoreId')->with(1);
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+
 		$this->scoreMapper->expects($this->once())
 			->method('delete')
 			->with($score);
@@ -233,6 +250,20 @@ final class ScoreServiceTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('Cannot delete score because it is part of a folder collection');
 
+		$this->service->deleteScoreById(1);
+	}
+
+	public function testDeleteScoreByIdRollsBackWhenCleanupFails(): void {
+		$score = new Score();
+		$score->setId(1);
+		$this->scoreMapper->method('find')->willReturn($score);
+		$this->scoreFolderCollectionLinkMapper->method('findVersionsForScore')->willReturn([]);
+		$this->partVariantMapper->method('deleteByScoreId')->willThrowException(new \RuntimeException('cleanup failed'));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectExceptionObject(new \RuntimeException('cleanup failed'));
 		$this->service->deleteScoreById(1);
 	}
 

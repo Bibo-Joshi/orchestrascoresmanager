@@ -8,6 +8,7 @@ use OCA\OrchestraScoresManager\Db\Clef;
 use OCA\OrchestraScoresManager\Db\ClefMapper;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
 use OCA\OrchestraScoresManager\Policy\Scope\EntityScopeInterface;
@@ -48,7 +49,7 @@ final class NotationPresetScopeTest extends ScopePolicyTestCase {
 	 */
 	protected function seed(): array {
 		$presetMapper = new NotationPresetMapper($this->db);
-		$clefMapper = new ClefMapper($this->db, $presetMapper);
+		$clefMapper = new ClefMapper($this->db, $presetMapper, new PartVariantMapper($this->db));
 		$clef = new Clef();
 		$clef->setSign('G');
 		$clef->setLine(2);

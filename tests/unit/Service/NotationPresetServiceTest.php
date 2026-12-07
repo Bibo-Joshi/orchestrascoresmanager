@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Db\Clef;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Service\AuthorizationService;
 use OCA\OrchestraScoresManager\Service\ClefService;
@@ -23,18 +24,20 @@ use PHPUnit\Framework\TestCase;
  */
 final class NotationPresetServiceTest extends TestCase {
 	private NotationPresetMapper $presetMapper;
+	private PartVariantMapper $partVariantMapper;
 	private ClefService $clefService;
 	private NotationPresetService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->presetMapper = $this->createMock(NotationPresetMapper::class);
+		$this->partVariantMapper = $this->createMock(PartVariantMapper::class);
 		$this->clefService = $this->createMock(ClefService::class);
 		$authorizationService = $this->createMock(AuthorizationService::class);
 		$policy = $this->createMock(NotationPresetPolicy::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$this->service = new NotationPresetService($this->presetMapper, $this->clefService, $authorizationService, $policy, $l10n);
+		$this->service = new NotationPresetService($this->presetMapper, $this->partVariantMapper, $this->clefService, $authorizationService, $policy, $l10n);
 	}
 
 	public function testCreateResolvesClefAndNormalizesFields(): void {
@@ -223,6 +226,7 @@ final class NotationPresetServiceTest extends TestCase {
 		$clef->setId(5);
 		$this->clefService->expects($this->once())->method('resolveClef')->with(['id' => 5])->willReturn($clef);
 		$this->presetMapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->partVariantMapper->expects($this->once())->method('unlinkMismatchingForPreset')->with($preset);
 
 		$result = $this->service->updateNotationPreset(
 			$preset,
@@ -260,6 +264,7 @@ final class NotationPresetServiceTest extends TestCase {
 		$preset->setId(7);
 		$this->presetMapper->expects($this->once())->method('find')->with(7)->willReturn($preset);
 		$this->presetMapper->expects($this->once())->method('delete')->with($preset);
+		$this->partVariantMapper->expects($this->once())->method('unlinkNotationPreset')->with(7);
 
 		$this->service->deleteNotationPreset(7);
 	}
