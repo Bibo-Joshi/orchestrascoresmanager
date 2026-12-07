@@ -121,8 +121,8 @@ class PartApiController extends OCSController {
 	 *
 	 * @param int $id Parent part ID
 	 * @param mixed $notationPresetId Existing notation preset ID
-	 * @param mixed $clef Existing clef ID or a new clef payload
-	 * @param mixed $transposition Complete transposition payload
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition payload
 	 * @param string|null $description Optional variant description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartVariant, array{}> Created part variant
 	 *
@@ -132,6 +132,9 @@ class PartApiController extends OCSController {
 	#[ApiRoute(verb: 'POST', url: '/parts/{id}/variants')]
 	public function postPartVariant(int $id, mixed $notationPresetId = null, mixed $clef = null, mixed $transposition = null, ?string $description = null): DataResponse {
 		$this->validateNotationTypes($notationPresetId, $clef, $transposition);
+		/**
+		 * @psalm-suppress MixedArgumentTypeCoercion - validateNotationTypes already validates the types of the arguments
+		 */
 		$variant = $this->callService(fn () => $this->partVariantService->createPartVariant(
 			$id,
 			is_int($notationPresetId) ? $notationPresetId : null,

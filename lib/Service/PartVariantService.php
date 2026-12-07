@@ -98,8 +98,8 @@ class PartVariantService {
 	 *
 	 * @param int $partId Parent part ID
 	 * @param int|null $notationPresetId Existing preset ID
-	 * @param array|null $clef Existing clef ID or a new clef payload
-	 * @param array|null $transposition Complete transposition
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition
 	 * @param string|null $description Optional description
 	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Created variant
 	 * @throws InvalidArgumentException If the parent or notation input is invalid
@@ -134,8 +134,8 @@ class PartVariantService {
 	 *
 	 * @param PartVariant $variant Existing variant
 	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
-	 * @param array|null $clef Replacement clef payload, or null to leave unchanged
-	 * @param array|null $transposition Replacement transposition, or null to leave unchanged
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Replacement clef payload, or null to leave unchanged
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition, or null to leave unchanged
 	 * @param string|null $description Replacement description, or null to leave unchanged
 	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Updated variant
 	 * @throws InvalidArgumentException If the notation input is invalid
@@ -189,8 +189,8 @@ class PartVariantService {
 	 * Resolve one supported notation input form into its own notation fields and preset link.
 	 *
 	 * @param int|null $notationPresetId Preset ID form
-	 * @param array|null $clef Explicit clef form
-	 * @param array|null $transposition Explicit transposition form
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Explicit clef form
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Explicit transposition form
 	 * @param PartVariant|null $stored Variant being updated
 	 * @return array{int, array{diatonic: int, chromatic: int, octave: int}, int|null}
 	 * @throws InvalidArgumentException If input is incomplete, ambiguous, or references missing entities

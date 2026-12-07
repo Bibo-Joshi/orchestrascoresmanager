@@ -49,9 +49,9 @@ class PartVariantApiController extends OCSController {
 	 * Update a part variant using PATCH semantics
 	 *
 	 * @param int $id Part variant ID
-	 * @param mixed $notationPresetId Replacement notation preset ID
-	 * @param mixed $clef Replacement clef payload
-	 * @param mixed $transposition Replacement transposition payload
+	 * @param int|null $notationPresetId Replacement notation preset ID
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Replacement clef payload
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition payload
 	 * @param string|null $description Replacement description
 	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> Updated part variant
 	 *

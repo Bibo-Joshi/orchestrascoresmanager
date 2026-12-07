@@ -6641,14 +6641,72 @@
                                         "description": "Existing notation preset ID"
                                     },
                                     "clef": {
-                                        "type": "object",
+                                        "nullable": true,
                                         "default": null,
-                                        "description": "Existing clef ID or a new clef payload"
+                                        "description": "Existing clef ID or a new clef payload",
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "required": [
+                                                    "id"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "format": "int64"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "object",
+                                                "required": [
+                                                    "sign"
+                                                ],
+                                                "properties": {
+                                                    "sign": {
+                                                        "type": "string"
+                                                    },
+                                                    "line": {
+                                                        "type": "integer",
+                                                        "format": "int64",
+                                                        "nullable": true
+                                                    },
+                                                    "octave": {
+                                                        "type": "integer",
+                                                        "format": "int64"
+                                                    },
+                                                    "title": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    }
+                                                }
+                                            }
+                                        ]
                                     },
                                     "transposition": {
                                         "type": "object",
+                                        "nullable": true,
                                         "default": null,
-                                        "description": "Complete transposition payload"
+                                        "description": "Complete transposition payload",
+                                        "required": [
+                                            "diatonic",
+                                            "chromatic",
+                                            "octave"
+                                        ],
+                                        "properties": {
+                                            "diatonic": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "chromatic": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "octave": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            }
+                                        }
                                     },
                                     "description": {
                                         "type": "string",
@@ -6867,19 +6925,79 @@
                                 "type": "object",
                                 "properties": {
                                     "notationPresetId": {
-                                        "type": "object",
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "nullable": true,
                                         "default": null,
                                         "description": "Replacement notation preset ID"
                                     },
                                     "clef": {
-                                        "type": "object",
+                                        "nullable": true,
                                         "default": null,
-                                        "description": "Replacement clef payload"
+                                        "description": "Replacement clef payload",
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "required": [
+                                                    "id"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "format": "int64"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "object",
+                                                "required": [
+                                                    "sign"
+                                                ],
+                                                "properties": {
+                                                    "sign": {
+                                                        "type": "string"
+                                                    },
+                                                    "line": {
+                                                        "type": "integer",
+                                                        "format": "int64",
+                                                        "nullable": true
+                                                    },
+                                                    "octave": {
+                                                        "type": "integer",
+                                                        "format": "int64"
+                                                    },
+                                                    "title": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    }
+                                                }
+                                            }
+                                        ]
                                     },
                                     "transposition": {
                                         "type": "object",
+                                        "nullable": true,
                                         "default": null,
-                                        "description": "Replacement transposition payload"
+                                        "description": "Replacement transposition payload",
+                                        "required": [
+                                            "diatonic",
+                                            "chromatic",
+                                            "octave"
+                                        ],
+                                        "properties": {
+                                            "diatonic": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "chromatic": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "octave": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            }
+                                        }
                                     },
                                     "description": {
                                         "type": "string",

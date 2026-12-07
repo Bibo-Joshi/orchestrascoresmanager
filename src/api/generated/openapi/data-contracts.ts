@@ -99,6 +99,35 @@ export interface OCSMeta {
   itemsperpage?: string;
 }
 
+export interface Part {
+  /** @format int64 */
+  id: number;
+  /** @format int64 */
+  scoreId: number;
+  title: string;
+  description: string | null;
+}
+
+export interface PartVariant {
+  /** @format int64 */
+  id: number;
+  /** @format int64 */
+  partId: number;
+  /** @format int64 */
+  clefId: number;
+  transposition: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  };
+  /** @format int64 */
+  notationPresetId: number | null;
+  description: string | null;
+}
+
 export interface Score {
   /** @format int64 */
   id: number;
@@ -754,6 +783,162 @@ export interface NotationPresetApiDeleteNotationPresetData {
   };
 }
 
+export interface PartApiGetPartData {
+  ocs: {
+    meta: OCSMeta;
+    data: Part;
+  };
+}
+
+export interface PartApiPatchPartPayload {
+  /**
+   * Replacement title
+   * @default null
+   */
+  title?: string | null;
+  /**
+   * Replacement description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface PartApiPatchPartData {
+  ocs: {
+    meta: OCSMeta;
+    data: Part;
+  };
+}
+
+export interface PartApiDeletePartData {
+  ocs: {
+    meta: OCSMeta;
+    data: object;
+  };
+}
+
+export interface PartApiGetPartVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartVariant[];
+  };
+}
+
+export interface PartApiPostPartVariantPayload {
+  /**
+   * Existing notation preset ID
+   * @default null
+   */
+  notationPresetId?: object;
+  /**
+   * Existing clef ID or a new clef payload
+   * @default null
+   */
+  clef?:
+    | {
+        /** @format int64 */
+        id: number;
+      }
+    | {
+        sign: string;
+        /** @format int64 */
+        line?: number | null;
+        /** @format int64 */
+        octave?: number;
+        title?: string | null;
+      }
+    | null;
+  /**
+   * Complete transposition payload
+   * @default null
+   */
+  transposition?: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  } | null;
+  /**
+   * Optional variant description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface PartApiPostPartVariantData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartVariant;
+  };
+}
+
+export interface PartVariantApiGetPartVariantData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartVariant;
+  };
+}
+
+export interface PartVariantApiPatchPartVariantPayload {
+  /**
+   * Replacement notation preset ID
+   * @format int64
+   * @default null
+   */
+  notationPresetId?: number | null;
+  /**
+   * Replacement clef payload
+   * @default null
+   */
+  clef?:
+    | {
+        /** @format int64 */
+        id: number;
+      }
+    | {
+        sign: string;
+        /** @format int64 */
+        line?: number | null;
+        /** @format int64 */
+        octave?: number;
+        title?: string | null;
+      }
+    | null;
+  /**
+   * Replacement transposition payload
+   * @default null
+   */
+  transposition?: {
+    /** @format int64 */
+    diatonic: number;
+    /** @format int64 */
+    chromatic: number;
+    /** @format int64 */
+    octave: number;
+  } | null;
+  /**
+   * Replacement description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface PartVariantApiPatchPartVariantData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartVariant;
+  };
+}
+
+export interface PartVariantApiDeletePartVariantData {
+  ocs: {
+    meta: OCSMeta;
+    data: object;
+  };
+}
+
 export interface ScoreApiGetScoresData {
   ocs: {
     meta: OCSMeta;
@@ -983,6 +1168,30 @@ export interface ScoreApiGetScoreSetlistsData {
   ocs: {
     meta: OCSMeta;
     data: SetlistPage;
+  };
+}
+
+export interface ScoreApiGetScorePartsData {
+  ocs: {
+    meta: OCSMeta;
+    data: Part[];
+  };
+}
+
+export interface ScoreApiPostPartPayload {
+  /** The title of the part */
+  title: string;
+  /**
+   * The optional description of the part
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface ScoreApiPostPartData {
+  ocs: {
+    meta: OCSMeta;
+    data: Part;
   };
 }
 
