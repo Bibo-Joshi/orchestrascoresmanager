@@ -21,11 +21,13 @@ class ClefMapper extends QBMapper {
 	 * Create the mapper for the clefs table.
 	 *
 	 * @param IDBConnection $db Database connection
+	 * @param PartVariantMapper $partVariantMapper Part variant mapper
 	 * @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly NotationPresetMapper $notationPresetMapper,
+		private readonly PartVariantMapper $partVariantMapper,
 	) {
 		parent::__construct($db, 'osm_clefs', Clef::class);
 	}
@@ -98,6 +100,6 @@ class ClefMapper extends QBMapper {
 	 * @psalm-suppress PossiblyUnusedMethod - Called by ClefService
 	 */
 	public function isInUse(int $id): bool {
-		return $this->notationPresetMapper->existsByClefId($id);
+		return $this->notationPresetMapper->existsByClefId($id) || $this->partVariantMapper->existsByClefId($id);
 	}
 }

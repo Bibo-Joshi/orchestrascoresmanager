@@ -114,6 +114,20 @@ namespace OCA\OrchestraScoresManager;
  *     title: string,
  *     description: string|null
  * }
+ * @psalm-type OrchestraScoresManagerPart = array{
+ *     id: int,
+ *     scoreId: int,
+ *     title: string,
+ *     description: string|null
+ * }
+ * @psalm-type OrchestraScoresManagerPartVariant = array{
+ *     id: int,
+ *     partId: int,
+ *     clefId: int,
+ *     transposition: array{diatonic: int, chromatic: int, octave: int},
+ *     notationPresetId: int|null,
+ *     description: string|null
+ * }
  * @psalm-type OrchestraScoresManagerFolderCollectionVersion = array{
  *     id: int,
  *     folderCollectionId: int,

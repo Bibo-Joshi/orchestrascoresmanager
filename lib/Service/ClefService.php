@@ -10,6 +10,7 @@ use OCA\OrchestraScoresManager\Db\ClefMapper;
 use OCA\OrchestraScoresManager\Db\Enum\ClefSign;
 use OCA\OrchestraScoresManager\Policy\ClefPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
@@ -91,7 +92,7 @@ class ClefService {
 		$this->authorizationService->authorizePolicy($this->clefPolicy, PolicyInterface::ACTION_CREATE);
 
 		$sign = trim($sign);
-		$title = NotationInputValidator::normalize($title);
+		$title = TextHelper::normalize($title);
 		$this->validateNotation($sign, $line, $octave, $title);
 
 		$existing = $this->clefMapper->findByNotation($sign, $line, $octave, $title);
@@ -134,7 +135,7 @@ class ClefService {
 		$newSign = $sign === null ? $clef->getSign() : trim($sign);
 		$newLine = $line ?? $clef->getLine();
 		$newOctave = $octave ?? $clef->getOctave();
-		$newTitle = $title === null ? $clef->getTitle() : NotationInputValidator::normalize($title);
+		$newTitle = $title === null ? $clef->getTitle() : TextHelper::normalize($title);
 		$this->validateNotation($newSign, $newLine, $newOctave, $newTitle);
 
 		$existing = $this->clefMapper->findByNotation($newSign, $newLine, $newOctave, $newTitle);

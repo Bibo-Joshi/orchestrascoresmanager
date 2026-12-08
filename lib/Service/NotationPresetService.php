@@ -7,8 +7,10 @@ namespace OCA\OrchestraScoresManager\Service;
 use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Db\NotationPreset;
 use OCA\OrchestraScoresManager\Db\NotationPresetMapper;
+use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\NotationPresetPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
@@ -18,14 +20,12 @@ use OCP\IL10N;
  * Business operations for notation presets.
  */
 class NotationPresetService {
-	private const MAX_DIATONIC_TRANSPOSITION = 35;
-	private const MAX_CHROMATIC_TRANSPOSITION = 48;
-	private const MAX_OCTAVE_TRANSPOSITION = 4;
 
 	/**
 	 * Create the notation preset service.
 	 *
 	 * @param NotationPresetMapper $notationPresetMapper Preset mapper
+	 * @param PartVariantMapper $partVariantMapper Part variant mapper
 	 * @param ClefService $clefService Clef resolver
 	 * @param AuthorizationService $authorizationService Policy authorization service
 	 * @param NotationPresetPolicy $notationPresetPolicy Preset authorization policy
@@ -34,6 +34,7 @@ class NotationPresetService {
 	 */
 	public function __construct(
 		private readonly NotationPresetMapper $notationPresetMapper,
+		private readonly PartVariantMapper $partVariantMapper,
 		private readonly ClefService $clefService,
 		private readonly AuthorizationService $authorizationService,
 		private readonly NotationPresetPolicy $notationPresetPolicy,
@@ -98,10 +99,10 @@ class NotationPresetService {
 	public function createNotationPreset(array $clef, array $transposition, string $title, ?string $description = null): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_CREATE);
 
-		$transposition = $this->validateTransposition($transposition);
-		$title = NotationInputValidator::normalize($title) ?? '';
+		$transposition = NotationInputValidator::validateTransposition($transposition, $this->translateNotation(...));
+		$title = TextHelper::normalize($title) ?? '';
 		$this->validateTitle($title);
-		$description = NotationInputValidator::normalize($description);
+		$description = TextHelper::normalize($description);
 		$resolvedClef = $this->clefService->resolveClef($clef);
 
 		$preset = NotationPreset::fromParams([
@@ -136,25 +137,39 @@ class NotationPresetService {
 	): array {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_UPDATE, $preset);
 
+		$oldClefId = $preset->getClefId();
+		$oldDiatonic = $preset->getTranspositionDiatonic();
+		$oldChromatic = $preset->getTranspositionChromatic();
+		$oldOctave = $preset->getTranspositionOctave();
+
 		if ($clef !== null) {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
 		if ($transposition !== null) {
-			$validatedTransposition = $this->validateTransposition($transposition);
+			$validatedTransposition = NotationInputValidator::validateTransposition($transposition, $this->translateNotation(...));
 			$preset->setTranspositionDiatonic($validatedTransposition['diatonic']);
 			$preset->setTranspositionChromatic($validatedTransposition['chromatic']);
 			$preset->setTranspositionOctave($validatedTransposition['octave']);
 		}
 		if ($title !== null) {
-			$title = NotationInputValidator::normalize($title) ?? '';
+			$title = TextHelper::normalize($title) ?? '';
 			$this->validateTitle($title);
 			$preset->setTitle($title);
 		}
 		if ($description !== null) {
-			$preset->setDescription(NotationInputValidator::normalize($description));
+			$preset->setDescription(TextHelper::normalize($description));
 		}
 
-		return $this->notationPresetMapper->update($preset)->jsonSerialize();
+		$updated = $this->notationPresetMapper->update($preset);
+		if (
+			$oldClefId !== $updated->getClefId()
+			|| $oldDiatonic !== $updated->getTranspositionDiatonic()
+			|| $oldChromatic !== $updated->getTranspositionChromatic()
+			|| $oldOctave !== $updated->getTranspositionOctave()
+		) {
+			$this->partVariantMapper->unlinkMismatchingForPreset($updated);
+		}
+		return $updated->jsonSerialize();
 	}
 
 	/**
@@ -166,41 +181,9 @@ class NotationPresetService {
 	 */
 	public function deleteNotationPreset(int $id): void {
 		$this->authorizationService->authorizePolicy($this->notationPresetPolicy, PolicyInterface::ACTION_DELETE);
-		$this->notationPresetMapper->delete($this->findNotationPresetEntity($id));
-	}
-
-	/**
-	 * Validate the complete transposition object.
-	 *
-	 * @param array $transposition Input transposition
-	 * @return array{diatonic: int, chromatic: int, octave: int} Validated transposition
-	 * @throws InvalidArgumentException If keys or values are invalid
-	 */
-	private function validateTransposition(array $transposition): array {
-		$keys = ['diatonic', 'chromatic', 'octave'];
-		if (
-			count($transposition) !== count($keys)
-			|| array_diff(array_keys($transposition), $keys) !== []
-			|| array_diff($keys, array_keys($transposition)) !== []
-		) {
-			throw new InvalidArgumentException($this->l->t('Transposition must contain diatonic, chromatic, and octave values'));
-		}
-		$diatonic = $transposition['diatonic'] ?? null;
-		$chromatic = $transposition['chromatic'] ?? null;
-		$octave = $transposition['octave'] ?? null;
-		if (!is_int($diatonic) || !is_int($chromatic) || !is_int($octave)) {
-			throw new InvalidArgumentException($this->l->t('Transposition values must be integers'));
-		}
-		if ($diatonic < -self::MAX_DIATONIC_TRANSPOSITION || $diatonic > self::MAX_DIATONIC_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Diatonic transposition must be between -%d and %d', [self::MAX_DIATONIC_TRANSPOSITION, self::MAX_DIATONIC_TRANSPOSITION]));
-		}
-		if ($chromatic < -self::MAX_CHROMATIC_TRANSPOSITION || $chromatic > self::MAX_CHROMATIC_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Chromatic transposition must be between -%d and %d', [self::MAX_CHROMATIC_TRANSPOSITION, self::MAX_CHROMATIC_TRANSPOSITION]));
-		}
-		if ($octave < -self::MAX_OCTAVE_TRANSPOSITION || $octave > self::MAX_OCTAVE_TRANSPOSITION) {
-			throw new InvalidArgumentException($this->l->t('Octave transposition must be between -%d and %d', [self::MAX_OCTAVE_TRANSPOSITION, self::MAX_OCTAVE_TRANSPOSITION]));
-		}
-		return ['diatonic' => $diatonic, 'chromatic' => $chromatic, 'octave' => $octave];
+		$preset = $this->findNotationPresetEntity($id);
+		$this->partVariantMapper->unlinkNotationPreset($id);
+		$this->notationPresetMapper->delete($preset);
 	}
 
 	/**
@@ -217,9 +200,13 @@ class NotationPresetService {
 	}
 
 	/**
-	 * Trim a string and map an empty value to null.
+	 * Translate a notation validation message.
 	 *
-	 * @param string|null $value Input string
-	 * @return string|null Normalized value
+	 * @param non-empty-string $message Message identifier
+	 * @param list<int> $parameters Message parameters
 	 */
+	private function translateNotation(string $message, array $parameters): string {
+		return $this->l->t($message, $parameters);
+	}
+
 }
