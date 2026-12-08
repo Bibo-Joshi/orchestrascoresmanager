@@ -74,6 +74,7 @@ import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoresStore } from '@/stores/scoresStore'
 import { useSetlistEntriesStore } from '@/stores/setlistEntriesStore'
 import { t } from '@/utils/l10n'
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
 import { formatDurationHHMMSS, parseDurationHHMMSS, restrictToTimeFormat as restrictInputToTimeFormat } from '@/utils/timeFormatUtils'
 
 interface Props {
@@ -94,6 +95,8 @@ const props = defineProps<Props>()
 const setlistEntriesStore = useSetlistEntriesStore()
 const scoresStore = useScoresStore()
 const scoreBooksStore = useScoreBooksStore()
+
+const arrangerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'arranger')
 
 /**
  * Entry type options for the first dropdown
@@ -128,7 +131,7 @@ function formatScoreLabel(score: Score): string {
 	}
 
 	const details = [
-		score.arranger,
+		arrangerAvailable ? score.arranger : null,
 		score.scoreBook ? scoreBooksStore.getScoreBookById(score.scoreBook.id)?.title : null,
 	].filter((detail): detail is string => !!detail)
 	return details.length > 0 ? `${score.title} (${details.join(', ')})` : score.title

@@ -105,9 +105,9 @@ const { columnPin } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreFields = computed(() => new Set<string>(configurableScoreFields
+const unavailableScoreFields = new Set<string>(configurableScoreFields
 	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field.key))
-	.map((field) => field.key)))
+	.map((field) => field.key))
 
 // Ref to access FullPageTable exposed methods
 type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean }
@@ -617,7 +617,7 @@ const columnDefs = computed<ColDef[]>(() => {
 		{ field: 'tags', headerName: t('Tags'), valueParser: (params) => parseArrayValue(params.newValue) },
 	)
 
-	return cols.filter((column) => !column.field || !unavailableScoreFields.value.has(column.field))
+	return cols.filter((column) => !column.field || !unavailableScoreFields.has(column.field))
 })
 
 // Expose tableRef for export functionality

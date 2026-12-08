@@ -32,7 +32,7 @@
 				:bold="false"
 				:counterNumber="score.scoreBook?.index ?? undefined"
 				:to="{ name: 'scorebook', params: { id: scoreBookId } }">
-				<template #subname>
+				<template v-if="composerAvailable" #subname>
 					{{ score.composer || '' }}
 				</template>
 			</NcListItem>
@@ -48,6 +48,7 @@ import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
 import { OpenExternalIcon, ScoreIcon } from '@/icons/vue-material'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { t } from '@/utils/l10n'
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
 
 interface Props {
 	scoreBookId: number
@@ -56,6 +57,8 @@ interface Props {
 const props = defineProps<Props>()
 
 const scoreBooksStore = useScoreBooksStore()
+
+const composerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'composer')
 
 const loading = ref(false)
 const error = ref(false)

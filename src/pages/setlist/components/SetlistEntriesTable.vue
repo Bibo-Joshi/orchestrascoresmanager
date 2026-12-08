@@ -76,8 +76,8 @@ const { columnPin, isMobile } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreColumns = computed(() => new Set<string>((['difficulty', 'gemaIds'] as const)
-	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field))))
+const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as const)
+	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
 
 // Ref to access FullPageTable exposed methods
 type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean, getGridApi?: () => GridApi | null }
@@ -338,7 +338,7 @@ async function handleCellValueChanged(event: CellValueChangedEvent): Promise<voi
  * Column definitions
  */
 const fullModeColumnIsHidden = computed<boolean>(() => props.viewMode !== 'full')
-const allColumnDefs = computed<ColDef[]>(() => {
+const columnDefs = computed<ColDef[]>(() => {
 	const cols: ColDef[] = [
 		{
 			headerName: '',
@@ -472,11 +472,8 @@ const allColumnDefs = computed<ColDef[]>(() => {
 		hide: fullModeColumnIsHidden.value,
 	})
 
-	return cols
+	return cols.filter((column) => !column.colId || !unavailableScoreColumns.has(column.colId))
 })
-
-// Apply instance-wide score field availability.
-const columnDefs = computed<ColDef[]>(() => allColumnDefs.value.filter((column) => !column.colId || !unavailableScoreColumns.value.has(column.colId)))
 
 /**
  * Return the columns currently displayed in the table, in display order,
