@@ -42,13 +42,20 @@ final class MigrationCompatibleTable extends Table {
 }
 
 final class ConductorsScoreMigrationTest extends TestCase {
+	private function schemaTable(Table $table): object {
+		if (interface_exists(\OCP\DB\Schema\ITable::class)) {
+			return new \OC\DB\Schema\Table($table);
+		}
+		return $table;
+	}
+
 	public function testMigrationCreatesTableAndIndexes(): void {
 		$scoreTable = new MigrationCompatibleTable('oc_osm_scores');
 		$table = new MigrationCompatibleTable('oc_osm_conductors_scores');
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('osm_conductors_scores')->willReturn(false);
-		$schema->expects($this->once())->method('createTable')->with('osm_conductors_scores')->willReturn($table);
-		$schema->method('getTable')->with('osm_scores')->willReturn($scoreTable);
+		$schema->expects($this->once())->method('createTable')->with('osm_conductors_scores')->willReturn($this->schemaTable($table));
+		$schema->method('getTable')->with('osm_scores')->willReturn($this->schemaTable($scoreTable));
 
 		$migration = new Version002002002Date20261203000002();
 		$this->assertSame($schema, $migration->changeSchema(

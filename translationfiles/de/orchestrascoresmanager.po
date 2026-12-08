@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-06 16:37+0000\n"
+"POT-Creation-Date: 2026-12-08 21:21+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -49,6 +49,21 @@ msgstr "Die Oktavlage des Schlüssels muss zwischen -2 und 2 liegen"
 msgid "Clef title must not be longer than %d characters"
 msgstr "Der Titel des Schlüssels darf nicht länger als %d Zeichen sein"
 
+# conductors scores
+msgid "Conductors score not found"
+msgstr "Dirigentenpartitur nicht gefunden"
+
+#, php-format
+msgid "A conductor's score of type \"%s\" already exists for this score"
+msgstr "Eine Dirigentenpartitur vom Typ \"%s\" existiert bereits für diese Partitur"
+
+msgid "Score not found"
+msgstr "Partitur nicht gefunden"
+
+#, php-format
+msgid "Unsupported conductor's score variant type \"%s\""
+msgstr "Nicht unterstützter Typ für die Dirigentenpartiturvariante \"%s\""
+
 msgid "Folder collection not found"
 msgstr "Ordnersammlung nicht gefunden"
 
@@ -66,27 +81,6 @@ msgstr "Ungültiger Sammlungstyp. Muss \"alphabetisch\" oder \"indiziert\" sein.
 
 msgid "Collection type cannot be changed after creation."
 msgstr "Sammlungstyp kann nach der Erstellung nicht mehr geändert werden."
-
-msgid "Score not found"
-msgstr "Partitur nicht gefunden"
-
-# conductors scores
-msgid "Conductors score not found"
-msgstr "Dirigentenpartitur nicht gefunden"
-
-#, php-format
-msgid "A conductor's score of type \"%s\" already exists for this score"
-msgstr "Eine Dirigentenpartitur vom Typ \"%s\" existiert bereits für diese Partitur"
-
-msgid "The score ID cannot be changed"
-msgstr "Die Partitur-ID kann nicht geändert werden"
-
-msgid "The conductors score type cannot be changed"
-msgstr "Der Typ der Dirigentenpartitur kann nicht geändert werden"
-
-#, php-format
-msgid "Unsupported conductor's score variant type \"%s\""
-msgstr "Nicht unterstützter Typ für die Dirigentenpartiturvariante \"%s\""
 
 msgid "Cannot add score individually when its score book is already in the collection"
 msgstr "Partitur kann nicht einzeln hinzugefügt werden, wenn ihr Notenbuch bereits in der Sammlung ist"
@@ -1337,6 +1331,12 @@ msgstr "Info"
 
 msgid "Invalid duration format"
 msgstr "Ungültiges Spieldauerformat"
+
+#~ msgid "The score ID cannot be changed"
+#~ msgstr "Die Partitur-ID kann nicht geändert werden"
+
+#~ msgid "The conductors score type cannot be changed"
+#~ msgstr "Der Typ der Dirigentenpartitur kann nicht geändert werden"
 
 #~ msgid "Transposition must contain diatonic, chromatic, and octave values"
 #~ msgstr "Die Transposition muss diatonische, chromatische und Oktavwerte enthalten"

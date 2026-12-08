@@ -25,22 +25,6 @@ final class ConductorsScoreApiControllerTest extends TestCase {
 		$this->controller = new ConductorsScoreApiController('orchestrascoresmanager', $this->createMock(IRequest::class), $this->service);
 	}
 
-	public function testGetForScoreReturnsList(): void {
-		$data = [['id' => 1, 'scoreId' => 5, 'type' => 'full', 'description' => null]];
-		$this->service->expects($this->once())->method('getForScore')->with(5)->willReturn($data);
-		$response = $this->controller->getForScore(5);
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame($data, $response->getData());
-	}
-
-	public function testPostForScoreReturnsCreated(): void {
-		$data = ['id' => 1, 'scoreId' => 5, 'type' => 'condensed', 'description' => 'Reduced'];
-		$this->service->expects($this->once())->method('create')->with(5, 'condensed', 'Reduced')->willReturn($data);
-		$response = $this->controller->postForScore(5, 'condensed', 'Reduced');
-		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame($data, $response->getData());
-	}
-
 	public function testGetReturnsConductorsScore(): void {
 		$data = ['id' => 3, 'scoreId' => 5, 'type' => 'full', 'description' => null];
 		$this->service->expects($this->once())->method('get')->with(3)->willReturn($data);
@@ -53,10 +37,18 @@ final class ConductorsScoreApiControllerTest extends TestCase {
 		$entity = new ConductorsScore();
 		$data = ['id' => 3, 'scoreId' => 5, 'type' => 'full', 'description' => 'Updated'];
 		$this->service->expects($this->once())->method('find')->with(3)->willReturn($entity);
-		$this->service->expects($this->once())->method('update')->with($entity, 5, 'full', 'Updated')->willReturn($data);
-		$response = $this->controller->patch(3, 5, 'full', 'Updated');
+		$this->service->expects($this->once())->method('update')->with($entity, 'full', 'Updated')->willReturn($data);
+		$response = $this->controller->patch(3, 'full', 'Updated');
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($data, $response->getData());
+	}
+
+	public function testPatchMapsDuplicateTypeToBadRequest(): void {
+		$this->service->method('find')->willReturn(new ConductorsScore());
+		$this->service->method('update')->willThrowException(new InvalidArgumentException('Variant exists'));
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Variant exists');
+		$this->controller->patch(3, 'condensed');
 	}
 
 	public function testDeleteReturnsEmptyResponse(): void {
@@ -66,14 +58,7 @@ final class ConductorsScoreApiControllerTest extends TestCase {
 		$this->assertSame([], $response->getData());
 	}
 
-	public function testServiceExceptionsMapToBadRequestAndForbidden(): void {
-		$this->service->method('getForScore')->willThrowException(new InvalidArgumentException('Score not found'));
-		try {
-			$this->controller->getForScore(55);
-			$this->fail('Invalid input should map to bad request');
-		} catch (OCSBadRequestException $e) {
-			$this->assertSame('Score not found', $e->getMessage());
-		}
+	public function testServiceExceptionMapsToForbidden(): void {
 		$this->service->method('get')->willThrowException(new PermissionDeniedException('Denied'));
 		$this->expectException(OCSForbiddenException::class);
 		$this->expectExceptionMessage('Denied');

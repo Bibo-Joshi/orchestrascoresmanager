@@ -148,31 +148,46 @@ final class ConductorsScoreServiceTest extends TestCase {
 	public function testUpdateChangesOnlyDescriptionAndClearsBlank(): void {
 		$entity = $this->entity(4, 'full', 'Old');
 		$this->scoreMapper->method('find')->willReturn(new Score());
+		$this->mapper->expects($this->never())->method('findByScoreIdAndType');
 		$this->mapper->expects($this->exactly(2))->method('update')->willReturnArgument(0);
 
 		$result = $this->service->update($entity, description: ' New ');
 		$this->assertSame('New', $result['description']);
-		$result = $this->service->update($entity, scoreId: 4, type: ' full ', description: '  ');
+		$result = $this->service->update($entity, type: ' full ', description: '  ');
 		$this->assertNull($result['description']);
 		$this->assertSame(4, $result['scoreId']);
 		$this->assertSame('full', $result['type']);
 	}
 
-	public function testUpdateRejectsImmutableFieldsAndUnsupportedType(): void {
+	public function testUpdateChangesTypeWhenAvailable(): void {
 		$entity = $this->entity(4, 'full');
 		$this->scoreMapper->method('find')->willReturn(new Score());
+		$this->mapper->expects($this->once())->method('findByScoreIdAndType')->with(4, 'condensed')->willReturn(null);
+		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$result = $this->service->update($entity, type: ' condensed ');
+		$this->assertSame('condensed', $result['type']);
+		$this->assertSame(4, $result['scoreId']);
+	}
+
+	public function testUpdateRejectsDuplicateTypeWithoutChangingEntity(): void {
+		$entity = $this->entity(4, 'full', 'Old');
+		$this->scoreMapper->method('find')->willReturn(new Score());
+		$this->mapper->expects($this->once())->method('findByScoreIdAndType')->with(4, 'condensed')->willReturn($this->entity(4, 'condensed'));
+		$this->mapper->expects($this->never())->method('update');
 		try {
-			$this->service->update($entity, scoreId: 7);
-			$this->fail('Parent score ID is immutable');
+			$this->service->update($entity, type: 'condensed', description: 'New');
+			$this->fail('Duplicate variant should be rejected');
 		} catch (InvalidArgumentException $e) {
-			$this->assertSame('The score ID cannot be changed', $e->getMessage());
+			$this->assertSame('A conductor\'s score of type "condensed" already exists for this score', $e->getMessage());
+			$this->assertSame('full', $entity->getType());
+			$this->assertSame('Old', $entity->getDescription());
 		}
-		try {
-			$this->service->update($entity, type: 'condensed');
-			$this->fail('Variant type is immutable');
-		} catch (InvalidArgumentException $e) {
-			$this->assertSame('The conductors score type cannot be changed', $e->getMessage());
-		}
+	}
+
+	public function testUpdateRejectsUnsupportedType(): void {
+		$entity = $this->entity(4, 'full');
+		$this->scoreMapper->method('find')->willReturn(new Score());
+		$this->mapper->expects($this->never())->method('update');
 		$this->expectExceptionMessage('Unsupported conductor\'s score variant type "other"');
 		$this->service->update($entity, type: 'other');
 	}

@@ -21,8 +21,6 @@ use OCP\IL10N;
  * Business operations for conductors scores.
  */
 class ConductorsScoreService {
-	private const MAX_TYPE_LENGTH = 16;
-
 	/**
 	 * Create the conductors score service.
 	 *
@@ -124,32 +122,33 @@ class ConductorsScoreService {
 	}
 
 	/**
-	 * Update a conductors score description using PATCH semantics.
+	 * Update a conductors score using PATCH semantics.
 	 *
 	 * @param ConductorsScore $conductorsScore Existing conductors score
-	 * @param int|null $scoreId Replacement parent score ID, which must remain unchanged
-	 * @param string|null $type Replacement variant type, which must remain unchanged
+	 * @param string|null $type Replacement variant type, or null to leave unchanged
 	 * @param string|null $description Replacement description, or null to leave unchanged
 	 * @return array{id: int, scoreId: int, type: string, description: string|null} Updated conductors score
-	 * @throws InvalidArgumentException If an immutable field is changed or the parent score is missing
+	 * @throws InvalidArgumentException If the type is unsupported or already exists, or the parent score is missing
 	 * @throws Exception
 	 */
 	public function update(
 		ConductorsScore $conductorsScore,
-		?int $scoreId = null,
 		?string $type = null,
 		?string $description = null,
 	): array {
 		$this->authorizationService->authorizePolicy($this->conductorsScorePolicy, PolicyInterface::ACTION_UPDATE, $conductorsScore);
 		$this->requireScore($conductorsScore->getScoreId());
 
-		if ($scoreId !== null && $scoreId !== $conductorsScore->getScoreId()) {
-			throw new InvalidArgumentException($this->l->t('The score ID cannot be changed'));
-		}
 		if ($type !== null) {
 			$variantType = $this->validateType(trim($type));
 			if ($variantType->value !== $conductorsScore->getType()) {
-				throw new InvalidArgumentException($this->l->t('The conductors score type cannot be changed'));
+				if ($this->conductorsScoreMapper->findByScoreIdAndType($conductorsScore->getScoreId(), $variantType->value) !== null) {
+					throw new InvalidArgumentException($this->l->t(
+						'A conductor\'s score of type "%s" already exists for this score',
+						[$variantType->value]
+					));
+				}
+				$conductorsScore->setType($variantType->value);
 			}
 		}
 		if ($description !== null) {
@@ -194,9 +193,6 @@ class ConductorsScoreService {
 	 * @throws InvalidArgumentException If the type is unsupported
 	 */
 	private function validateType(string $type): ConductorsScoreVariantType {
-		if (mb_strlen($type) > self::MAX_TYPE_LENGTH) {
-			throw new InvalidArgumentException($this->l->t('Unsupported conductor\'s score variant type "%s"', [$type]));
-		}
 		$variantType = ConductorsScoreVariantType::tryFrom($type);
 		if ($variantType === null) {
 			throw new InvalidArgumentException($this->l->t('Unsupported conductor\'s score variant type "%s"', [$type]));

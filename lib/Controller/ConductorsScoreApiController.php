@@ -40,46 +40,6 @@ class ConductorsScoreApiController extends OCSController {
 	}
 
 	/**
-	 * Get a score's conductors score variants
-	 *
-	 * @param int $id Parent score ID
-	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerConductorsScore>, array{}> At most one full and one condensed conductors score
-	 *
-	 * 200: Successful response with the conductors scores
-	 * 400: Bad request
-	 * 403: Forbidden
-	 * @throws OCSBadRequestException If the request is invalid
-	 * @throws OCSForbiddenException If the user lacks permission
-	 */
-	#[NoAdminRequired]
-	#[ApiRoute(verb: 'GET', url: '/scores/{id}/conductors-score')]
-	public function getForScore(int $id): DataResponse {
-		$scores = $this->callService(fn () => $this->conductorsScoreService->getForScore($id));
-		return new DataResponse($scores, Http::STATUS_OK);
-	}
-
-	/**
-	 * Create a full or condensed conductors score for a score
-	 *
-	 * @param int $id Parent score ID
-	 * @param 'full'|'condensed' $type Variant type
-	 * @param string|null $description Optional description
-	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerConductorsScore, array{}> Created conductors score
-	 *
-	 * 201: Conductors score created successfully
-	 * 400: Bad request
-	 * 403: Forbidden
-	 * @throws OCSBadRequestException If the request is invalid
-	 * @throws OCSForbiddenException If the user lacks permission
-	 */
-	#[NoAdminRequired]
-	#[ApiRoute(verb: 'POST', url: '/scores/{id}/conductors-score')]
-	public function postForScore(int $id, string $type, ?string $description = null): DataResponse {
-		$created = $this->callService(fn () => $this->conductorsScoreService->create($id, $type, $description));
-		return new DataResponse($created, Http::STATUS_CREATED);
-	}
-
-	/**
 	 * Get a conductors score by ID
 	 *
 	 * @param int $id Conductors score ID
@@ -99,13 +59,10 @@ class ConductorsScoreApiController extends OCSController {
 	}
 
 	/**
-	 * Update a conductors score description using PATCH semantics
-	 *
-	 * The parent score ID and variant type are immutable. If supplied, they must match the existing values.
+	 * Update a conductors score using PATCH semantics
 	 *
 	 * @param int $id Conductors score ID
-	 * @param int|null $scoreId Parent score ID, which cannot be changed
-	 * @param 'full'|'condensed'|null $type Variant type, which cannot be changed
+	 * @param 'full'|'condensed'|null $type Replacement variant type
 	 * @param string|null $description Replacement description
 	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerConductorsScore, array{}> Updated conductors score
 	 *
@@ -119,12 +76,11 @@ class ConductorsScoreApiController extends OCSController {
 	#[ApiRoute(verb: 'PATCH', url: '/conductors-scores/{id}')]
 	public function patch(
 		int $id,
-		?int $scoreId = null,
 		?string $type = null,
 		?string $description = null,
 	): DataResponse {
 		$conductorsScore = $this->callService(fn () => $this->conductorsScoreService->find($id));
-		$updated = $this->callService(fn () => $this->conductorsScoreService->update($conductorsScore, $scoreId, $type, $description));
+		$updated = $this->callService(fn () => $this->conductorsScoreService->update($conductorsScore, $type, $description));
 		return new DataResponse($updated, Http::STATUS_OK);
 	}
 
