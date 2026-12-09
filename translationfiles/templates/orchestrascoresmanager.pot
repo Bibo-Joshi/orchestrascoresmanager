@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-06 16:37+0000\n"
+"POT-Creation-Date: 2026-12-08 21:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,6 +50,20 @@ msgstr ""
 msgid "Clef title must not be longer than %d characters"
 msgstr ""
 
+msgid "Conductors score not found"
+msgstr ""
+
+#, php-format
+msgid "A conductor's score of type \"%s\" already exists for this score"
+msgstr ""
+
+msgid "Score not found"
+msgstr ""
+
+#, php-format
+msgid "Unsupported conductor's score variant type \"%s\""
+msgstr ""
+
 msgid "Folder collection not found"
 msgstr ""
 
@@ -66,9 +80,6 @@ msgid "Invalid collection type. Must be \"alphabetical\" or \"indexed\"."
 msgstr ""
 
 msgid "Collection type cannot be changed after creation."
-msgstr ""
-
-msgid "Score not found"
 msgstr ""
 
 msgid ""

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OrchestraScoresManager\Tests\unit\Controller;
 
+use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Controller\ScoreApiController;
 use OCA\OrchestraScoresManager\Db\Comment;
 use OCA\OrchestraScoresManager\Db\Score;
@@ -11,6 +12,7 @@ use OCA\OrchestraScoresManager\Db\ScoreMapper;
 use OCA\OrchestraScoresManager\Db\ScoreTagLinkMapper;
 use OCA\OrchestraScoresManager\Db\TagMapper;
 use OCA\OrchestraScoresManager\Service\CommentService;
+use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
 use OCA\OrchestraScoresManager\Service\PartService;
@@ -36,6 +38,7 @@ final class ScoreApiControllerTest extends TestCase {
 	private FolderCollectionService $folderCollectionService;
 	private SetlistService $setlistService;
 	private PartService $partService;
+	private ConductorsScoreService $conductorsScoreService;
 	private IRequest $request;
 	private ScoreApiController $controller;
 
@@ -50,6 +53,7 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->folderCollectionService = $this->createMock(FolderCollectionService::class);
 		$this->setlistService = $this->createMock(SetlistService::class);
 		$this->partService = $this->createMock(PartService::class);
+		$this->conductorsScoreService = $this->createMock(ConductorsScoreService::class);
 		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new ScoreApiController(
@@ -62,8 +66,32 @@ final class ScoreApiControllerTest extends TestCase {
 			$this->commentService,
 			$this->folderCollectionService,
 			$this->setlistService,
-			$this->partService
+			$this->partService,
+			$this->conductorsScoreService
 		);
+	}
+
+	public function testGetScoreConductorsScoresReturnsList(): void {
+		$data = [['id' => 1, 'scoreId' => 5, 'type' => 'full', 'description' => null]];
+		$this->conductorsScoreService->expects($this->once())->method('getForScore')->with(5)->willReturn($data);
+		$response = $this->controller->getScoreConductorsScores(5);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($data, $response->getData());
+	}
+
+	public function testPostScoreConductorsScoreReturnsCreated(): void {
+		$data = ['id' => 1, 'scoreId' => 5, 'type' => 'condensed', 'description' => 'Reduced'];
+		$this->conductorsScoreService->expects($this->once())->method('create')->with(5, 'condensed', 'Reduced')->willReturn($data);
+		$response = $this->controller->postScoreConductorsScore(5, 'condensed', 'Reduced');
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($data, $response->getData());
+	}
+
+	public function testGetScoreConductorsScoresMapsInvalidInputToBadRequest(): void {
+		$this->conductorsScoreService->method('getForScore')->willThrowException(new InvalidArgumentException('Score not found'));
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Score not found');
+		$this->controller->getScoreConductorsScores(55);
 	}
 
 	public function testGetScoresReturnsAllScores(): void {

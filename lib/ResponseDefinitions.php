@@ -100,6 +100,12 @@ namespace OCA\OrchestraScoresManager;
  *     link: string|null,
  *     comment: string|null
  * }
+ * @psalm-type OrchestraScoresManagerConductorsScore = array{
+ *     id: int,
+ *     scoreId: int,
+ *     type: 'full'|'condensed',
+ *     description: string|null
+ * }
  * @psalm-type OrchestraScoresManagerClef = array{
  *     id: int,
  *     sign: string,

@@ -11,6 +11,7 @@ use OCA\OrchestraScoresManager\Db\ScoreTagLinkMapper;
 use OCA\OrchestraScoresManager\Db\TagMapper;
 use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Service\CommentService;
+use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
@@ -33,6 +34,7 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerFolderCollectionScore from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerSetlistPage from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPart from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerConductorsScore from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -50,6 +52,7 @@ class ScoreApiController extends OCSController {
 		private readonly FolderCollectionService $folderCollectionService,
 		private readonly SetlistService $setlistService,
 		private readonly PartService $partService,
+		private readonly ConductorsScoreService $conductorsScoreService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -387,5 +390,44 @@ class ScoreApiController extends OCSController {
 	public function postPart(int $id, string $title, ?string $description = null): DataResponse {
 		$part = $this->callService(fn () => $this->partService->createPart($id, $title, $description));
 		return new DataResponse($part, Http::STATUS_CREATED);
+	}
+
+	/**
+	 * Get a score's conductors score variants
+	 *
+	 * @param int $id Parent score ID
+	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerConductorsScore>, array{}> Conductors scores
+	 *
+	 * 200: Successful response with the conductors scores
+	 * 400: Bad request
+	 * 403: Forbidden
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'GET', url: '/scores/{id}/conductors-score')]
+	public function getScoreConductorsScores(int $id): DataResponse {
+		return new DataResponse($this->callService(fn () => $this->conductorsScoreService->getForScore($id)));
+	}
+
+	/**
+	 * Create a full or condensed conductors score for a score
+	 *
+	 * @param int $id Parent score ID
+	 * @param 'full'|'condensed' $type Variant type
+	 * @param string|null $description Optional description
+	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerConductorsScore, array{}> Created conductors score
+	 *
+	 * 201: Conductors score created successfully
+	 * 400: Bad request
+	 * 403: Forbidden
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'POST', url: '/scores/{id}/conductors-score')]
+	public function postScoreConductorsScore(int $id, string $type, ?string $description = null): DataResponse {
+		$created = $this->callService(fn () => $this->conductorsScoreService->create($id, $type, $description));
+		return new DataResponse($created, Http::STATUS_CREATED);
 	}
 }
