@@ -11,7 +11,10 @@
  */
 
 import {
+  AdminGetAvailableScoreFieldsData,
   AdminGetEditGroupsData,
+  AdminPostAvailableScoreFieldsData,
+  AdminPostAvailableScoreFieldsPayload,
   AdminPostEditGroupsData,
   AdminPostEditGroupsPayload,
   OCSMeta,
@@ -69,6 +72,61 @@ export class Ocs<
       }
     >({
       path: `/ocs/v2.php/apps/orchestrascoresmanager/admin/editGroups`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Current settings This endpoint requires admin access
+   *
+   * @tags admin
+   * @name AdminGetAvailableScoreFields
+   * @summary Get the explicitly configured availability of score fields
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/admin/availableScoreFields
+   * @secure
+   */
+  adminGetAvailableScoreFields = (params: RequestParams = {}) =>
+    this.request<
+      AdminGetAvailableScoreFieldsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/admin/availableScoreFields`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Fields without an explicit setting are available by default. Updated settings This endpoint requires admin access This endpoint requires password confirmation
+   *
+   * @tags admin
+   * @name AdminPostAvailableScoreFields
+   * @summary Update the availability of score metadata fields
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/admin/availableScoreFields
+   * @secure
+   */
+  adminPostAvailableScoreFields = (
+    data: AdminPostAvailableScoreFieldsPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      AdminPostAvailableScoreFieldsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/admin/availableScoreFields`,
       method: "POST",
       body: data,
       secure: true,

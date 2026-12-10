@@ -4,6 +4,8 @@
  */
 import type { Score, ScoreBook } from '@/api/generated/openapi/data-contracts'
 
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+
 export interface EntityOption<T> {
 	label: string
 	value: number
@@ -38,6 +40,7 @@ export function createScoreOptions(
 	excludeScoreBooksIds?: Set<number>,
 	labelFormatter?: (score: Score) => string,
 ): EntityOption<Score>[] {
+	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
 	return scores
 		.filter((score) => {
 			// If excludeScoreBooksIds is provided, exclude scores belonging to those score books
@@ -48,7 +51,7 @@ export function createScoreOptions(
 			return !excludeInBook || score.scoreBook === null
 		})
 		.map((score) => ({
-			label: labelFormatter ? labelFormatter(score) : formatEntityLabel(score.title, score.titlesShort),
+			label: labelFormatter ? labelFormatter(score) : formatEntityLabel(score.title, shortTitlesAvailable ? score.titlesShort : undefined),
 			value: score.id,
 			entity: score,
 		}))
@@ -78,9 +81,10 @@ export function createScoreBookOptions(scoreBooks: ScoreBook[]): EntityOption<Sc
 export function filterScores(option: EntityOption<Score>, _label: string, search: string): boolean {
 	const searchLower = search.toLowerCase()
 	const score = option.entity
+	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
 	return (
 		score.title.toLowerCase().includes(searchLower)
-		|| (score.titlesShort?.some((alias) => alias.toLowerCase().includes(searchLower)) ?? false)
+		|| (shortTitlesAvailable && (score.titlesShort?.some((alias) => alias.toLowerCase().includes(searchLower)) ?? false))
 	)
 }
 

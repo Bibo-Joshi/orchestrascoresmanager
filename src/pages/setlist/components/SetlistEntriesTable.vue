@@ -35,6 +35,10 @@ import { parseArrayValue } from '@/utils/arrayUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 import { isBreakEntry, resolveScoreField } from '@/utils/setlistScoreUtils'
 import { parseDurationHHMMSS } from '@/utils/timeFormatUtils'
 
@@ -69,6 +73,11 @@ const scoreBooksStore = useScoreBooksStore()
 const setlistEntriesStore = useSetlistEntriesStore()
 
 const { columnPin, isMobile } = useBreakpoints()
+
+const availableScoreFields = loadScoreFieldAvailability()
+
+const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as const)
+	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
 
 // Ref to access FullPageTable exposed methods
 type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean, getGridApi?: () => GridApi | null }
@@ -463,7 +472,7 @@ const columnDefs = computed<ColDef[]>(() => {
 		hide: fullModeColumnIsHidden.value,
 	})
 
-	return cols
+	return cols.filter((column) => !column.colId || !unavailableScoreColumns.has(column.colId))
 })
 
 /**

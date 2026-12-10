@@ -340,6 +340,12 @@ msgstr "Erlaubte Gruppen"
 msgid "Select groups…"
 msgstr "Gruppen auswählen…"
 
+msgid "Available Score Fields"
+msgstr "Verfügbare Partiturfelder"
+
+msgid "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data."
+msgstr "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten."
+
 msgid "Invalid default moderation time format. Use (HH:)MM:SS"
 msgstr "Ungültiges Format für Standard-Moderationszeit. Verwenden Sie (HH:)MM:SS"
 
