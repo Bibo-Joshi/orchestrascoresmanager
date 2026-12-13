@@ -17,6 +17,7 @@ import type {
 import { Workbook } from 'exceljs'
 import { formatVersionDateRange } from '@/composables/useDateFormatting'
 import { t } from '@/utils/l10n'
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
 
 /**
  * Entry type for collection items with their data
@@ -225,6 +226,8 @@ function flattenEntries(
 		indexDisplay?: string
 	}[] = []
 
+	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
+
 	for (const entry of entries) {
 		if (entry.type === 'scorebook' && entry.scoreBook && entry.scores) {
 			// Scorebook: include all scores with composite index
@@ -235,7 +238,7 @@ function flattenEntries(
 				}
 				result.push({
 					title: score.title,
-					shortTitles: score.titlesShort ?? [],
+					shortTitles: shortTitlesAvailable ? (score.titlesShort ?? []) : [],
 					index: entry.index,
 					indexDisplay,
 				})
@@ -249,7 +252,7 @@ function flattenEntries(
 			}
 			result.push({
 				title: entry.score.title,
-				shortTitles: entry.score.titlesShort ?? [],
+				shortTitles: shortTitlesAvailable ? (entry.score.titlesShort ?? []) : [],
 				index: (entry.score as ScoreIndexed).index,
 				indexDisplay,
 			})

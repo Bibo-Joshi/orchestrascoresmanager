@@ -58,4 +58,64 @@ class AdminController extends OCSController {
 
 		return new DataResponse(['editGroups' => $this->configService->getAllowedEditGroups()]);
 	}
+
+	/**
+	 * Get the explicitly configured availability of score fields
+	 *
+	 * @return DataResponse<Http::STATUS_OK, array{fields: array<string, bool>}, array{}> Current settings
+	 * @psalm-return DataResponse<Http::STATUS_OK, array{fields: \stdClass}, array{}>
+	 *
+	 * 200: Successful response with the score field availability settings
+	 */
+	#[ApiRoute(verb: 'GET', url: '/admin/availableScoreFields')]
+	public function getAvailableScoreFields(): DataResponse {
+		return new DataResponse([
+			'fields' => (object)$this->configService->getAvailableScoreFields(),
+		]);
+	}
+
+	/**
+	 * Update the availability of score metadata fields
+	 *
+	 * Fields without an explicit setting are available by default.
+	 *
+	 * @param array<string, bool> $fields Explicit field availability settings
+	 * @return DataResponse<Http::STATUS_OK, array{fields: array<string, bool>}, array{}> Updated settings
+	 * @psalm-return DataResponse<Http::STATUS_OK, array{fields: \stdClass}, array{}>
+	 * @throws OCSBadRequestException If input validation fails
+	 *
+	 * 200: Successful update of settings
+	 * 400: Invalid input data
+	 */
+	#[OpenAPI(scope: OpenAPI::SCOPE_ADMINISTRATION)]
+	#[PasswordConfirmationRequired]
+	#[ApiRoute(verb: 'POST', url: '/admin/availableScoreFields')]
+	public function postAvailableScoreFields(array $fields): DataResponse {
+		$allowedFields = [
+			'titlesShort',
+			'composer',
+			'arranger',
+			'publisher',
+			'year',
+			'difficulty',
+			'medleyContents',
+			'gemaIds',
+			'defects',
+			'digitalStatus',
+			'physicalCopiesStatus',
+		];
+
+		foreach ($fields as $field => $available) {
+			/** @psalm-suppress DocblockTypeContradiction - Validate untrusted API input */
+			if (!in_array($field, $allowedFields, true) || !is_bool($available)) {
+				throw new OCSBadRequestException('Invalid score field availability setting');
+			}
+		}
+
+		$this->configService->setAvailableScoreFields($fields);
+
+		return new DataResponse([
+			'fields' => (object)$this->configService->getAvailableScoreFields(),
+		]);
+	}
 }

@@ -8,6 +8,7 @@ use OCA\OrchestraScoresManager\Controller\AdminController;
 use OCA\OrchestraScoresManager\Service\ConfigService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -63,5 +64,69 @@ final class AdminControllerTest extends TestCase {
 		$this->assertInstanceOf(DataResponse::class, $response);
 		$this->assertEquals(['editGroups' => $groups], $response->getData());
 		$this->assertEquals(Http::STATUS_OK, $response->getStatus());
+	}
+
+	#[TestWith([[]])]
+	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	public function testGetAvailableScoreFields(array $fields): void {
+		$this->configService->expects($this->once())
+			->method('getAvailableScoreFields')
+			->willReturn($fields);
+
+		$response = $this->controller->getAvailableScoreFields();
+
+		$this->assertInstanceOf(DataResponse::class, $response);
+		$this->assertEquals(['fields' => (object)$fields], $response->getData());
+		$this->assertSame(
+			json_encode(['fields' => (object)$fields], JSON_THROW_ON_ERROR),
+			json_encode($response->getData(), JSON_THROW_ON_ERROR),
+		);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	#[TestWith([[]])]
+	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	#[TestWith([['publisher' => false, 'difficulty' => false]])]
+	public function testPostAvailableScoreFields(array $fields): void {
+		$this->configService->expects($this->once())
+			->method('setAvailableScoreFields')
+			->with($fields);
+
+		$this->configService->expects($this->once())
+			->method('getAvailableScoreFields')
+			->willReturn($fields);
+
+		$response = $this->controller->postAvailableScoreFields($fields);
+
+		$this->assertInstanceOf(DataResponse::class, $response);
+		$this->assertEquals(['fields' => (object)$fields], $response->getData());
+		$this->assertSame(
+			json_encode(['fields' => (object)$fields], JSON_THROW_ON_ERROR),
+			json_encode($response->getData(), JSON_THROW_ON_ERROR),
+		);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	#[TestWith([['title' => false]])]
+	#[TestWith([['title' => true]])]
+	#[TestWith([['duration' => false]])]
+	#[TestWith([['duration' => true]])]
+	#[TestWith([['tags' => false]])]
+	#[TestWith([['tags' => true]])]
+	#[TestWith([['scoreBook' => false]])]
+	#[TestWith([['viaScoreBook' => false]])]
+	#[TestWith([['id' => false]])]
+	#[TestWith([['unknownField' => false]])]
+	#[TestWith([['composer' => 'false']])]
+	#[TestWith([['composer' => 0]])]
+	#[TestWith([['composer' => null]])]
+	#[TestWith([['composer' => false, 'title' => false]])]
+	public function testPostAvailableScoreFieldsRejectsInvalidSettings(array $fields): void {
+		$this->configService->expects($this->never())
+			->method('setAvailableScoreFields');
+
+		$this->expectException(OCSBadRequestException::class);
+
+		$this->controller->postAvailableScoreFields($fields);
 	}
 }

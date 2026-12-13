@@ -6,6 +6,7 @@ import { generateUrl } from '@nextcloud/router'
  * Generates an XLSX file with the setlist entries for GEMA reporting.
  */
 import { Workbook } from 'exceljs'
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
 import { isBreakEntry } from '@/utils/setlistScoreUtils'
 
 const TEMPLATE_URL = generateUrl('/apps/orchestrascoresmanager/assets/gema-template')
@@ -83,6 +84,7 @@ export interface GemaReportData {
  */
 export async function exportSetlistToGemaXlsx(data: GemaReportData): Promise<void> {
 	const { setlist, entries, getScoreById } = data
+	const availableScoreFields = loadScoreFieldAvailability()
 
 	const workbook = new Workbook()
 	const response = await fetch(TEMPLATE_URL)
@@ -107,11 +109,11 @@ export async function exportSetlistToGemaXlsx(data: GemaReportData): Promise<voi
 		const score = entry.scoreId !== null ? getScoreById(entry.scoreId) : undefined
 		const currentRow = worksheet.getRow(targetRowNumber)
 
-		const gemaIds = score?.gemaIds ? score.gemaIds.join(', ') : ''
+		const gemaIds = isScoreFieldAvailable(availableScoreFields, 'gemaIds') ? (score?.gemaIds ?? []).join(', ') : ''
 		const title = score?.title ?? ''
-		const publisher = score?.publisher ?? ''
-		const { primary: primaryComposer, secondary: secondaryComposer } = splitComposers(score?.composer)
-		const arranger = splitPersonName(score?.arranger)
+		const publisher = isScoreFieldAvailable(availableScoreFields, 'publisher') ? (score?.publisher ?? '') : ''
+		const { primary: primaryComposer, secondary: secondaryComposer } = splitComposers(isScoreFieldAvailable(availableScoreFields, 'composer') ? score?.composer : undefined)
+		const arranger = splitPersonName(isScoreFieldAvailable(availableScoreFields, 'arranger') ? score?.arranger : undefined)
 
 		currentRow.getCell('A').value = gemaIds
 		currentRow.getCell('B').value = title

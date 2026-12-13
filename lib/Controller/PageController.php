@@ -7,6 +7,7 @@ namespace OCA\OrchestraScoresManager\Controller;
 use OCA\OrchestraScoresManager\AppInfo\Application;
 use OCA\OrchestraScoresManager\Db\ScoreMapper;
 use OCA\OrchestraScoresManager\Db\TagMapper;
+use OCA\OrchestraScoresManager\Service\ConfigService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
 use OCA\OrchestraScoresManager\Service\PermissionService;
 use OCA\OrchestraScoresManager\Service\ScoreBookService;
@@ -37,6 +38,7 @@ class PageController extends Controller {
 		private readonly ScoreBookService $scoreBookService,
 		private readonly FolderCollectionService $folderCollectionService,
 		private readonly SetlistService $setlistService,
+		private readonly ConfigService $configService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -70,6 +72,11 @@ class PageController extends Controller {
 		$this->initialStateService->provideInitialState(
 			'editable',
 			$this->permissionService->canCurrentUserEdit()
+		);
+
+		$this->initialStateService->provideInitialState(
+			'available_score_fields',
+			$this->configService->getAvailableScoreFields()
 		);
 
 		// Provide the list of scores as initial state for the scores page

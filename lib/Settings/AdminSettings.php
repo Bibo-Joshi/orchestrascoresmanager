@@ -34,6 +34,11 @@ class AdminSettings implements ISettings {
 			$allowedGroups
 		);
 
+		$this->initialStateService->provideInitialState(
+			'available_score_fields',
+			$this->configService->getAvailableScoreFields()
+		);
+
 		return new TemplateResponse(
 			'orchestrascoresmanager',
 			'admin-settings',

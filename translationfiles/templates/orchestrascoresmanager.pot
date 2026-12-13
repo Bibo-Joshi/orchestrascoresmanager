@@ -338,6 +338,14 @@ msgstr ""
 msgid "Select groups…"
 msgstr ""
 
+msgid "Available Score Fields"
+msgstr ""
+
+msgid ""
+"Select the score metadata fields available in this instance. Disabling "
+"fields does not delete any stored data."
+msgstr ""
+
 msgid "Invalid default moderation time format. Use (HH:)MM:SS"
 msgstr ""
 

@@ -35,7 +35,7 @@
 					:counterNumber="score.scoreBook?.index ?? undefined"
 					class="score-item"
 					@click="handleScoreClick(score)">
-					<template #subname>
+					<template v-if="composerAvailable" #subname>
 						{{ score.composer || '' }}
 					</template>
 				</NcListItem>
@@ -56,6 +56,7 @@ import { useScoreBookSidebarStore } from '@/stores/scoreBookSidebarStore'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { t } from '@/utils/l10n'
+import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
 
 interface Props {
 	scoreId: number
@@ -67,6 +68,8 @@ const props = defineProps<Props>()
 const scoreSidebarStore = useScoreSidebarStore()
 const scoreBookSidebarStore = useScoreBookSidebarStore()
 const scoreBooksStore = useScoreBooksStore()
+
+const composerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'composer')
 
 const loading = ref(false)
 const error = ref(false)
