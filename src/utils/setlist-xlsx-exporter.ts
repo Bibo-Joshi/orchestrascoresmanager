@@ -10,7 +10,7 @@ import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/score
 import { isBreakEntry } from '@/utils/setlistScoreUtils'
 
 const TEMPLATE_URL = generateUrl('/apps/orchestrascoresmanager/assets/gema-template')
-const DATA_START_ROW = 21
+const DATA_START_ROW = 4
 
 interface PersonNameParts {
 	firstName: string
@@ -115,15 +115,15 @@ export async function exportSetlistToGemaXlsx(data: GemaReportData): Promise<voi
 		const { primary: primaryComposer, secondary: secondaryComposer } = splitComposers(isScoreFieldAvailable(availableScoreFields, 'composer') ? score?.composer : undefined)
 		const arranger = splitPersonName(isScoreFieldAvailable(availableScoreFields, 'arranger') ? score?.arranger : undefined)
 
-		currentRow.getCell('A').value = gemaIds
-		currentRow.getCell('B').value = title
-		currentRow.getCell('F').value = primaryComposer.lastName
-		currentRow.getCell('G').value = primaryComposer.firstName
-		currentRow.getCell('J').value = publisher
-		currentRow.getCell('P').value = arranger.lastName
-		currentRow.getCell('Q').value = arranger.firstName
-		currentRow.getCell('R').value = secondaryComposer.lastName
-		currentRow.getCell('S').value = secondaryComposer.firstName
+		currentRow.getCell('B').value = gemaIds
+		currentRow.getCell('C').value = title
+		currentRow.getCell('G').value = primaryComposer.lastName
+		currentRow.getCell('H').value = primaryComposer.firstName
+		currentRow.getCell('K').value = publisher
+		currentRow.getCell('Q').value = arranger.lastName
+		currentRow.getCell('R').value = arranger.firstName
+		currentRow.getCell('S').value = secondaryComposer.lastName
+		currentRow.getCell('T').value = secondaryComposer.firstName
 		currentRow.commit()
 
 		targetRowNumber++
