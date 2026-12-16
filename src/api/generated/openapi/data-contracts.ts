@@ -156,6 +156,13 @@ export interface Score {
   gemaIds: string[] | null;
   /** @format int64 */
   duration: number | null;
+  /** @format int64 */
+  bpm: number | null;
+  key: {
+    /** @format int64 */
+    fifth: number;
+    mode: "major" | "minor";
+  } | null;
   tags: string[] | null;
   scoreBook: ScoreBookInfo | null;
   viaScoreBook?: true;
@@ -240,6 +247,13 @@ export interface ScoreIndexed {
   gemaIds: string[] | null;
   /** @format int64 */
   duration: number | null;
+  /** @format int64 */
+  bpm: number | null;
+  key: {
+    /** @format int64 */
+    fifth: number;
+    mode: "major" | "minor";
+  } | null;
   tags: string[] | null;
   scoreBook: ScoreBookInfo | null;
   viaScoreBook?: true;
@@ -1070,6 +1084,21 @@ export interface ScoreApiPostScorePayload {
     /** @format int64 */
     index: number;
   } | null;
+  /**
+   * Optional tempo in beats per minute (40 to 280)
+   * @format int64
+   * @default null
+   */
+  bpm?: number | null;
+  /**
+   * Optional musical key in concert pitch
+   * @default null
+   */
+  key?: {
+    /** @format int64 */
+    fifth: number;
+    mode: "major" | "minor";
+  } | null;
 }
 
 export interface ScoreApiPostScoreData {
@@ -1162,6 +1191,21 @@ export interface ScoreApiPatchScorePayload {
     id?: number;
     /** @format int64 */
     index?: number;
+  } | null;
+  /**
+   * Optional tempo in beats per minute (40 to 280)
+   * @format int64
+   * @default null
+   */
+  bpm?: number | null;
+  /**
+   * Optional musical key in concert pitch
+   * @default null
+   */
+  key?: {
+    /** @format int64 */
+    fifth: number;
+    mode: "major" | "minor";
   } | null;
 }
 

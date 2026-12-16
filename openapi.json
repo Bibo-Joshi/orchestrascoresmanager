@@ -414,6 +414,8 @@
                     "digitalStatus",
                     "gemaIds",
                     "duration",
+                    "bpm",
+                    "key",
                     "tags",
                     "scoreBook"
                 ],
@@ -484,6 +486,32 @@
                         "type": "integer",
                         "format": "int64",
                         "nullable": true
+                    },
+                    "bpm": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "key": {
+                        "type": "object",
+                        "nullable": true,
+                        "required": [
+                            "fifth",
+                            "mode"
+                        ],
+                        "properties": {
+                            "fifth": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "major",
+                                    "minor"
+                                ]
+                            }
+                        }
                     },
                     "tags": {
                         "type": "array",
@@ -736,6 +764,8 @@
                     "digitalStatus",
                     "gemaIds",
                     "duration",
+                    "bpm",
+                    "key",
                     "tags",
                     "scoreBook",
                     "index"
@@ -807,6 +837,32 @@
                         "type": "integer",
                         "format": "int64",
                         "nullable": true
+                    },
+                    "bpm": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "key": {
+                        "type": "object",
+                        "nullable": true,
+                        "required": [
+                            "fifth",
+                            "mode"
+                        ],
+                        "properties": {
+                            "fifth": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "major",
+                                    "minor"
+                                ]
+                            }
+                        }
                     },
                     "tags": {
                         "type": "array",
@@ -8018,6 +8074,36 @@
                                                 "format": "int64"
                                             }
                                         }
+                                    },
+                                    "bpm": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Optional tempo in beats per minute (40 to 280)"
+                                    },
+                                    "key": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Optional musical key in concert pitch",
+                                        "required": [
+                                            "fifth",
+                                            "mode"
+                                        ],
+                                        "properties": {
+                                            "fifth": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "major",
+                                                    "minor"
+                                                ]
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -8244,6 +8330,36 @@
                                             "index": {
                                                 "type": "integer",
                                                 "format": "int64"
+                                            }
+                                        }
+                                    },
+                                    "bpm": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Optional tempo in beats per minute (40 to 280)"
+                                    },
+                                    "key": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Optional musical key in concert pitch",
+                                        "required": [
+                                            "fifth",
+                                            "mode"
+                                        ],
+                                        "properties": {
+                                            "fifth": {
+                                                "type": "integer",
+                                                "format": "int64"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "major",
+                                                    "minor"
+                                                ]
                                             }
                                         }
                                     }
