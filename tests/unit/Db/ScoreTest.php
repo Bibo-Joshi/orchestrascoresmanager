@@ -170,6 +170,8 @@ final class ScoreTest extends TestCase {
 		$score->setDigitalStatus('Available');
 		$score->setGemaIds(['GEMA-123', 'GEMA-456']);
 		$score->setDuration(450);
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
 		$score->setTags(['tag1', 'tag2']);
 		$score->setScoreBook(['id' => 10, 'index' => 5]);
 
@@ -189,6 +191,10 @@ final class ScoreTest extends TestCase {
 		$this->assertSame('Available', $json['digitalStatus']);
 		$this->assertSame(['GEMA-123', 'GEMA-456'], $json['gemaIds']);
 		$this->assertSame(450, $json['duration']);
+		$this->assertSame(132, $json['bpm']);
+		$this->assertSame(['fifth' => 6, 'mode' => 'major'], $json['key']);
+		$this->assertArrayNotHasKey('musicalKey', $json);
+		$this->assertArrayNotHasKey('musical_key', $json);
 		$this->assertSame(['tag1', 'tag2'], $json['tags']);
 		$this->assertSame(['id' => 10, 'index' => 5], $json['scoreBook']);
 	}
@@ -214,8 +220,75 @@ final class ScoreTest extends TestCase {
 		$this->assertNull($json['digitalStatus']);
 		$this->assertNull($json['gemaIds']);
 		$this->assertNull($json['duration']);
+		$this->assertNull($json['bpm']);
+		$this->assertNull($json['key']);
 		$this->assertSame([], $json['tags']);
 		$this->assertNull($json['scoreBook']);
+	}
+
+	public function testSetKeyEncodesToJson(): void {
+		$score = new Score();
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+
+		$this->assertSame('{"fifth":6,"mode":"major"}', $score->getMusicalKey());
+	}
+
+	public function testMetadataHydrationFromDatabase(): void {
+		$score = Score::fromRow([
+			'id' => 1,
+			'title' => 'Database Score',
+			'bpm' => '132',
+			'musical_key' => '{"fifth":-6,"mode":"major"}',
+		]);
+
+		$this->assertSame(132, $score->getBpm());
+		$this->assertSame('{"fifth":-6,"mode":"major"}', $score->getMusicalKey());
+		$this->assertSame(['fifth' => -6, 'mode' => 'major'], $score->jsonSerialize()['key']);
+		$this->assertSame([], $score->getUpdatedFields());
+	}
+
+	public function testMetadataCanBeSetFromParams(): void {
+		$score = Score::fromParams([
+			'bpm' => 96,
+			'key' => ['fifth' => 8, 'mode' => 'minor'],
+		]);
+
+		$this->assertSame(96, $score->getBpm());
+		$this->assertSame(['fifth' => 8, 'mode' => 'minor'], $score->jsonSerialize()['key']);
+	}
+
+	public function testMetadataCanBeCleared(): void {
+		$score = new Score();
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+		$score->resetUpdatedFields();
+
+		$score->setBpm(null);
+		$score->setKey(null);
+
+		$this->assertNull($score->getBpm());
+		$this->assertNull($score->getMusicalKey());
+		$this->assertNull($score->jsonSerialize()['key']);
+		$this->assertArrayHasKey('bpm', $score->getUpdatedFields());
+		$this->assertArrayHasKey('musicalKey', $score->getUpdatedFields());
+	}
+
+	public function testMusicalKeyColumnMapping(): void {
+		$score = new Score();
+
+		$this->assertSame('musicalKey', $score->columnToProperty('musical_key'));
+		$this->assertSame('musical_key', $score->propertyToColumn('musicalKey'));
+	}
+
+	public function testEnharmonicKeysRemainDistinct(): void {
+		$score = new Score();
+
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+		$sharpKey = $score->getMusicalKey();
+
+		$score->setKey(['fifth' => -6, 'mode' => 'major']);
+
+		$this->assertNotSame($sharpKey, $score->getMusicalKey());
 	}
 
 	public function testJsonSerializeWithNullTransientProperties(): void {

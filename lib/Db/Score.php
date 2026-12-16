@@ -37,6 +37,9 @@ use OCP\DB\Types;
  * @method string|null getMedleyContents()
  * @method int|null getDuration()
  * @method void setDuration(?int $value)
+ * @method int|null getBpm()
+ * @method void setBpm(?int $value)
+ * @method string|null getMusicalKey()
  */
 class Score extends Entity implements JsonSerializable {
 	protected string $title = '';
@@ -52,6 +55,8 @@ class Score extends Entity implements JsonSerializable {
 	protected ?string $digitalStatus = null;
 	protected ?string $gemaIds = null;
 	protected ?int $duration = null;
+	protected ?int $bpm = null;
+	protected ?string $musicalKey = null;
 
 	// transient properties, not stored in DB
 	// ensure to add setters & getters for these
@@ -73,6 +78,8 @@ class Score extends Entity implements JsonSerializable {
 		$this->addType('digitalStatus', Types::STRING);
 		$this->addType('gemaIds', Types::STRING);
 		$this->addType('duration', Types::INTEGER);
+		$this->addType('bpm', Types::INTEGER);
+		$this->addType('musicalKey', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
@@ -93,6 +100,8 @@ class Score extends Entity implements JsonSerializable {
 			'tags' => $this->tags ?? [],
 			'scoreBook' => $this->scoreBook,
 			'duration' => $this->duration,
+			'bpm' => $this->bpm,
+			'key' => $this->decodeJsonArray($this->musicalKey, 'musicalKey'),
 		];
 	}
 
@@ -133,6 +142,18 @@ class Score extends Entity implements JsonSerializable {
 	public function setGemaIds(array|string|null $gemaIds): void {
 		$content = is_string($gemaIds) ? $gemaIds : $this->encodeJsonArray($gemaIds, 'gemaIds');
 		$this->setter('gemaIds', [$content]);
+	}
+
+	/**
+	 * Set the musical key in concert pitch.
+	 *
+	 * @param array{fifth: int, mode: 'major'|'minor'}|null $key
+	 * @psalm-suppress PossiblyUnusedMethod - Called by Entity framework and API
+	 */
+	public function setKey(?array $key): void {
+		$this->setter('musicalKey', [
+			$this->encodeJsonArray($key, 'musicalKey'),
+		]);
 	}
 
 	/**

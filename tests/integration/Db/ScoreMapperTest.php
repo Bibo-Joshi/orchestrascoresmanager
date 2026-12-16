@@ -51,6 +51,110 @@ final class ScoreMapperTest extends MapperTestCase {
 		return $this->scoreBookMapper->insert($scoreBook);
 	}
 
+	public function testMetadataDefaultsToNull(): void {
+		$score = new Score();
+		$score->setTitle('Score Without Metadata');
+		$inserted = $this->mapper->insert($score);
+
+		$found = $this->mapper->find($inserted->getId());
+
+		$this->assertNull($found->getBpm());
+		$this->assertNull($found->getMusicalKey());
+		$this->assertNull($found->jsonSerialize()['bpm']);
+		$this->assertNull($found->jsonSerialize()['key']);
+	}
+
+	public function testMetadataPersistsAcrossFindMethods(): void {
+		$score = new Score();
+		$score->setTitle('Score With Metadata');
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+		$inserted = $this->mapper->insert($score);
+
+		$found = $this->mapper->find($inserted->getId());
+		$all = $this->mapper->findAll();
+		$multiple = $this->mapper->findMultiple([$inserted->getId()]);
+
+		$this->assertCount(1, $all);
+		$this->assertCount(1, $multiple);
+
+		foreach ([$found, $all[0], $multiple[0]] as $loaded) {
+			$this->assertSame($inserted->getId(), $loaded->getId());
+			$this->assertSame(132, $loaded->getBpm());
+			$this->assertSame('{"fifth":6,"mode":"major"}', $loaded->getMusicalKey());
+			$this->assertSame(['fifth' => 6, 'mode' => 'major'], $loaded->jsonSerialize()['key']);
+		}
+	}
+
+	public function testMetadataCanBeUpdatedAndCleared(): void {
+		$score = new Score();
+		$score->setTitle('Score With Changing Metadata');
+		$score->setBpm(40);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+		$inserted = $this->mapper->insert($score);
+
+		$loaded = $this->mapper->find($inserted->getId());
+
+		$this->assertSame(40, $loaded->getBpm());
+		$this->assertSame(['fifth' => 6, 'mode' => 'major'], $loaded->jsonSerialize()['key']);
+
+		$loaded->setBpm(280);
+		$loaded->setKey(['fifth' => -6, 'mode' => 'major']);
+		$this->mapper->update($loaded);
+
+		$updated = $this->mapper->find($inserted->getId());
+
+		$this->assertSame(280, $updated->getBpm());
+		$this->assertSame(['fifth' => -6, 'mode' => 'major'], $updated->jsonSerialize()['key']);
+
+		$updated->setBpm(null);
+		$updated->setKey(null);
+		$this->mapper->update($updated);
+
+		$cleared = $this->mapper->find($inserted->getId());
+
+		$this->assertNull($cleared->getBpm());
+		$this->assertNull($cleared->getMusicalKey());
+		$this->assertNull($cleared->jsonSerialize()['key']);
+	}
+
+	public function testMetadataUpdatesPreserveExistingScoreData(): void {
+		$tag = $this->createTestTag('swing');
+		$scoreBook = $this->createTestScoreBook();
+
+		$score = new Score();
+		$score->setTitle('Existing Score');
+		$score->setComposer('Test Composer');
+		$score->setArranger('Test Arranger');
+		$score->setDuration(240);
+		$score->setGemaIds(['GEMA-123']);
+		$inserted = $this->mapper->insert($score);
+
+		$this->scoreTagLinkMapper->setTagsForScore($inserted->getId(), [$tag->getId()]);
+		$this->scoreBookScoreLinkMapper->addScoreToScoreBook($scoreBook->getId(), $inserted->getId(), 5);
+
+		$loaded = $this->mapper->find($inserted->getId());
+		$before = $loaded->jsonSerialize();
+
+		$loaded->setBpm(96);
+		$loaded->setKey(['fifth' => 8, 'mode' => 'minor']);
+		$this->mapper->update($loaded);
+
+		$updated = $this->mapper->find($inserted->getId());
+		$after = $updated->jsonSerialize();
+
+		$this->assertSame(96, $after['bpm']);
+		$this->assertSame(['fifth' => 8, 'mode' => 'minor'], $after['key']);
+
+		$this->assertSame(['swing'], $after['tags']);
+		$this->assertSame(['id' => $scoreBook->getId(), 'index' => 5], $after['scoreBook']);
+
+		unset($before['bpm'], $before['key']);
+		unset($after['bpm'], $after['key']);
+
+		$this->assertSame($before, $after);
+	}
+
 	public function testFindAttachesTags(): void {
 		$tag1 = $this->createTestTag('classical');
 		$tag2 = $this->createTestTag('modern');
