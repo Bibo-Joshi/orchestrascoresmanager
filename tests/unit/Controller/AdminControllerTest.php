@@ -68,6 +68,13 @@ final class AdminControllerTest extends TestCase {
 
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	#[TestWith([['bpm' => true, 'key' => true]])]
+	#[TestWith([['bpm' => false, 'key' => true]])]
+	#[TestWith([['bpm' => true, 'key' => false]])]
+	#[TestWith([['bpm' => false, 'key' => false]])]
+	#[TestWith([['bpm' => false]])]
+	#[TestWith([['key' => false]])]
+	#[TestWith([['composer' => false, 'bpm' => true, 'key' => false]])]
 	public function testGetAvailableScoreFields(array $fields): void {
 		$this->configService->expects($this->once())
 			->method('getAvailableScoreFields')
@@ -87,6 +94,13 @@ final class AdminControllerTest extends TestCase {
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
 	#[TestWith([['publisher' => false, 'difficulty' => false]])]
+	#[TestWith([['bpm' => true, 'key' => true]])]
+	#[TestWith([['bpm' => false, 'key' => true]])]
+	#[TestWith([['bpm' => true, 'key' => false]])]
+	#[TestWith([['bpm' => false, 'key' => false]])]
+	#[TestWith([['bpm' => false]])]
+	#[TestWith([['key' => false]])]
+	#[TestWith([['composer' => false, 'bpm' => true, 'key' => false]])]
 	public function testPostAvailableScoreFields(array $fields): void {
 		$this->configService->expects($this->once())
 			->method('setAvailableScoreFields')
@@ -121,6 +135,18 @@ final class AdminControllerTest extends TestCase {
 	#[TestWith([['composer' => 0]])]
 	#[TestWith([['composer' => null]])]
 	#[TestWith([['composer' => false, 'title' => false]])]
+	#[TestWith([['bpm' => 'false']])]
+	#[TestWith([['bpm' => 0]])]
+	#[TestWith([['bpm' => null]])]
+	#[TestWith([['key' => 'true']])]
+	#[TestWith([['key' => 1]])]
+	#[TestWith([['key' => null]])]
+	#[TestWith([['musicalKey' => false]])]
+	#[TestWith([['musical_key' => false]])]
+	#[TestWith([['BPM' => false]])]
+	#[TestWith([['Key' => false]])]
+	#[TestWith([['bpm' => false, 'key' => 'false']])]
+	#[TestWith([['key' => true, 'unknownField' => false]])]
 	public function testPostAvailableScoreFieldsRejectsInvalidSettings(array $fields): void {
 		$this->configService->expects($this->never())
 			->method('setAvailableScoreFields');

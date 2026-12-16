@@ -96,6 +96,11 @@ final class ConfigServiceTest extends TestCase {
 
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	#[TestWith([['bpm' => true, 'key' => true]])]
+	#[TestWith([['bpm' => false, 'key' => true]])]
+	#[TestWith([['bpm' => true, 'key' => false]])]
+	#[TestWith([['bpm' => false, 'key' => false]])]
+	#[TestWith([['composer' => false, 'bpm' => true, 'key' => false]])]
 	public function testGetAvailableScoreFields(array $fields): void {
 		$this->appConfig->expects($this->once())
 			->method('getAppValueArray')
@@ -107,6 +112,11 @@ final class ConfigServiceTest extends TestCase {
 
 	#[TestWith([[]])]
 	#[TestWith([['composer' => true, 'medleyContents' => false]])]
+	#[TestWith([['bpm' => true, 'key' => true]])]
+	#[TestWith([['bpm' => false, 'key' => true]])]
+	#[TestWith([['bpm' => true, 'key' => false]])]
+	#[TestWith([['bpm' => false, 'key' => false]])]
+	#[TestWith([['composer' => false, 'bpm' => true, 'key' => false]])]
 	public function testSetAvailableScoreFields(array $fields): void {
 		$this->appConfig->expects($this->once())
 			->method('setAppValueArray')
