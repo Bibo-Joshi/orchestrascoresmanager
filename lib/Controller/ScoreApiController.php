@@ -94,6 +94,8 @@ class ScoreApiController extends OCSController {
 	 * @param string|null $digitalStatus The digital status of the score
 	 * @param list<string>|null $gemaIds The GEMA IDs of the score
 	 * @param int|null $duration The duration of the score in seconds
+	 * @param int|null $bpm Optional tempo in beats per minute (40 to 280)
+	 * @param array{fifth: int, mode: 'major'|'minor'}|null $key Optional musical key in concert pitch
 	 * @param list<int>|null $tagIds optional list of tag ids to link
 	 * @param array{id: int, index: int}|null $scoreBook Score book info with id and index (both required)
 	 *
@@ -122,7 +124,13 @@ class ScoreApiController extends OCSController {
 		?int $duration = null,
 		?array $tagIds = null,
 		?array $scoreBook = null,
+		?int $bpm = null,
+		?array $key = null,
 	): DataResponse {
+		$params = $this->request->getParams();
+		$params += ['bpm' => $bpm, 'key' => $key];
+		$metadata = $this->callService(fn () => $this->scoreService->validateMetadata($params));
+
 		$score = Score::fromParams([
 			'title' => $title,
 			'titlesShort' => $titlesShort,
@@ -137,6 +145,8 @@ class ScoreApiController extends OCSController {
 			'digitalStatus' => $digitalStatus,
 			'gemaIds' => $gemaIds,
 			'duration' => $duration,
+			'bpm' => $metadata['bpm'] ?? null,
+			'key' => $metadata['key'] ?? null,
 		]);
 
 		// Build score book info if provided
@@ -170,6 +180,8 @@ class ScoreApiController extends OCSController {
 	 * @param string|null $digitalStatus The digital status of the score
 	 * @param list<string>|null $gemaIds The GEMA IDs of the score
 	 * @param int|null $duration The duration of the score in seconds
+	 * @param int|null $bpm Optional tempo in beats per minute (40 to 280)
+	 * @param array{fifth: int, mode: 'major'|'minor'}|null $key Optional musical key in concert pitch
 	 * @param list<int>|null $tagIds optional list of tag ids to link
 	 * @param array{id?: int, index?: int}|null $scoreBook Score book info (id and/or index). Set id to null to remove from book.
 	 *
@@ -202,6 +214,8 @@ class ScoreApiController extends OCSController {
 		?int $duration = null,
 		?array $tagIds = null,
 		?array $scoreBook = null,
+		?int $bpm = null,
+		?array $key = null,
 	): DataResponse {
 		// authorization will be handled in services
 		$score = $this->callService(fn () => $this->scoreService->getScoreById($id));
@@ -209,6 +223,11 @@ class ScoreApiController extends OCSController {
 
 		// drop NC-added "_route" param if exists
 		unset($params['_route']);
+
+		// Validate raw metadata before any entity fields are modified.
+		$metadata = $this->callService(fn () => $this->scoreService->validateMetadata($params));
+		unset($params['bpm'], $params['key']);
+		$params = array_merge($params, $metadata);
 
 		// Handle score book info separately
 		$scoreBookInfo = null;
