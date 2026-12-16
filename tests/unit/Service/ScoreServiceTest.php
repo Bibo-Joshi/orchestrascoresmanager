@@ -96,6 +96,20 @@ final class ScoreServiceTest extends TestCase {
 		], $result);
 	}
 
+	public function testValidateMetadataIgnoresNumericParameterKeys(): void {
+		$result = $this->service->validateMetadata([
+			0 => 'ignored',
+			'title' => 'Test Score',
+			'bpm' => 132,
+			'key' => ['mode' => 'major', 'fifth' => 6],
+		]);
+
+		$this->assertSame([
+			'bpm' => 132,
+			'key' => ['fifth' => 6, 'mode' => 'major'],
+		], $result);
+	}
+
 	public function testValidateMetadataOmitsMissingFields(): void {
 		$this->assertSame([], $this->service->validateMetadata([]));
 		$this->assertSame([], $this->service->validateMetadata(['title' => 'Test']));
