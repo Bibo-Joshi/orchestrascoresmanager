@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-08 21:21+0000\n"
+"POT-Creation-Date: 2026-12-17 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -314,147 +314,13 @@ msgid ""
 "- Add comments to scores"
 msgstr ""
 
-msgid "Cancel"
-msgstr ""
-
-msgid "Create"
-msgstr ""
-
-msgid "Settings updated successfully."
-msgstr ""
-
-msgid "Failed to update settings."
-msgstr ""
-
-msgid "Group Permissions"
-msgstr ""
-
-msgid "Select the groups that are allowed to edit the orchestra scores table."
-msgstr ""
-
-msgid "Allowed Groups"
-msgstr ""
-
-msgid "Select groups…"
-msgstr ""
-
-msgid "Available Score Fields"
-msgstr ""
-
-msgid ""
-"Select the score metadata fields available in this instance. Disabling "
-"fields does not delete any stored data."
-msgstr ""
-
-msgid "Invalid default moderation time format. Use (HH:)MM:SS"
-msgstr ""
-
-msgid "Failed to save settings"
-msgstr ""
-
 msgid "Settings"
 msgstr ""
 
 msgid "Setlists"
 msgstr ""
 
-msgid "Default Moderation Time (HH:MM:SS)"
-msgstr ""
-
-msgid "e.g., 0:30 or 1:30:00"
-msgstr ""
-
-msgid "Default Folder Collection"
-msgstr ""
-
-msgid "Select folder collection"
-msgstr ""
-
-msgid "Saving …"
-msgstr ""
-
-msgid "Save"
-msgstr ""
-
 msgid "Setlist PDF-Export Templates"
-msgstr ""
-
-msgid "Score book assignment updated"
-msgstr ""
-
-msgid "Failed to update score book assignment: "
-msgstr ""
-
-msgid "Assign to Score Book"
-msgstr ""
-
-msgid "Score Book"
-msgstr ""
-
-msgid "Select a score book"
-msgstr ""
-
-msgid "Index"
-msgstr ""
-
-msgid "Enter index position"
-msgstr ""
-
-msgid "This will remove the score from its current book."
-msgstr ""
-
-msgid "Clone"
-msgstr ""
-
-msgid "Setlist cloned"
-msgstr ""
-
-msgid "Cloning setlist failed: "
-msgstr ""
-
-msgid "Clone setlist"
-msgstr ""
-
-msgid "Title"
-msgstr ""
-
-msgid "Confirm"
-msgstr ""
-
-msgid "Loading…"
-msgstr ""
-
-msgid "An error occurred"
-msgstr ""
-
-msgid "No content"
-msgstr ""
-
-msgid "This score is not part of any folder collection"
-msgstr ""
-
-msgid "This score book is not part of any folder collection"
-msgstr ""
-
-msgid "Failed to fetch folder collections. Please reload the page."
-msgstr ""
-
-msgid "Not in any folder collection"
-msgstr ""
-
-msgid "Actions"
-msgstr ""
-
-msgid "Search Score or Score details"
-msgstr ""
-
-msgid "Search"
-msgstr ""
-
-msgid "Main app navigation"
-msgstr ""
-
-msgid "No folder collections yet"
 msgstr ""
 
 msgid "Score tags"
@@ -536,6 +402,9 @@ msgstr ""
 msgid "Font sizes (pt)"
 msgstr ""
 
+msgid "Title"
+msgstr ""
+
 msgid "Subtitle"
 msgstr ""
 
@@ -614,7 +483,138 @@ msgstr ""
 msgid "Add rule"
 msgstr ""
 
+msgid "Cancel"
+msgstr ""
+
 msgid "Saving…"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Invalid default moderation time format. Use (HH:)MM:SS"
+msgstr ""
+
+msgid "Failed to save settings"
+msgstr ""
+
+msgid "Default Moderation Time (HH:MM:SS)"
+msgstr ""
+
+msgid "e.g., 0:30 or 1:30:00"
+msgstr ""
+
+msgid "Default Folder Collection"
+msgstr ""
+
+msgid "Select folder collection"
+msgstr ""
+
+msgid "Saving …"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Settings updated successfully."
+msgstr ""
+
+msgid "Failed to update settings."
+msgstr ""
+
+msgid "Group Permissions"
+msgstr ""
+
+msgid "Select the groups that are allowed to edit the orchestra scores table."
+msgstr ""
+
+msgid "Allowed Groups"
+msgstr ""
+
+msgid "Select groups…"
+msgstr ""
+
+msgid "Available Score Fields"
+msgstr ""
+
+msgid ""
+"Select the score metadata fields available in this instance. Disabling "
+"fields does not delete any stored data."
+msgstr ""
+
+msgid "Score book assignment updated"
+msgstr ""
+
+msgid "Failed to update score book assignment: "
+msgstr ""
+
+msgid "Assign to Score Book"
+msgstr ""
+
+msgid "Score Book"
+msgstr ""
+
+msgid "Select a score book"
+msgstr ""
+
+msgid "Index"
+msgstr ""
+
+msgid "Enter index position"
+msgstr ""
+
+msgid "This will remove the score from its current book."
+msgstr ""
+
+msgid "Clone"
+msgstr ""
+
+msgid "Setlist cloned"
+msgstr ""
+
+msgid "Cloning setlist failed: "
+msgstr ""
+
+msgid "Clone setlist"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "An error occurred"
+msgstr ""
+
+msgid "No content"
+msgstr ""
+
+msgid "This score is not part of any folder collection"
+msgstr ""
+
+msgid "This score book is not part of any folder collection"
+msgstr ""
+
+msgid "Failed to fetch folder collections. Please reload the page."
+msgstr ""
+
+msgid "Not in any folder collection"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Search Score or Score details"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Main app navigation"
+msgstr ""
+
+msgid "No folder collections yet"
 msgstr ""
 
 msgid "Operation failed: "

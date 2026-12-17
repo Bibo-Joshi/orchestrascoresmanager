@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-08 21:21+0000\n"
+"POT-Creation-Date: 2026-12-17 16:44+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -316,146 +316,14 @@ msgstr ""
 "- Kategorisiere Partituren mit Tags\n"
 "- Füge Partituren Kommentare hinzu"
 
-msgid "Cancel"
-msgstr "Abbrechen"
-
-msgid "Create"
-msgstr "Erstellen"
-
-msgid "Settings updated successfully."
-msgstr "Einstellungen erfolgreich aktualisiert."
-
-msgid "Failed to update settings."
-msgstr "Einstellungen konnten nicht aktualisiert werden."
-
-msgid "Group Permissions"
-msgstr "Gruppenberechtigungen"
-
-msgid "Select the groups that are allowed to edit the orchestra scores table."
-msgstr "Wählen Sie die Gruppen aus, die die Orchester-Noten-Tabelle bearbeiten dürfen."
-
-msgid "Allowed Groups"
-msgstr "Erlaubte Gruppen"
-
-msgid "Select groups…"
-msgstr "Gruppen auswählen…"
-
-msgid "Available Score Fields"
-msgstr "Verfügbare Partiturfelder"
-
-msgid "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data."
-msgstr "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten."
-
-msgid "Invalid default moderation time format. Use (HH:)MM:SS"
-msgstr "Ungültiges Format für Standard-Moderationszeit. Verwenden Sie (HH:)MM:SS"
-
-msgid "Failed to save settings"
-msgstr "Einstellungen speichern fehlgeschlagen"
-
 msgid "Settings"
 msgstr "Einstellungen"
 
 msgid "Setlists"
 msgstr "Setlisten"
 
-msgid "Default Moderation Time (HH:MM:SS)"
-msgstr "Standard-Moderationszeit (HH:MM:SS)"
-
-msgid "e.g., 0:30 or 1:30:00"
-msgstr "z.B. 0:30 oder 1:30:00"
-
-msgid "Default Folder Collection"
-msgstr "Standard-Ordnersammlung"
-
-msgid "Select folder collection"
-msgstr "Ordnersammlung auswählen"
-
-msgid "Saving …"
-msgstr "Wird gespeichert …"
-
-msgid "Save"
-msgstr "Speichern"
-
 msgid "Setlist PDF-Export Templates"
 msgstr "PDF-Exportvorlagen für Setlisten"
-
-msgid "Score book assignment updated"
-msgstr "Notenbuch-Zuweisung aktualisiert"
-
-msgid "Failed to update score book assignment: "
-msgstr "Aktualisieren der Notenbuch-Zuweisung fehlgeschlagen: "
-
-msgid "Assign to Score Book"
-msgstr "Notenbuch zuweisen"
-
-msgid "Score Book"
-msgstr "Notenbuch"
-
-msgid "Select a score book"
-msgstr "Notenbuch auswählen"
-
-msgid "Index"
-msgstr "Index"
-
-msgid "Enter index position"
-msgstr "Indexposition eingeben"
-
-msgid "This will remove the score from its current book."
-msgstr "Die Partitur wird aus dem aktuellen Notenbuch entfernt."
-
-msgid "Clone"
-msgstr "Klonen"
-
-msgid "Setlist cloned"
-msgstr "Setliste geklont"
-
-msgid "Cloning setlist failed: "
-msgstr "Klonen der Setliste fehlgeschlagen: "
-
-msgid "Clone setlist"
-msgstr "Setliste klonen"
-
-msgid "Title"
-msgstr "Titel"
-
-msgid "Confirm"
-msgstr "Bestätigen"
-
-msgid "Loading…"
-msgstr "Wird geladen…"
-
-msgid "An error occurred"
-msgstr "Ein Fehler ist aufgetreten"
-
-msgid "No content"
-msgstr "Kein Inhalt"
-
-msgid "This score is not part of any folder collection"
-msgstr "Diese Partitur ist nicht Teil einer Ordnersammlung"
-
-msgid "This score book is not part of any folder collection"
-msgstr "Dieses Notenbuch ist nicht Teil einer Ordnersammlung"
-
-msgid "Failed to fetch folder collections. Please reload the page."
-msgstr "Ordnersammlungen konnten nicht geladen werden. Bitte laden Sie die Seite neu."
-
-msgid "Not in any folder collection"
-msgstr "In keiner Ordnersammlung"
-
-msgid "Actions"
-msgstr "Aktionen"
-
-msgid "Search Score or Score details"
-msgstr "Partiturtitel und -details durchsuchen"
-
-msgid "Search"
-msgstr "Suchen"
-
-msgid "Main app navigation"
-msgstr "Haupt App-Navigation"
-
-msgid "No folder collections yet"
-msgstr "Noch keine Ordnersammlungen"
 
 msgid "Score tags"
 msgstr "Schlagwörter der Partitur"
@@ -531,6 +399,9 @@ msgstr "Kopfbereich"
 
 msgid "Font sizes (pt)"
 msgstr "Schriftgrößen (pt)"
+
+msgid "Title"
+msgstr "Titel"
 
 msgid "Subtitle"
 msgstr "Untertitel"
@@ -610,8 +481,137 @@ msgstr "Ungültiger Zellinnenabstand der Regel."
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
+msgid "Cancel"
+msgstr "Abbrechen"
+
 msgid "Saving…"
 msgstr "Wird gespeichert…"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Invalid default moderation time format. Use (HH:)MM:SS"
+msgstr "Ungültiges Format für Standard-Moderationszeit. Verwenden Sie (HH:)MM:SS"
+
+msgid "Failed to save settings"
+msgstr "Einstellungen speichern fehlgeschlagen"
+
+msgid "Default Moderation Time (HH:MM:SS)"
+msgstr "Standard-Moderationszeit (HH:MM:SS)"
+
+msgid "e.g., 0:30 or 1:30:00"
+msgstr "z.B. 0:30 oder 1:30:00"
+
+msgid "Default Folder Collection"
+msgstr "Standard-Ordnersammlung"
+
+msgid "Select folder collection"
+msgstr "Ordnersammlung auswählen"
+
+msgid "Saving …"
+msgstr "Wird gespeichert …"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Settings updated successfully."
+msgstr "Einstellungen erfolgreich aktualisiert."
+
+msgid "Failed to update settings."
+msgstr "Einstellungen konnten nicht aktualisiert werden."
+
+msgid "Group Permissions"
+msgstr "Gruppenberechtigungen"
+
+msgid "Select the groups that are allowed to edit the orchestra scores table."
+msgstr "Wählen Sie die Gruppen aus, die die Orchester-Noten-Tabelle bearbeiten dürfen."
+
+msgid "Allowed Groups"
+msgstr "Erlaubte Gruppen"
+
+msgid "Select groups…"
+msgstr "Gruppen auswählen…"
+
+msgid "Available Score Fields"
+msgstr "Verfügbare Partiturfelder"
+
+msgid "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data."
+msgstr "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten."
+
+msgid "Score book assignment updated"
+msgstr "Notenbuch-Zuweisung aktualisiert"
+
+msgid "Failed to update score book assignment: "
+msgstr "Aktualisieren der Notenbuch-Zuweisung fehlgeschlagen: "
+
+msgid "Assign to Score Book"
+msgstr "Notenbuch zuweisen"
+
+msgid "Score Book"
+msgstr "Notenbuch"
+
+msgid "Select a score book"
+msgstr "Notenbuch auswählen"
+
+msgid "Index"
+msgstr "Index"
+
+msgid "Enter index position"
+msgstr "Indexposition eingeben"
+
+msgid "This will remove the score from its current book."
+msgstr "Die Partitur wird aus dem aktuellen Notenbuch entfernt."
+
+msgid "Clone"
+msgstr "Klonen"
+
+msgid "Setlist cloned"
+msgstr "Setliste geklont"
+
+msgid "Cloning setlist failed: "
+msgstr "Klonen der Setliste fehlgeschlagen: "
+
+msgid "Clone setlist"
+msgstr "Setliste klonen"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgid "An error occurred"
+msgstr "Ein Fehler ist aufgetreten"
+
+msgid "No content"
+msgstr "Kein Inhalt"
+
+msgid "This score is not part of any folder collection"
+msgstr "Diese Partitur ist nicht Teil einer Ordnersammlung"
+
+msgid "This score book is not part of any folder collection"
+msgstr "Dieses Notenbuch ist nicht Teil einer Ordnersammlung"
+
+msgid "Failed to fetch folder collections. Please reload the page."
+msgstr "Ordnersammlungen konnten nicht geladen werden. Bitte laden Sie die Seite neu."
+
+msgid "Not in any folder collection"
+msgstr "In keiner Ordnersammlung"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Search Score or Score details"
+msgstr "Partiturtitel und -details durchsuchen"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Main app navigation"
+msgstr "Haupt App-Navigation"
+
+msgid "No folder collections yet"
+msgstr "Noch keine Ordnersammlungen"
 
 msgid "Operation failed: "
 msgstr "Operation fehlgeschlagen: "
