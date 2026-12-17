@@ -20,6 +20,10 @@ import {
   ClefApiPostClefPayload,
   CommentApiDeleteCommentData,
   CommentApiGetCommentData,
+  ConductorsScoreApiDeleteData,
+  ConductorsScoreApiGetData,
+  ConductorsScoreApiPatchData,
+  ConductorsScoreApiPatchPayload,
   FolderCollectionApiDeleteFolderCollectionData,
   FolderCollectionApiDeleteFolderCollectionScoreBookData,
   FolderCollectionApiDeleteFolderCollectionScoreData,
@@ -64,6 +68,7 @@ import {
   PartVariantApiPatchPartVariantPayload,
   ScoreApiDeleteScoreData,
   ScoreApiGetScoreCommentsData,
+  ScoreApiGetScoreConductorsScoresData,
   ScoreApiGetScoreFolderCollectionsData,
   ScoreApiGetScorePartsData,
   ScoreApiGetScoresData,
@@ -74,6 +79,8 @@ import {
   ScoreApiPostPartPayload,
   ScoreApiPostScoreCommentData,
   ScoreApiPostScoreCommentPayload,
+  ScoreApiPostScoreConductorsScoreData,
+  ScoreApiPostScoreConductorsScorePayload,
   ScoreApiPostScoreData,
   ScoreApiPostScorePayload,
   ScoreAudioApiDeleteAudioExampleData,
@@ -311,6 +318,87 @@ export class Ocs<
       }
     >({
       path: `/ocs/v2.php/apps/orchestrascoresmanager/comments/${id}`,
+      method: "DELETE",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Conductors score
+   *
+   * @tags conductors_score_api
+   * @name ConductorsScoreApiGet
+   * @summary Get a conductors score by ID
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/{id}
+   * @secure
+   */
+  conductorsScoreApiGet = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ConductorsScoreApiGetData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Updated conductors score
+   *
+   * @tags conductors_score_api
+   * @name ConductorsScoreApiPatch
+   * @summary Update a conductors score using PATCH semantics
+   * @request PATCH:/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/{id}
+   * @secure
+   */
+  conductorsScoreApiPatch = (
+    id: number,
+    data?: ConductorsScoreApiPatchPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ConductorsScoreApiPatchData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Empty response
+   *
+   * @tags conductors_score_api
+   * @name ConductorsScoreApiDelete
+   * @summary Delete a conductors score
+   * @request DELETE:/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/{id}
+   * @secure
+   */
+  conductorsScoreApiDelete = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ConductorsScoreApiDeleteData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/conductors-scores/${id}`,
       method: "DELETE",
       secure: true,
       format: "json",
@@ -1468,6 +1556,62 @@ export class Ocs<
       }
     >({
       path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Conductors scores
+   *
+   * @tags score_api
+   * @name ScoreApiGetScoreConductorsScores
+   * @summary Get a score's conductors score variants
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/conductors-score
+   * @secure
+   */
+  scoreApiGetScoreConductorsScores = (id: number, params: RequestParams = {}) =>
+    this.request<
+      ScoreApiGetScoreConductorsScoresData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/conductors-score`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Created conductors score
+   *
+   * @tags score_api
+   * @name ScoreApiPostScoreConductorsScore
+   * @summary Create a full or condensed conductors score for a score
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/conductors-score
+   * @secure
+   */
+  scoreApiPostScoreConductorsScore = (
+    id: number,
+    data: ScoreApiPostScoreConductorsScorePayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiPostScoreConductorsScoreData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/conductors-score`,
       method: "POST",
       body: data,
       secure: true,
