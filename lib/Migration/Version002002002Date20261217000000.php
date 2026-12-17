@@ -16,7 +16,7 @@ use OCP\Migration\SimpleMigrationStep;
  *
  * @psalm-suppress UnusedClass - Migration class discovered by Nextcloud framework
  */
-class Version002002003Date20261217000000 extends SimpleMigrationStep {
+class Version002002002Date20261217000000 extends SimpleMigrationStep {
 	/**
 	 * @param IDBConnection $db Database connection
 	 */

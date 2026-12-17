@@ -11,7 +11,7 @@ use OC\DB\MigrationService;
 use OC\DB\SchemaChecker;
 use OC\DB\SchemaWrapper;
 use OC\Migration\NullOutput;
-use OCA\OrchestraScoresManager\Migration\Version002002003Date20261217000000;
+use OCA\OrchestraScoresManager\Migration\Version002002002Date20261217000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -41,7 +41,7 @@ final class SetlistBooleanMigrationTest extends TestCase {
 		$schema->method('getTable')->with('osm_setlists')->willReturn($this->schemaTable($table));
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
-		$migration = new Version002002003Date20261217000000($db);
+		$migration = new Version002002002Date20261217000000($db);
 		$output = $this->createMock(IOutput::class);
 
 		for ($i = 0; $i < 2; $i++) {
@@ -61,7 +61,7 @@ final class SetlistBooleanMigrationTest extends TestCase {
 		$schemaClosure = static function (): ISchemaWrapper {
 			self::fail('Oracle must not read or change the schema');
 		};
-		$migration = new Version002002003Date20261217000000($db);
+		$migration = new Version002002002Date20261217000000($db);
 		$output = $this->createMock(IOutput::class);
 
 		$migration->preSchemaChange($output, $schemaClosure, []);
@@ -113,6 +113,14 @@ final class SetlistBooleanMigrationTest extends TestCase {
 		if ($db->getDatabaseProvider() === IDBConnection::PLATFORM_ORACLE) {
 			$this->markTestSkipped('The migration intentionally skips Oracle');
 		}
+		if ($db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES) {
+			$result = $db->executeQuery("SELECT CASE WHEN has_database_privilege(current_database(), 'TEMPORARY') THEN 1 ELSE 0 END AS allowed");
+			$allowed = (int)$result->fetch()['allowed'];
+			$result->closeCursor();
+			if (!$allowed) {
+				$this->markTestSkipped('PostgreSQL user lacks temporary table privileges');
+			}
+		}
 
 		$name = 'osm_test_flags_' . bin2hex(random_bytes(6));
 		$db->executeStatement('CREATE TEMPORARY TABLE *PREFIX*' . $name . ' (id INTEGER NOT NULL, is_draft BOOLEAN, is_published BOOLEAN, title VARCHAR(40) NOT NULL)');
@@ -140,7 +148,7 @@ final class SetlistBooleanMigrationTest extends TestCase {
 			$connection = $this->createMock(IDBConnection::class);
 			$connection->method('getDatabaseProvider')->willReturn($db->getDatabaseProvider());
 			$connection->method('getQueryBuilder')->willReturn($proxy);
-			$migration = new Version002002003Date20261217000000($connection);
+			$migration = new Version002002002Date20261217000000($connection);
 			$output = $this->createMock(IOutput::class);
 			$schemaClosure = static function (): ISchemaWrapper {
 				self::fail('Backfill must not need a schema');
