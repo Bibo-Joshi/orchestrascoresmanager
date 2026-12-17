@@ -37,6 +37,15 @@ export interface CommentAuthor {
   displayName: string | null;
 }
 
+export interface ConductorsScore {
+  /** @format int64 */
+  id: number;
+  /** @format int64 */
+  scoreId: number;
+  type: "full" | "condensed";
+  description: string | null;
+}
+
 export interface FolderCollection {
   /** @format int64 */
   id: number;
@@ -464,6 +473,40 @@ export interface CommentApiGetCommentData {
 }
 
 export interface CommentApiDeleteCommentData {
+  ocs: {
+    meta: OCSMeta;
+    data: object;
+  };
+}
+
+export interface ConductorsScoreApiGetData {
+  ocs: {
+    meta: OCSMeta;
+    data: ConductorsScore;
+  };
+}
+
+export interface ConductorsScoreApiPatchPayload {
+  /**
+   * Replacement variant type
+   * @default null
+   */
+  type?: "full" | "condensed" | null;
+  /**
+   * Replacement description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface ConductorsScoreApiPatchData {
+  ocs: {
+    meta: OCSMeta;
+    data: ConductorsScore;
+  };
+}
+
+export interface ConductorsScoreApiDeleteData {
   ocs: {
     meta: OCSMeta;
     data: object;
@@ -1192,6 +1235,30 @@ export interface ScoreApiPostPartData {
   ocs: {
     meta: OCSMeta;
     data: Part;
+  };
+}
+
+export interface ScoreApiGetScoreConductorsScoresData {
+  ocs: {
+    meta: OCSMeta;
+    data: ConductorsScore[];
+  };
+}
+
+export interface ScoreApiPostScoreConductorsScorePayload {
+  /** Variant type */
+  type: "full" | "condensed";
+  /**
+   * Optional description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface ScoreApiPostScoreConductorsScoreData {
+  ocs: {
+    meta: OCSMeta;
+    data: ConductorsScore;
   };
 }
 
