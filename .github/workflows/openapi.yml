@@ -6,7 +6,7 @@ on:
       - '.github/workflows/**'
       - 'lib/**'
       - 'appinfo/**'
-      - 'src/types/openapi/**'
+      - 'src/api/**'
       - 'openapi*.json'
       - 'composer.json'
       - 'composer.lock'
@@ -49,12 +49,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check Typescript OpenApi types
-        id: check_typescript_openapi
-        uses: andstor/file-existence-action@076e0072799f4942c8bc574a82233e1e4d13e9d6 # v3.0.0
-        with:
-          files: "src/types/openapi/openapi*.ts"
-
       - name: Read package.json node and npm engines version
         if: steps.check_typescript_openapi.outputs.files_exists == 'true'
         uses: skjnldsv/read-package-engines-version-actions@06d6baf7d8f41934ab630e97d9e6c0bc9c9ac5e4 # v3
@@ -88,6 +82,7 @@ jobs:
         id: regenerate
         run: |
           composer run openapi 2>&1 | tee /tmp/openapi-output.txt
+          npm run generate:api 2>&1 | tee -a /tmp/openapi-output.txt
           exit ${PIPESTATUS[0]}
 
       - name: Check openapi*.json and typescript changes
@@ -115,7 +110,7 @@ jobs:
             echo '```' >> $GITHUB_STEP_SUMMARY
           elif [ "${{ steps.check-changes.outputs.has_changes }}" == "true" ]; then
             echo "### ❌ OpenAPI files are out of date" >> $GITHUB_STEP_SUMMARY
-            echo 'Please run `composer run openapi` and commit the openapi*.json files and (if applicable) src/types/openapi/openapi*.ts.' >> $GITHUB_STEP_SUMMARY
+            echo 'Please run `composer run openapi` and `npm run generate:api` and commit the openapi*.json files.' >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "**Changed files:**" >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
