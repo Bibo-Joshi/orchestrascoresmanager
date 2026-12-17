@@ -32,8 +32,10 @@ import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoresStore } from '@/stores/scoresStore'
 import { useSetlistEntriesStore } from '@/stores/setlistEntriesStore'
 import { parseArrayValue } from '@/utils/arrayUtils'
+import { createBpmColumn } from '@/utils/bpmColumnUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
+import { createKeyColumn } from '@/utils/keyColumnUtils'
 import { t } from '@/utils/l10n'
 import {
 	isScoreFieldAvailable,
@@ -76,7 +78,7 @@ const { columnPin, isMobile } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as const)
+const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds', 'bpm', 'key'] as const)
 	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
 
 // Ref to access FullPageTable exposed methods
@@ -428,6 +430,20 @@ const columnDefs = computed<ColDef[]>(() => {
 	})
 
 	cols.push({
+		...createBpmColumn('bpm', t('BPM'), false),
+		colId: 'bpm',
+		valueGetter: scoreInfoValueGetter('bpm'),
+		hide: fullModeColumnIsHidden.value,
+	})
+
+	cols.push({
+		...createKeyColumn('key', t('Musical key'), false),
+		colId: 'key',
+		valueGetter: scoreInfoValueGetter('key'),
+		hide: fullModeColumnIsHidden.value,
+	})
+
+	cols.push({
 		headerName: t('Difficulty'),
 		colId: 'difficulty' satisfies PdfColumnId,
 		valueGetter: scoreInfoValueGetter('difficulty'),
@@ -484,7 +500,7 @@ function getPdfColumns(): PdfColumnConfig[] {
 	const api = tableRef.value?.getGridApi?.()
 	if (api) {
 		return (api.getColumns() || [])
-			.filter((col) => !!col.getColDef().colId)
+			.filter((col) => !!col.getColDef().colId && col.getColDef().colId !== 'bpm' && col.getColDef().colId !== 'key')
 			.map((col) => ({
 				id: col.getColDef().colId as PdfColumnId,
 				label: col.getColDef().headerName ?? '',
@@ -492,7 +508,7 @@ function getPdfColumns(): PdfColumnConfig[] {
 	}
 	// Fallback: use the computed column defs in definition order
 	return columnDefs.value
-		.filter((col) => !!col.colId)
+		.filter((col) => !!col.colId && col.colId !== 'bpm' && col.colId !== 'key')
 		.map((col) => ({
 			id: col.colId as PdfColumnId,
 			label: col.headerName ?? '',
