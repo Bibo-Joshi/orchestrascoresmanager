@@ -36,7 +36,7 @@ class Version000006000Date20251221000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// Detect Nextcloud version for boolean column handling
-		// NC33+ requires 'notnull' => true for boolean columns, NC32 and older require 'notnull' => false
+		// NC33+ permits 'notnull' => true for boolean columns, NC32 and older require 'notnull' => false
 		// See https://github.com/nextcloud/server/pull/55156
 		$serverVersion = Server::get(ServerVersion::class);
 		$majorVersion = $serverVersion->getMajorVersion();
