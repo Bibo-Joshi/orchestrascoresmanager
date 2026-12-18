@@ -15,6 +15,7 @@ use OCA\OrchestraScoresManager\Service\ClefService;
 use OCA\OrchestraScoresManager\Service\NotationPresetService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +27,7 @@ final class NotationPresetServiceTest extends TestCase {
 	private NotationPresetMapper $presetMapper;
 	private PartVariantMapper $partVariantMapper;
 	private ClefService $clefService;
+	private IDBConnection $db;
 	private NotationPresetService $service;
 
 	protected function setUp(): void {
@@ -33,11 +35,44 @@ final class NotationPresetServiceTest extends TestCase {
 		$this->presetMapper = $this->createMock(NotationPresetMapper::class);
 		$this->partVariantMapper = $this->createMock(PartVariantMapper::class);
 		$this->clefService = $this->createMock(ClefService::class);
+		$this->db = $this->createMock(IDBConnection::class);
 		$authorizationService = $this->createMock(AuthorizationService::class);
 		$policy = $this->createMock(NotationPresetPolicy::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$this->service = new NotationPresetService($this->presetMapper, $this->partVariantMapper, $this->clefService, $authorizationService, $policy, $l10n);
+		$this->service = new NotationPresetService($this->presetMapper, $this->partVariantMapper, $this->clefService, $authorizationService, $policy, $this->db, $l10n);
+	}
+
+	public function testCreateRollsBackWhenPresetInsertFails(): void {
+		$clef = new Clef();
+		$clef->setId(6);
+		$this->clefService->method('resolveClef')->willReturn($clef);
+		$this->presetMapper->method('insert')->willThrowException(new \RuntimeException('Insert failed'));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->expectException(\RuntimeException::class);
+		$this->service->createNotationPreset(['sign' => 'G', 'line' => 2], ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0], 'Preset');
+	}
+
+	public function testUpdateRollsBackWhenUnlinkingVariantsFails(): void {
+		$preset = NotationPreset::fromParams([
+			'clefId' => 1,
+			'transpositionDiatonic' => 0,
+			'transpositionChromatic' => 0,
+			'transpositionOctave' => 0,
+			'title' => 'Preset',
+			'description' => null,
+		]);
+		$clef = new Clef();
+		$clef->setId(2);
+		$this->clefService->method('resolveClef')->willReturn($clef);
+		$this->presetMapper->method('update')->willReturnArgument(0);
+		$this->partVariantMapper->method('unlinkMismatchingForPreset')->willThrowException(new \RuntimeException('Unlink failed'));
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->expectException(\RuntimeException::class);
+		$this->service->updateNotationPreset($preset, ['sign' => 'F', 'line' => 4]);
 	}
 
 	public function testCreateResolvesClefAndNormalizesFields(): void {
