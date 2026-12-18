@@ -16,7 +16,6 @@
     "watch": "vite --mode development build --watch",
     "lint": "eslint src",
     "stylelint": "stylelint src/**/*.vue src/**/*.scss src/**/*.css",
-    "test:notation": "node --test tests/frontend/notation.test.mjs",
     "generate:api": "node scripts/generate-api.mjs"
   },
   "type": "module",
