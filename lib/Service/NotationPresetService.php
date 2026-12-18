@@ -14,7 +14,9 @@ use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
+use OCP\IDBConnection;
 use OCP\IL10N;
+use Throwable;
 
 /**
  * Business operations for notation presets.
@@ -29,6 +31,7 @@ class NotationPresetService {
 	 * @param ClefService $clefService Clef resolver
 	 * @param AuthorizationService $authorizationService Policy authorization service
 	 * @param NotationPresetPolicy $notationPresetPolicy Preset authorization policy
+	 * @param IDBConnection $db Database connection
 	 * @param IL10N $l Localization service
 	 * @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container
 	 */
@@ -38,6 +41,7 @@ class NotationPresetService {
 		private readonly ClefService $clefService,
 		private readonly AuthorizationService $authorizationService,
 		private readonly NotationPresetPolicy $notationPresetPolicy,
+		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
 	}
@@ -103,17 +107,24 @@ class NotationPresetService {
 		$title = TextHelper::normalize($title) ?? '';
 		$this->validateTitle($title);
 		$description = TextHelper::normalize($description);
-		$resolvedClef = $this->clefService->resolveClef($clef);
-
-		$preset = NotationPreset::fromParams([
-			'clefId' => $resolvedClef->getId(),
-			'transpositionDiatonic' => $transposition['diatonic'],
-			'transpositionChromatic' => $transposition['chromatic'],
-			'transpositionOctave' => $transposition['octave'],
-			'title' => $title,
-			'description' => $description,
-		]);
-		return $this->notationPresetMapper->insert($preset)->jsonSerialize();
+		$this->db->beginTransaction();
+		try {
+			$resolvedClef = $this->clefService->resolveClef($clef);
+			$preset = NotationPreset::fromParams([
+				'clefId' => $resolvedClef->getId(),
+				'transpositionDiatonic' => $transposition['diatonic'],
+				'transpositionChromatic' => $transposition['chromatic'],
+				'transpositionOctave' => $transposition['octave'],
+				'title' => $title,
+				'description' => $description,
+			]);
+			$result = $this->notationPresetMapper->insert($preset)->jsonSerialize();
+			$this->db->commit();
+			return $result;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 	}
 
 	/**
@@ -142,6 +153,33 @@ class NotationPresetService {
 		$oldChromatic = $preset->getTranspositionChromatic();
 		$oldOctave = $preset->getTranspositionOctave();
 
+		$this->db->beginTransaction();
+		try {
+			return $this->updateInTransaction($preset, $clef, $transposition, $title, $description, $oldClefId, $oldDiatonic, $oldChromatic, $oldOctave);
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Apply a preset update within its active transaction.
+	 *
+	 * @param NotationPreset $preset Preset to update
+	 * @param array|null $clef Replacement clef
+	 * @param array|null $transposition Replacement transposition
+	 * @param string|null $title Replacement title
+	 * @param string|null $description Replacement description
+	 * @param int $oldClefId Previous clef ID
+	 * @param int $oldDiatonic Previous diatonic interval
+	 * @param int $oldChromatic Previous chromatic interval
+	 * @param int $oldOctave Previous octave interval
+	 * @return array{id: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, title: string, description: string|null} Updated preset
+	 */
+	private function updateInTransaction(
+		NotationPreset $preset, ?array $clef, ?array $transposition, ?string $title, ?string $description,
+		int $oldClefId, int $oldDiatonic, int $oldChromatic, int $oldOctave,
+	): array {
 		if ($clef !== null) {
 			$preset->setClefId($this->clefService->resolveClef($clef)->getId());
 		}
@@ -169,6 +207,7 @@ class NotationPresetService {
 		) {
 			$this->partVariantMapper->unlinkMismatchingForPreset($updated);
 		}
+		$this->db->commit();
 		return $updated->jsonSerialize();
 	}
 

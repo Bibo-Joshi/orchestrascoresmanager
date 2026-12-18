@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-17 16:44+0000\n"
+"POT-Creation-Date: 2026-12-17 21:41+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -325,6 +325,132 @@ msgstr "Setlisten"
 msgid "Setlist PDF-Export Templates"
 msgstr "PDF-Exportvorlagen für Setlisten"
 
+msgid "Clefs"
+msgstr "Notenschlüssel"
+
+msgid "Notation presets"
+msgstr "Notationsvorlagen"
+
+msgid "G clef"
+msgstr "G-Schlüssel"
+
+msgid "C clef"
+msgstr "C-Schlüssel"
+
+msgid "F clef"
+msgstr "F-Schlüssel"
+
+msgid "Percussion"
+msgstr "Schlagzeug"
+
+msgid "Tablature"
+msgstr "Tabulatur"
+
+msgid "Edit clef"
+msgstr "Notenschlüssel bearbeiten"
+
+msgid "Add clef"
+msgstr "Notenschlüssel hinzufügen"
+
+msgid "Changes affect every preset and part variant using this clef."
+msgstr "Änderungen wirken sich auf alle Vorlagen und Stimmenvarianten aus, die diesen Notenschlüssel verwenden."
+
+msgid "Title (optional)"
+msgstr "Titel (optional)"
+
+msgid "Sign"
+msgstr "Schlüsselzeichen"
+
+msgid "Line"
+msgstr "Linie"
+
+msgid "Octave"
+msgstr "Oktave"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Could not load clefs and notation presets."
+msgstr "Notenschlüssel und Notationsvorlagen konnten nicht geladen werden."
+
+msgid "Could not save clef."
+msgstr "Notenschlüssel konnte nicht gespeichert werden."
+
+msgid "Delete clef"
+msgstr "Notenschlüssel löschen"
+
+msgid "Delete clef \"{name}\"?"
+msgstr "Notenschlüssel „{name}“ löschen?"
+
+msgid "Could not delete clef."
+msgstr "Notenschlüssel konnte nicht gelöscht werden."
+
+msgid "Loading clefs…"
+msgstr "Notenschlüssel werden geladen…"
+
+msgid "No clefs have been created yet."
+msgstr "Es wurden noch keine Notenschlüssel erstellt."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+msgid "The preset was saved, but its clef could not be loaded. Please retry loading."
+msgstr "Die Vorlage wurde gespeichert, aber ihr Notenschlüssel konnte nicht geladen werden. Bitte erneut laden."
+
+msgid "Could not save notation preset."
+msgstr "Notationsvorlage konnte nicht gespeichert werden."
+
+msgid "Delete notation preset"
+msgstr "Notationsvorlage löschen"
+
+msgid "Delete \"{name}\"? Part variants using this preset will be unlinked."
+msgstr "„{name}“ löschen? Die Verknüpfung von Stimmenvarianten mit dieser Vorlage wird aufgehoben."
+
+msgid "Could not delete notation preset."
+msgstr "Notationsvorlage konnte nicht gelöscht werden."
+
+msgid "Loading notation presets…"
+msgstr "Notationsvorlagen werden geladen…"
+
+msgid "No notation presets have been created yet."
+msgstr "Es wurden noch keine Notationsvorlagen erstellt."
+
+msgid "in {note}"
+msgstr "in {note}"
+
+msgid "Add notation preset"
+msgstr "Notationsvorlage hinzufügen"
+
+msgid "Edit notation preset"
+msgstr "Notationsvorlage bearbeiten"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Description (optional)"
+msgstr "Beschreibung (optional)"
+
+msgid "Clef"
+msgstr "Notenschlüssel"
+
+msgid "Changing the clef or transposition unlinks mismatching part variants from this preset."
+msgstr "Wenn Notenschlüssel oder Transposition geändert werden, wird die Verknüpfung nicht mehr passender Stimmenvarianten mit dieser Vorlage aufgehoben."
+
+msgid "This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement."
+msgstr "Diese Transposition kann nicht mit der Klaviatur bearbeitet werden. Ihre genauen Werte bleiben erhalten, bis eine andere Transposition ausgewählt wird."
+
+msgid "Note spelling"
+msgstr "Notenbezeichnung"
+
 msgid "Score tags"
 msgstr "Schlagwörter der Partitur"
 
@@ -355,9 +481,6 @@ msgstr "Bitte die Schriftgrößen und Abstände überprüfen."
 msgid "Could not save PDF template."
 msgstr "PDF-Vorlage konnte nicht gespeichert werden."
 
-msgid "Delete"
-msgstr "Löschen"
-
 msgid "Delete template \"{name}\"? Setlists using it will revert to the standard template."
 msgstr "Vorlage „{name}“ löschen? Setlisten, die diese Vorlage verwenden, werden auf die Standardvorlage zurückgesetzt."
 
@@ -372,9 +495,6 @@ msgstr "Vorlagen werden geladen…"
 
 msgid "No shared templates have been created yet."
 msgstr "Es wurden noch keine gemeinsamen Vorlagen erstellt."
-
-msgid "Edit"
-msgstr "Bearbeiten"
 
 msgid "New template"
 msgstr "Neue Vorlage"
@@ -391,17 +511,11 @@ msgstr "Vorlagenname"
 msgid "Please enter a template name."
 msgstr "Bitte einen Vorlagennamen eingeben."
 
-msgid "Description (optional)"
-msgstr "Beschreibung (optional)"
-
 msgid "Header layout"
 msgstr "Kopfbereich"
 
 msgid "Font sizes (pt)"
 msgstr "Schriftgrößen (pt)"
-
-msgid "Title"
-msgstr "Titel"
 
 msgid "Subtitle"
 msgstr "Untertitel"
@@ -481,14 +595,8 @@ msgstr "Ungültiger Zellinnenabstand der Regel."
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
-msgid "Cancel"
-msgstr "Abbrechen"
-
 msgid "Saving…"
 msgstr "Wird gespeichert…"
-
-msgid "Save"
-msgstr "Speichern"
 
 msgid "Invalid default moderation time format. Use (HH:)MM:SS"
 msgstr "Ungültiges Format für Standard-Moderationszeit. Verwenden Sie (HH:)MM:SS"
@@ -612,6 +720,9 @@ msgstr "Haupt App-Navigation"
 
 msgid "No folder collections yet"
 msgstr "Noch keine Ordnersammlungen"
+
+msgid "Sounding pitch"
+msgstr "Klingender Ton"
 
 msgid "Operation failed: "
 msgstr "Operation fehlgeschlagen: "
@@ -1260,6 +1371,9 @@ msgstr "Setliste löschen"
 msgid "Are you sure you want to delete this setlist?"
 msgstr "Sind Sie sicher, dass Sie diese Setliste löschen möchten?"
 
+msgid "A written C sounds as {note}."
+msgstr "Ein notiertes C klingt als {note}."
+
 msgid "Starting"
 msgstr "Ab"
 
@@ -1311,11 +1425,72 @@ msgstr "Geteilt am"
 msgid "View online"
 msgstr "Online ansehen"
 
+msgid "Sign: {sign}, line: {line}, octave: {octave}"
+msgstr "Schlüsselzeichen: {sign}, Linie: {line}, Oktave: {octave}"
+
 msgid "Value must not be empty"
 msgstr "Wert darf nicht leer sein"
 
 msgid "Contents"
 msgstr "Inhalt"
+
+msgid "C♭"
+msgstr "Ces"
+
+msgid "C♯"
+msgstr "Cis"
+
+msgid "D♭"
+msgstr "Des"
+
+msgid "D♯"
+msgstr "Dis"
+
+msgid "E♭"
+msgstr "Es"
+
+msgid "E♯"
+msgstr "Eis"
+
+msgid "F♭"
+msgstr "Fes"
+
+msgid "F♯"
+msgstr "Fis"
+
+msgid "G♭"
+msgstr "Ges"
+
+msgid "G♯"
+msgstr "Gis"
+
+msgid "A♭"
+msgstr "As"
+
+msgid "A♯"
+msgstr "Ais"
+
+msgid "B♭"
+msgstr "B"
+
+msgid "B"
+msgstr "H"
+
+msgid "B♯"
+msgstr "His"
+
+msgid "Diatonic: {diatonic}, chromatic: {chromatic}, octave: {octave}"
+msgstr "Diatonisch: {diatonic}, chromatisch: {chromatic}, Oktave: {octave}"
+
+msgid "{note}, %n octave higher"
+msgid_plural "{note}, %n octaves higher"
+msgstr[0] "{note}, %n Oktave höher"
+msgstr[1] "{note}, %n Oktaven höher"
+
+msgid "{note}, %n octave lower"
+msgid_plural "{note}, %n octaves lower"
+msgstr[0] "{note}, %n Oktave tiefer"
+msgstr[1] "{note}, %n Oktaven tiefer"
 
 msgid "h"
 msgstr "h"
