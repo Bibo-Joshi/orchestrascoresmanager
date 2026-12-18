@@ -179,3 +179,43 @@ export function getCirclePosition(key: MusicalKey): number {
 
 	return CIRCLE_OF_FIFTHS.findIndex((position: readonly number[]) => position.includes(key.fifth))
 }
+
+/**
+ * Compare musical keys in clockwise circle-of-fifths order.
+ *
+ * Major keys precede their relative minor keys at each position.
+ * Enharmonic spellings remain distinct and adjacent within each mode.
+ * Missing and invalid values sort before valid musical keys.
+ *
+ * @param first The first value to compare
+ * @param second The second value to compare
+ * @return Negative, zero or positive comparison result
+ */
+export function compareMusicalKeys(
+	first: unknown,
+	second: unknown,
+): number {
+	if (!isMusicalKey(first)) {
+		return isMusicalKey(second) ? -1 : 0
+	}
+
+	if (!isMusicalKey(second)) {
+		return 1
+	}
+
+	const firstPosition = getCirclePosition(first)
+	const secondPosition = getCirclePosition(second)
+
+	if (firstPosition !== secondPosition) {
+		return firstPosition - secondPosition
+	}
+
+	if (first.mode !== second.mode) {
+		return first.mode === 'major' ? -1 : 1
+	}
+
+	const signatures = CIRCLE_OF_FIFTHS[firstPosition]
+
+	return signatures.indexOf(first.fifth)
+		- signatures.indexOf(second.fifth)
+}

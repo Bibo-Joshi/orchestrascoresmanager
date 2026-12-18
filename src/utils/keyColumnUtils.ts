@@ -4,6 +4,7 @@ import { getLanguage } from '@nextcloud/l10n'
 import { markRaw } from 'vue'
 import KeyCellEditor from '@/components/KeyCellEditor.vue'
 import {
+	compareMusicalKeys,
 	formatMusicalKey,
 	getMusicalKeyNotation,
 	isMusicalKey,
@@ -31,6 +32,7 @@ export function createKeyColumn(
 		cellDataType: 'object',
 		width: 110,
 		minWidth: 90,
+		comparator: compareMusicalKeys,
 		valueFormatter: (params) => {
 			return isMusicalKey(params.value)
 				? formatMusicalKey(params.value, notation, 'compact')
