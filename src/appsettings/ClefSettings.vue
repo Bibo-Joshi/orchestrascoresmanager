@@ -106,6 +106,7 @@ async function remove(clef: Clef): Promise<void> {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete clef'),
 			message: t('Delete clef "{name}"?', { name: clef.title || formatClef(clef) }),
+			countdown: null,
 		})
 		if (confirmed) {
 			await tryShowError(() => store.deleteClef(clef.id), t('Could not delete clef.'))
