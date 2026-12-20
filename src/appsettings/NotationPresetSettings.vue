@@ -44,7 +44,7 @@
 					:label="t('Title')"
 					maxlength="160"
 					required />
-				<NcTextArea v-model="description" :label="t('Description (optional)')" :rows="2" />
+				<NcTextField v-model="description" :label="t('Description (optional)')" maxlength="160" />
 				<NcSelect :modelValue="clefOptions.find((option) => option.value === selectedClef)"
 					:options="clefOptions"
 					:inputLabel="t('Clef')"
@@ -54,15 +54,9 @@
 				<NcButton @click="clefEditorOpen = true">
 					{{ t('Add clef') }}
 				</NcButton>
-				<NcNoteCard v-if="selected" type="warning">
-					{{ t('Changing the clef or transposition unlinks mismatching part variants from this preset.') }}
-				</NcNoteCard>
 				<NcNoteCard v-if="unsupported && !transpositionChanged" type="warning">
 					{{ t('This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement.') }}
 					{{ formatTransposition(selected!.transposition, 'verbose') }}
-				</NcNoteCard>
-				<NcNoteCard type="info">
-					{{ t('A written C sounds as {note}.', { note: formatTransposition(displayTransposition, 'verbose') }) }}
 				</NcNoteCard>
 				<PianoKeyboard :modelValue="pitch" @update:modelValue="setPitch" />
 				<div class="radio-groups">
@@ -79,6 +73,9 @@
 							:label="String(value)" />
 					</NcRadioGroup>
 				</div>
+				<NcNoteCard type="info">
+					{{ t('A written C sounds as {note}.', { note: formatTransposition(displayTransposition, 'verbose') }) }}
+				</NcNoteCard>
 			</div>
 			<template #actions>
 				<NcButton :disabled="saving" @click="editorOpen = false">
@@ -108,7 +105,6 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcRadioGroup from '@nextcloud/vue/components/NcRadioGroup'
 import NcRadioGroupButton from '@nextcloud/vue/components/NcRadioGroupButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import ClefEditor from '@/appsettings/ClefEditor.vue'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
@@ -202,14 +198,24 @@ async function save(): Promise<void> {
 	if (!clef) {
 		return
 	}
-	const payload: NotationPresetApiPostNotationPresetPayload = {
-		clef,
-		title: title.value.trim(),
-		description: description.value.trim(),
-		transposition: currentTransposition.value,
-	}
 	saving.value = true
 	try {
+		if (selected.value && (selectedClef.value !== String(selected.value.clefId) || transpositionChanged.value)) {
+			const confirmed = await spawnDialog(ConfirmationDialog, {
+				title: t('Edit notation preset'),
+				message: t('Changing the clef or transposition unlinks mismatching part variants from this preset.'),
+				countdown: null,
+			})
+			if (!confirmed) {
+				return
+			}
+		}
+		const payload: NotationPresetApiPostNotationPresetPayload = {
+			clef,
+			title: title.value.trim(),
+			description: description.value.trim(),
+			transposition: currentTransposition.value,
+		}
 		await tryShowError(async () => {
 			try {
 				if (selected.value) {
@@ -239,7 +245,8 @@ async function remove(preset: NotationPreset): Promise<void> {
 	try {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete notation preset'),
-			message: t('Delete "{name}"? Part variants using this preset will be unlinked.', { name: preset.title }),
+			message: t('Delete "{name}"? Part variants will keep their clef and transposition but will be unlinked from this preset.', { name: preset.title }),
+			countdown: null,
 		})
 		if (confirmed) {
 			await tryShowError(() => store.deleteNotationPreset(preset.id), t('Could not delete notation preset.'))
@@ -250,5 +257,5 @@ async function remove(preset: NotationPreset): Promise<void> {
 
 <style scoped>
 .preset-settings, .preset-form { display: flex; flex-direction: column; gap: 12px; }
-.radio-groups { display: flex; flex-wrap: wrap; gap: 16px; }
+.radio-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 </style>

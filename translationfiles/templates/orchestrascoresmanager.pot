@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-17 21:41+0000\n"
+"POT-Creation-Date: 2026-12-20 16:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -347,10 +347,10 @@ msgstr ""
 msgid "Edit clef"
 msgstr ""
 
-msgid "Add clef"
+msgid "Changes affect every preset and part variant using this clef."
 msgstr ""
 
-msgid "Changes affect every preset and part variant using this clef."
+msgid "Add clef"
 msgstr ""
 
 msgid "Title (optional)"
@@ -386,6 +386,9 @@ msgstr ""
 msgid "Could not delete clef."
 msgstr ""
 
+msgid "Clefs linked to notation presets or part variants cannot be deleted."
+msgstr ""
+
 msgid "Loading clefs…"
 msgstr ""
 
@@ -401,6 +404,14 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
+msgid "Edit notation preset"
+msgstr ""
+
+msgid ""
+"Changing the clef or transposition unlinks mismatching part variants from "
+"this preset."
+msgstr ""
+
 msgid ""
 "The preset was saved, but its clef could not be loaded. Please retry loading."
 msgstr ""
@@ -411,7 +422,9 @@ msgstr ""
 msgid "Delete notation preset"
 msgstr ""
 
-msgid "Delete \"{name}\"? Part variants using this preset will be unlinked."
+msgid ""
+"Delete \"{name}\"? Part variants will keep their clef and transposition but "
+"will be unlinked from this preset."
 msgstr ""
 
 msgid "Could not delete notation preset."
@@ -429,9 +442,6 @@ msgstr ""
 msgid "Add notation preset"
 msgstr ""
 
-msgid "Edit notation preset"
-msgstr ""
-
 msgid "Title"
 msgstr ""
 
@@ -439,11 +449,6 @@ msgid "Description (optional)"
 msgstr ""
 
 msgid "Clef"
-msgstr ""
-
-msgid ""
-"Changing the clef or transposition unlinks mismatching part variants from "
-"this preset."
 msgstr ""
 
 msgid ""

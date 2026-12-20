@@ -2,9 +2,6 @@
 	<NcDialog :open="open" :name="clef ? t('Edit clef') : t('Add clef')" @update:open="emit('update:open', $event)">
 		<div class="clef-form">
 			<ClefPreview :clef="form" />
-			<NcNoteCard v-if="clef" type="warning">
-				{{ t('Changes affect every preset and part variant using this clef.') }}
-			</NcNoteCard>
 			<NcTextField v-model="form.title" :label="t('Title (optional)')" maxlength="160" />
 			<NcSelect :modelValue="signOptions.find((option) => option.value === form.sign)"
 				:options="availableSigns"
@@ -28,10 +25,10 @@
 				@update:modelValue="form.octave = $event?.value ?? form.octave" />
 		</div>
 		<template #actions>
-			<NcButton :disabled="saving" @click="emit('update:open', false)">
+			<NcButton :disabled="saving || confirming" @click="emit('update:open', false)">
 				{{ t('Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="saving" @click="save">
+			<NcButton variant="primary" :disabled="saving || confirming" @click="save">
 				{{ t('Save') }}
 			</NcButton>
 		</template>
@@ -41,18 +38,20 @@
 <script setup lang="ts">
 import type { Clef, ClefApiPostClefPayload } from '@/api/generated/openapi/data-contracts'
 
-import { computed, reactive, watch } from 'vue'
+import { spawnDialog } from '@nextcloud/vue/functions/dialog'
+import { computed, reactive, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
-import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import ClefPreview from '@/components/ClefPreview.vue'
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 import { t } from '@/utils/l10n'
 
 const props = withDefaults(defineProps<{ open: boolean, clef?: Clef | null, saving?: boolean }>(), { clef: null, saving: false })
 const emit = defineEmits<{ 'update:open': [value: boolean], save: [value: ClefApiPostClefPayload] }>()
 const form = reactive<{ sign: string, line: number | null, octave: number, title: string }>({ sign: 'G', line: 2, octave: 0, title: '' })
+const confirming = ref(false)
 const signOptions = [
 	{ value: 'G', label: t('G clef') },
 	{ value: 'C', label: t('C clef') },
@@ -87,7 +86,25 @@ function setSign(sign: string | undefined): void {
 	}
 }
 
-function save(): void {
+async function save(): Promise<void> {
+	if (props.clef) {
+		if (confirming.value) {
+			return
+		}
+		confirming.value = true
+		try {
+			const confirmed = await spawnDialog(ConfirmationDialog, {
+				title: t('Edit clef'),
+				message: t('Changes affect every preset and part variant using this clef.'),
+				countdown: null,
+			})
+			if (!confirmed) {
+				return
+			}
+		} finally {
+			confirming.value = false
+		}
+	}
 	emit('save', { sign: form.sign, line: form.line, octave: form.octave, title: form.title.trim() })
 }
 </script>

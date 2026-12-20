@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-17 21:41+0000\n"
+"POT-Creation-Date: 2026-12-20 16:46+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -349,11 +349,11 @@ msgstr "Tabulatur"
 msgid "Edit clef"
 msgstr "Notenschlüssel bearbeiten"
 
-msgid "Add clef"
-msgstr "Notenschlüssel hinzufügen"
-
 msgid "Changes affect every preset and part variant using this clef."
 msgstr "Änderungen wirken sich auf alle Vorlagen und Stimmenvarianten aus, die diesen Notenschlüssel verwenden."
+
+msgid "Add clef"
+msgstr "Notenschlüssel hinzufügen"
 
 msgid "Title (optional)"
 msgstr "Titel (optional)"
@@ -388,6 +388,9 @@ msgstr "Notenschlüssel „{name}“ löschen?"
 msgid "Could not delete clef."
 msgstr "Notenschlüssel konnte nicht gelöscht werden."
 
+msgid "Clefs linked to notation presets or part variants cannot be deleted."
+msgstr "Mit Notationsvorlagen oder Stimmenvarianten verknüpfte Notenschlüssel können nicht gelöscht werden."
+
 msgid "Loading clefs…"
 msgstr "Notenschlüssel werden geladen…"
 
@@ -403,6 +406,12 @@ msgstr "Löschen"
 msgid "Retry"
 msgstr "Erneut versuchen"
 
+msgid "Edit notation preset"
+msgstr "Notationsvorlage bearbeiten"
+
+msgid "Changing the clef or transposition unlinks mismatching part variants from this preset."
+msgstr "Wenn Notenschlüssel oder Transposition geändert werden, wird die Verknüpfung nicht mehr passender Stimmenvarianten mit dieser Vorlage aufgehoben."
+
 msgid "The preset was saved, but its clef could not be loaded. Please retry loading."
 msgstr "Die Vorlage wurde gespeichert, aber ihr Notenschlüssel konnte nicht geladen werden. Bitte erneut laden."
 
@@ -412,8 +421,8 @@ msgstr "Notationsvorlage konnte nicht gespeichert werden."
 msgid "Delete notation preset"
 msgstr "Notationsvorlage löschen"
 
-msgid "Delete \"{name}\"? Part variants using this preset will be unlinked."
-msgstr "„{name}“ löschen? Die Verknüpfung von Stimmenvarianten mit dieser Vorlage wird aufgehoben."
+msgid "Delete \"{name}\"? Part variants will keep their clef and transposition but will be unlinked from this preset."
+msgstr "„{name}“ löschen? Die Stimmenvarianten behalten ihren Notenschlüssel und ihre Transposition, werden aber von dieser Vorlage getrennt."
 
 msgid "Could not delete notation preset."
 msgstr "Notationsvorlage konnte nicht gelöscht werden."
@@ -430,9 +439,6 @@ msgstr "in {note}"
 msgid "Add notation preset"
 msgstr "Notationsvorlage hinzufügen"
 
-msgid "Edit notation preset"
-msgstr "Notationsvorlage bearbeiten"
-
 msgid "Title"
 msgstr "Titel"
 
@@ -441,9 +447,6 @@ msgstr "Beschreibung (optional)"
 
 msgid "Clef"
 msgstr "Notenschlüssel"
-
-msgid "Changing the clef or transposition unlinks mismatching part variants from this preset."
-msgstr "Wenn Notenschlüssel oder Transposition geändert werden, wird die Verknüpfung nicht mehr passender Stimmenvarianten mit dieser Vorlage aufgehoben."
 
 msgid "This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement."
 msgstr "Diese Transposition kann nicht mit der Klaviatur bearbeitet werden. Ihre genauen Werte bleiben erhalten, bis eine andere Transposition ausgewählt wird."
@@ -1512,6 +1515,9 @@ msgstr "Info"
 
 msgid "Invalid duration format"
 msgstr "Ungültiges Spieldauerformat"
+
+#~ msgid "Delete \"{name}\"? Part variants using this preset will be unlinked."
+#~ msgstr "„{name}“ löschen? Die Verknüpfung von Stimmenvarianten mit dieser Vorlage wird aufgehoben."
 
 #~ msgid "The score ID cannot be changed"
 #~ msgstr "Die Partitur-ID kann nicht geändert werden"

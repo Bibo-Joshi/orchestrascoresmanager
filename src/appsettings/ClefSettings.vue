@@ -1,5 +1,8 @@
 <template>
 	<div class="clef-settings">
+		<NcNoteCard type="info">
+			{{ t('Clefs linked to notation presets or part variants cannot be deleted.') }}
+		</NcNoteCard>
 		<ContentStateWrapper :loading="store.isLoading"
 			:error="!store.isLoaded && !store.isLoading"
 			:isEmpty="store.clefs.length === 0"
@@ -57,6 +60,7 @@ import { onMounted, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ClefEditor from '@/appsettings/ClefEditor.vue'
 import ClefPreview from '@/components/ClefPreview.vue'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
