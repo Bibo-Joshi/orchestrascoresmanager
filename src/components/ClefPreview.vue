@@ -32,7 +32,8 @@ watch(() => [props.clef.sign, props.clef.line, props.clef.octave], async () => {
 	const context = renderer.getContext()
 	context.setFillStyle('currentColor')
 	context.setStrokeStyle('currentColor')
-	new Stave(0, 8, 84).addClef(rendering.value.type, 'default', rendering.value.annotation).setContext(context).draw()
+	// VexFlow positions the first staff line 40px below the stave's y coordinate.
+	new Stave(0, -16, 84).addClef(rendering.value.type, 'default', rendering.value.annotation).setContext(context).draw()
 }, { immediate: true })
 </script>
 
@@ -64,5 +65,11 @@ watch(() => [props.clef.sign, props.clef.line, props.clef.octave], async () => {
 	left: 50%;
 	transform: translate(-50%, -50%) scale(.35);
 	transform-origin: center;
+}
+
+@media (min-width: 768px) {
+	.clef-preview.compact {
+		margin-inline-end: 8px;
+	}
 }
 </style>
