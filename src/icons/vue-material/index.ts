@@ -32,6 +32,7 @@ export { default as SearchIcon } from 'vue-material-design-icons/Magnify.vue'
 // State icons
 export { default as ErrorIcon } from 'vue-material-design-icons/AlertCircle.vue'
 export { default as InfoIcon } from 'vue-material-design-icons/InformationOutline.vue'
+export { default as HelpIcon } from 'vue-material-design-icons/HelpCircleOutline.vue'
 export { default as CheckCircleIcon } from 'vue-material-design-icons/CheckCircle.vue'
 export { default as PencilCircleIcon } from 'vue-material-design-icons/PencilCircle.vue'
 
