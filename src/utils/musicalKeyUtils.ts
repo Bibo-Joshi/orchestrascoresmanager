@@ -214,7 +214,7 @@ export function compareMusicalKeys(
 		return first.mode === 'major' ? -1 : 1
 	}
 
-	const signatures = CIRCLE_OF_FIFTHS[firstPosition]
+	const signatures: readonly number[] = CIRCLE_OF_FIFTHS[firstPosition]
 
 	return signatures.indexOf(first.fifth)
 		- signatures.indexOf(second.fifth)
