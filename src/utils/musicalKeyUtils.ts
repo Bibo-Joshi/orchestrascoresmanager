@@ -219,3 +219,31 @@ export function compareMusicalKeys(
 	return signatures.indexOf(first.fifth)
 		- signatures.indexOf(second.fifth)
 }
+
+/**
+ * Return searchable names for a musical key in both notation systems.
+ *
+ * Includes compact and full names as well as ASCII accidental spellings.
+ * Enharmonic alternatives are not added implicitly.
+ *
+ * @param value The musical key to represent
+ * @return Searchable key names, or an empty string for invalid values
+ */
+export function getMusicalKeySearchText(value: unknown): string {
+	if (!isMusicalKey(value)) {
+		return ''
+	}
+
+	const names = [
+		formatMusicalKey(value, 'de', 'compact'),
+		formatMusicalKey(value, 'de', 'full'),
+		formatMusicalKey(value, 'en', 'compact'),
+		formatMusicalKey(value, 'en', 'full'),
+	]
+
+	const asciiNames = names.map((name) => {
+		return name.replace(/♯/g, '#').replace(/♭/g, 'b')
+	})
+
+	return [...new Set([...names, ...asciiNames])].join('\n')
+}

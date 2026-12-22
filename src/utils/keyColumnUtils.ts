@@ -8,6 +8,7 @@ import {
 	compareMusicalKeys,
 	formatMusicalKey,
 	getMusicalKeyNotation,
+	getMusicalKeySearchText,
 	isMusicalKey,
 	musicalKeysEqual,
 } from '@/utils/musicalKeyUtils'
@@ -35,6 +36,7 @@ export function createKeyColumn(
 		minWidth: 90,
 		comparator: compareMusicalKeys,
 		filter: markRaw(KeyColumnFilter),
+		getQuickFilterText: (params) => getMusicalKeySearchText(params.value),
 		valueFormatter: (params) => {
 			return isMusicalKey(params.value)
 				? formatMusicalKey(params.value, notation, 'compact')
