@@ -3,6 +3,7 @@ import type { ColDef } from 'ag-grid-community'
 import { getLanguage } from '@nextcloud/l10n'
 import { markRaw } from 'vue'
 import KeyCellEditor from '@/components/KeyCellEditor.vue'
+import KeyColumnFilter from '@/components/KeyColumnFilter.vue'
 import {
 	compareMusicalKeys,
 	formatMusicalKey,
@@ -33,6 +34,7 @@ export function createKeyColumn(
 		width: 110,
 		minWidth: 90,
 		comparator: compareMusicalKeys,
+		filter: markRaw(KeyColumnFilter),
 		valueFormatter: (params) => {
 			return isMusicalKey(params.value)
 				? formatMusicalKey(params.value, notation, 'compact')
