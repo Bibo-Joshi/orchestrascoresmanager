@@ -3,9 +3,17 @@
  */
 
 import type { FolderCollection, Score, ScoreBook, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type { MusicalKeyNotation } from '@/utils/musicalKeyUtils'
 import type { ScoreInfoField } from '@/utils/setlistScoreUtils'
 
+import { getLanguage } from '@nextcloud/l10n'
+import { isValidBpm } from '@/utils/bpmUtils'
 import { t } from '@/utils/l10n'
+import {
+	formatMusicalKey,
+	getMusicalKeyNotation,
+	isMusicalKey,
+} from '@/utils/musicalKeyUtils'
 import { isBreakEntry, resolveScoreField } from '@/utils/setlistScoreUtils'
 import { formatDurationHHMM, formatDurationHHMMSS } from '@/utils/timeFormatUtils'
 
@@ -20,6 +28,8 @@ export type PdfColumnId
 		| 'fcvIndex'
 		| 'title'
 		| 'difficulty'
+		| 'bpm'
+		| 'key'
 		| 'bookName'
 		| 'bookIndex'
 		| 'comment'
@@ -153,7 +163,7 @@ function buildDefaultColumnConfigs(
  * These are forwarded to the shared utility; all other PdfColumnId values
  * are time-based or entry-level and are handled locally.
  */
-const SCORE_INFO_FIELDS = new Set<PdfColumnId>(['title', 'difficulty', 'fcvIndex', 'bookName', 'bookIndex', 'gemaIds'])
+const SCORE_INFO_FIELDS = new Set<PdfColumnId>(['title', 'difficulty', 'fcvIndex', 'bookName', 'bookIndex', 'gemaIds', 'bpm', 'key'])
 
 /**
  * Return the string cell value for a given column and entry.
@@ -167,6 +177,7 @@ const SCORE_INFO_FIELDS = new Set<PdfColumnId>(['title', 'difficulty', 'fcvIndex
  * @param getScoreBookById - Function to look up score books by ID
  * @param fcvScoresMap - Map of score ID to FCV index
  * @param fcvScoreBookIndicesMap - Map of score book ID to FCV index
+ * @param notation - Musical key notation system
  * @return Cell value as a string
  */
 function getEntryCellValue(
@@ -179,6 +190,7 @@ function getEntryCellValue(
 	getScoreBookById: (id: number) => ScoreBook | undefined,
 	fcvScoresMap: Map<number, number>,
 	fcvScoreBookIndicesMap: Map<number, number>,
+	notation: MusicalKeyNotation,
 ): string {
 	// Delegate score-information fields to the shared utility
 	if (SCORE_INFO_FIELDS.has(columnId)) {
@@ -190,6 +202,16 @@ function getEntryCellValue(
 			fcvScoresMap,
 			fcvScoreBookIndicesMap,
 		)
+		if (columnId === 'bpm') {
+			return isValidBpm(raw) ? String(raw) : ''
+		}
+
+		if (columnId === 'key') {
+			return isMusicalKey(raw)
+				? formatMusicalKey(raw, notation, 'compact').replace(/♯/g, '#').replace(/♭/g, 'b')
+				: ''
+		}
+
 		if (raw === null || raw === undefined) {
 			return ''
 		}
@@ -215,7 +237,10 @@ function getEntryCellValue(
 	}
 }
 
-export function prepareEntries(data: PdfSetlistData) {
+export function prepareEntries(
+	data: PdfSetlistData,
+	notation: MusicalKeyNotation = getMusicalKeyNotation(getLanguage()),
+) {
 	const { setlist, entries, folderCollection, getScoreById, getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap } = data
 	const columns = data.columnConfigs ?? buildDefaultColumnConfigs(
 		setlist.folderCollectionVersionId !== null,
@@ -229,7 +254,7 @@ export function prepareEntries(data: PdfSetlistData) {
 		const startTime = cumulativeTime
 		cumulativeTime += duration + moderation
 		return {
-			cells: columns.map(({ id }) => getEntryCellValue(id, entry, startTime, duration, moderation, score, getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap)),
+			cells: columns.map(({ id }) => getEntryCellValue(id, entry, startTime, duration, moderation, score, getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap, notation)),
 			isBreak: isBreakEntry(entry),
 			facts: { ...entry, tags: (score?.tags ?? []).map((tag) => tag.trim().toLowerCase()) },
 		}

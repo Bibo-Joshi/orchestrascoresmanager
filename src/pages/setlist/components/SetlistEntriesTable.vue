@@ -431,14 +431,14 @@ const columnDefs = computed<ColDef[]>(() => {
 
 	cols.push({
 		...createBpmColumn('bpm', t('BPM'), false),
-		colId: 'bpm',
+		colId: 'bpm' satisfies PdfColumnId,
 		valueGetter: scoreInfoValueGetter('bpm'),
 		hide: fullModeColumnIsHidden.value,
 	})
 
 	cols.push({
 		...createKeyColumn('key', t('Musical key'), false),
-		colId: 'key',
+		colId: 'key' satisfies PdfColumnId,
 		valueGetter: scoreInfoValueGetter('key'),
 		hide: fullModeColumnIsHidden.value,
 	})
@@ -500,7 +500,7 @@ function getPdfColumns(): PdfColumnConfig[] {
 	const api = tableRef.value?.getGridApi?.()
 	if (api) {
 		return (api.getColumns() || [])
-			.filter((col) => !!col.getColDef().colId && col.getColDef().colId !== 'bpm' && col.getColDef().colId !== 'key')
+			.filter((col) => !!col.getColDef().colId)
 			.map((col) => ({
 				id: col.getColDef().colId as PdfColumnId,
 				label: col.getColDef().headerName ?? '',
@@ -508,7 +508,7 @@ function getPdfColumns(): PdfColumnConfig[] {
 	}
 	// Fallback: use the computed column defs in definition order
 	return columnDefs.value
-		.filter((col) => !!col.colId && col.colId !== 'bpm' && col.colId !== 'key')
+		.filter((col) => !!col.colId)
 		.map((col) => ({
 			id: col.colId as PdfColumnId,
 			label: col.headerName ?? '',
