@@ -23,6 +23,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -162,15 +163,19 @@ final class ScoreApiControllerTest extends TestCase {
 	}
 
 	private function enableMetadataValidation(): void {
+		$l = $this->createStub(IL10N::class);
+		$l->method('t')->willReturnCallback(
+			static fn (string $message, array $parameters = []): string => vsprintf($message, $parameters)
+		);
+
 		$this->scoreService->method('validateMetadata')
-			->willReturnCallback(static function (array $params): array {
-				$translate = static fn (string $message, array $parameters): string => vsprintf($message, $parameters);
+			->willReturnCallback(static function (array $params) use ($l): array {
 				$metadata = [];
 				if (array_key_exists('bpm', $params)) {
-					$metadata['bpm'] = ScoreMetadataValidator::validateBpm($params['bpm'], $translate);
+					$metadata['bpm'] = ScoreMetadataValidator::validateBpm($params['bpm'], $l);
 				}
 				if (array_key_exists('key', $params)) {
-					$metadata['key'] = ScoreMetadataValidator::validateKey($params['key'], $translate);
+					$metadata['key'] = ScoreMetadataValidator::validateKey($params['key'], $l);
 				}
 				return $metadata;
 			});

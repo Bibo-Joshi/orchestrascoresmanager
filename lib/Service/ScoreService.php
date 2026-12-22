@@ -73,27 +73,18 @@ class ScoreService {
 		if (array_key_exists('bpm', $params)) {
 			$metadata['bpm'] = ScoreMetadataValidator::validateBpm(
 				$params['bpm'],
-				$this->translateMetadata(...)
+				$this->l
 			);
 		}
 
 		if (array_key_exists('key', $params)) {
 			$metadata['key'] = ScoreMetadataValidator::validateKey(
 				$params['key'],
-				$this->translateMetadata(...)
+				$this->l
 			);
 		}
 
 		return $metadata;
-	}
-
-	/**
-	 * Translate score metadata validation messages.
-	 *
-	 * @param list<int> $parameters
-	 */
-	private function translateMetadata(string $message, array $parameters): string {
-		return $this->l->t($message, $parameters);
 	}
 
 	/**

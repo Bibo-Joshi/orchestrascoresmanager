@@ -6,13 +6,19 @@ namespace OCA\OrchestraScoresManager\Tests\unit\Service;
 
 use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Service\ScoreMetadataValidator;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ScoreMetadataValidatorTest extends TestCase {
 
-	private static function translate(string $message, array $parameters): string {
-		return vsprintf($message, $parameters);
+	private function createLocalizationStub(): IL10N {
+		$l = $this->createStub(IL10N::class);
+		$l->method('t')->willReturnCallback(
+			static fn (string $message, array $parameters = []): string => vsprintf($message, $parameters)
+		);
+
+		return $l;
 	}
 
 	public static function validBpmProvider(): array {
@@ -28,7 +34,7 @@ final class ScoreMetadataValidatorTest extends TestCase {
 	public function testValidBpm(?int $bpm): void {
 		$this->assertSame(
 			$bpm,
-			ScoreMetadataValidator::validateBpm($bpm, self::translate(...))
+			ScoreMetadataValidator::validateBpm($bpm, $this->createLocalizationStub())
 		);
 	}
 
@@ -58,7 +64,7 @@ final class ScoreMetadataValidatorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('BPM must be an integer between 40 and 280');
 
-		ScoreMetadataValidator::validateBpm($bpm, self::translate(...));
+		ScoreMetadataValidator::validateBpm($bpm, $this->createLocalizationStub());
 	}
 
 	public static function validKeyProvider(): array {
@@ -79,7 +85,7 @@ final class ScoreMetadataValidatorTest extends TestCase {
 	public function testValidKey(?array $key): void {
 		$this->assertSame(
 			$key,
-			ScoreMetadataValidator::validateKey($key, self::translate(...))
+			ScoreMetadataValidator::validateKey($key, $this->createLocalizationStub())
 		);
 	}
 
@@ -121,7 +127,7 @@ final class ScoreMetadataValidatorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
 
-		ScoreMetadataValidator::validateKey($key, self::translate(...));
+		ScoreMetadataValidator::validateKey($key, $this->createLocalizationStub());
 	}
 
 	public function testKeyPropertyOrderIsCanonical(): void {
@@ -129,18 +135,59 @@ final class ScoreMetadataValidatorTest extends TestCase {
 
 		$this->assertSame(
 			['fifth' => 8, 'mode' => 'minor'],
-			ScoreMetadataValidator::validateKey($key, self::translate(...))
+			ScoreMetadataValidator::validateKey($key, $this->createLocalizationStub())
 		);
 	}
 
-	public function testValidationUsesTranslatorCallback(): void {
-		$translate = static function (string $message, array $parameters): string {
-			return 'Translated: ' . vsprintf($message, $parameters);
-		};
+	public static function localizedValidationErrorProvider(): array {
+		return [
+			'invalid BPM' => [
+				'bpm',
+				281,
+				'BPM must be an integer between %d and %d',
+				[40, 280],
+			],
+			'invalid key structure' => [
+				'key',
+				[],
+				'Musical key must contain fifth and mode values',
+				[],
+			],
+			'invalid fifth' => [
+				'key',
+				['fifth' => 9, 'mode' => 'major'],
+				'Musical key fifth must be an integer between %d and %d',
+				[-7, 8],
+			],
+			'invalid mode' => [
+				'key',
+				['fifth' => 0, 'mode' => 'dorian'],
+				'Musical key mode must be major or minor',
+				[],
+			],
+		];
+	}
+
+	#[DataProvider('localizedValidationErrorProvider')]
+	public function testValidationUsesLocalization(
+		string $field,
+		mixed $value,
+		string $message,
+		array $parameters,
+	): void {
+		$l = $this->createMock(IL10N::class);
+		$l->expects($this->once())
+			->method('t')
+			->with($message, $parameters)
+			->willReturn('Translated validation error');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Translated: BPM must be an integer between 40 and 280');
+		$this->expectExceptionMessage('Translated validation error');
 
-		ScoreMetadataValidator::validateBpm(281, $translate);
+		if ($field === 'bpm') {
+			ScoreMetadataValidator::validateBpm($value, $l);
+		} else {
+			ScoreMetadataValidator::validateKey($value, $l);
+		}
 	}
 }
