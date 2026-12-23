@@ -32,8 +32,10 @@ import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoresStore } from '@/stores/scoresStore'
 import { useSetlistEntriesStore } from '@/stores/setlistEntriesStore'
 import { parseArrayValue } from '@/utils/arrayUtils'
+import { createBpmColumn } from '@/utils/bpmColumnUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
+import { createKeyColumn } from '@/utils/keyColumnUtils'
 import { t } from '@/utils/l10n'
 import {
 	isScoreFieldAvailable,
@@ -76,7 +78,7 @@ const { columnPin, isMobile } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as const)
+const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds', 'bpm', 'key'] as const)
 	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
 
 // Ref to access FullPageTable exposed methods
@@ -425,6 +427,20 @@ const columnDefs = computed<ColDef[]>(() => {
 		valueGetter: scoreInfoValueGetter('title'),
 		editable: false,
 		rowDrag: isMobile.value && props.viewMode === 'full' && props.editable,
+	})
+
+	cols.push({
+		...createBpmColumn('bpm', t('BPM'), false),
+		colId: 'bpm' satisfies PdfColumnId,
+		valueGetter: scoreInfoValueGetter('bpm'),
+		hide: fullModeColumnIsHidden.value,
+	})
+
+	cols.push({
+		...createKeyColumn('key', t('Musical key'), false),
+		colId: 'key' satisfies PdfColumnId,
+		valueGetter: scoreInfoValueGetter('key'),
+		hide: fullModeColumnIsHidden.value,
 	})
 
 	cols.push({

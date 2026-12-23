@@ -51,8 +51,10 @@ import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { useScoresStore } from '@/stores/scoresStore'
 import { useTagsStore } from '@/stores/tagsStore'
 import { parseArrayValue } from '@/utils/arrayUtils'
+import { createBpmColumn } from '@/utils/bpmColumnUtils'
 import { createDurationColumn } from '@/utils/durationColumnUtils'
 import { tryShowError } from '@/utils/errorHandling'
+import { createKeyColumn } from '@/utils/keyColumnUtils'
 import { t } from '@/utils/l10n'
 import {
 	configurableScoreFields,
@@ -600,6 +602,8 @@ const columnDefs = computed<ColDef[]>(() => {
 			valueGetter: createInheritableValueGetter('difficulty'),
 		},
 		createDurationColumn('duration', t('Duration')),
+		createBpmColumn('bpm', t('BPM')),
+		createKeyColumn('key', t('Musical key')),
 		{ field: 'medleyContents', headerName: t('Medley Contents'), valueParser: (params) => parseArrayValue(params.newValue) },
 		{ field: 'gemaIds', headerName: t('GEMA IDs'), valueParser: (params) => parseArrayValue(params.newValue) },
 		{

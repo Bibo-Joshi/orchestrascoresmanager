@@ -16,12 +16,14 @@ use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
 use OCA\OrchestraScoresManager\Service\PartService;
+use OCA\OrchestraScoresManager\Service\ScoreMetadataValidator;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -158,6 +160,219 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->expectExceptionMessage('Not authorized');
 
 		$this->controller->getScores();
+	}
+
+	private function enableMetadataValidation(): void {
+		$l = $this->createStub(IL10N::class);
+		$l->method('t')->willReturnCallback(
+			static fn (string $message, array $parameters = []): string => vsprintf($message, $parameters)
+		);
+
+		$this->scoreService->method('validateMetadata')
+			->willReturnCallback(static function (array $params) use ($l): array {
+				$metadata = [];
+				if (array_key_exists('bpm', $params)) {
+					$metadata['bpm'] = ScoreMetadataValidator::validateBpm($params['bpm'], $l);
+				}
+				if (array_key_exists('key', $params)) {
+					$metadata['key'] = ScoreMetadataValidator::validateKey($params['key'], $l);
+				}
+				return $metadata;
+			});
+	}
+
+	#[TestWith([[], null, null])]
+	#[TestWith([['bpm' => null, 'key' => null], null, null])]
+	#[TestWith([['bpm' => 40], 40, null])]
+	#[TestWith([['key' => ['fifth' => 8, 'mode' => 'minor']], null, ['fifth' => 8, 'mode' => 'minor']])]
+	#[TestWith([['bpm' => 132, 'key' => ['fifth' => 6, 'mode' => 'major']], 132, ['fifth' => 6, 'mode' => 'major']])]
+	public function testPostScorePassesValidatedMetadata(array $params, ?int $bpm, ?array $key): void {
+		$this->enableMetadataValidation();
+		$this->request->method('getParams')->willReturn($params);
+
+		$this->scoreService->expects($this->once())
+			->method('createScore')
+			->willReturnCallback(function (Score $score) use ($bpm, $key): Score {
+				$this->assertSame('Test Score', $score->getTitle());
+				$this->assertSame($bpm, $score->getBpm());
+				$this->assertSame($key, $score->jsonSerialize()['key']);
+				$score->setId(1);
+				return $score;
+			});
+
+		$response = $this->controller->postScore(title: 'Test Score');
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($bpm, $response->getData()->getBpm());
+		$this->assertSame($key, $response->getData()->jsonSerialize()['key']);
+	}
+
+	#[TestWith(['132', 132])]
+	#[TestWith([132.5, 132])]
+	#[TestWith([280.9, 280])]
+	#[TestWith([true, 1])]
+	#[TestWith([39, 39])]
+	#[TestWith([281, 281])]
+	public function testPostScoreRejectsInvalidRawBpm(mixed $raw, int $converted): void {
+		$this->enableMetadataValidation();
+		$this->request->method('getParams')->willReturn(['bpm' => $raw]);
+
+		$this->scoreService->expects($this->never())->method('createScore');
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('BPM must be an integer between 40 and 280');
+
+		$this->controller->postScore(title: 'Test Score', bpm: $converted);
+	}
+
+	public function testPostScoreRejectsInvalidKey(): void {
+		$this->enableMetadataValidation();
+		$this->request->method('getParams')->willReturn([
+			'bpm' => 132,
+			'key' => ['fifth' => 9, 'mode' => 'major'],
+		]);
+
+		$this->scoreService->expects($this->never())->method('createScore');
+		$this->expectException(OCSBadRequestException::class);
+
+		$this->controller->postScore(title: 'Test Score');
+	}
+
+	#[TestWith([[], 132, ['fifth' => 6, 'mode' => 'major']])]
+	#[TestWith([['bpm' => 280], 280, ['fifth' => 6, 'mode' => 'major']])]
+	#[TestWith([['key' => ['fifth' => -6, 'mode' => 'major']], 132, ['fifth' => -6, 'mode' => 'major']])]
+	#[TestWith([['bpm' => 96, 'key' => ['fifth' => 8, 'mode' => 'minor']], 96, ['fifth' => 8, 'mode' => 'minor']])]
+	#[TestWith([['bpm' => null], null, ['fifth' => 6, 'mode' => 'major']])]
+	#[TestWith([['key' => null], 132, null])]
+	#[TestWith([['bpm' => null, 'key' => null], null, null])]
+	public function testPatchScorePassesValidatedMetadata(array $params, ?int $bpm, ?array $key): void {
+		$this->enableMetadataValidation();
+
+		$score = new Score();
+		$score->setId(1);
+		$score->setTitle('Original Title');
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+
+		$this->scoreService->method('getScoreById')->with(1)->willReturn($score);
+		$this->request->method('getParams')->willReturn(['id' => 1] + $params);
+
+		$this->scoreService->expects($this->once())
+			->method('updateScore')
+			->willReturnCallback(function (Score $updated) use ($bpm, $key): Score {
+				$this->assertSame('Original Title', $updated->getTitle());
+				$this->assertSame($bpm, $updated->getBpm());
+				$this->assertSame($key, $updated->jsonSerialize()['key']);
+				return $updated;
+			});
+
+		$response = $this->controller->patchScore(id: 1);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($bpm, $response->getData()->getBpm());
+		$this->assertSame($key, $response->getData()->jsonSerialize()['key']);
+	}
+
+	#[TestWith([['bpm' => '132']])]
+	#[TestWith([['bpm' => 281]])]
+	#[TestWith([['key' => ['fifth' => 9, 'mode' => 'major']]])]
+	#[TestWith([['bpm' => 96, 'key' => ['fifth' => 2, 'mode' => 'dorian']]])]
+	#[TestWith([['bpm' => 0, 'key' => ['fifth' => 2, 'mode' => 'minor']]])]
+	public function testPatchScoreRejectsInvalidMetadataWithoutPartialChanges(array $params): void {
+		$this->enableMetadataValidation();
+
+		$score = new Score();
+		$score->setId(1);
+		$score->setTitle('Original Title');
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 6, 'mode' => 'major']);
+		$before = $score->jsonSerialize();
+
+		$this->scoreService->method('getScoreById')->willReturn($score);
+		$this->request->method('getParams')->willReturn([
+			'id' => 1,
+			'title' => 'Changed Title',
+			'tagIds' => [3, 5],
+			'scoreBook' => ['id' => 2, 'index' => 4],
+		] + $params);
+
+		$this->scoreService->expects($this->never())->method('updateScore');
+
+		try {
+			$this->controller->patchScore(id: 1);
+			$this->fail('Invalid metadata must be rejected');
+		} catch (OCSBadRequestException) {
+			$this->assertSame($before, $score->jsonSerialize());
+		}
+	}
+
+	#[TestWith(['musicalKey'])]
+	#[TestWith(['musical_key'])]
+	#[TestWith(['MUSICALKEY'])]
+	#[TestWith(['BPM'])]
+	#[TestWith(['Key'])]
+	public function testPatchScoreMapsInvalidMetadataFieldToBadRequest(string $field): void {
+		$score = new Score();
+		$score->setId(1);
+
+		$params = ['id' => 1, $field => null];
+		$this->request->method('getParams')->willReturn($params);
+		$this->scoreService->method('getScoreById')->willReturn($score);
+
+		$this->scoreService->expects($this->once())
+			->method('validateMetadata')
+			->with($params)
+			->willThrowException(new InvalidArgumentException('Invalid score metadata field "' . $field . '"'));
+
+		$this->scoreService->expects($this->never())->method('updateScore');
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->controller->patchScore(id: 1);
+	}
+
+	public function testGetScoresIncludesMetadata(): void {
+		$score = new Score();
+		$score->setId(1);
+		$score->setTitle('Test Score');
+		$score->setBpm(132);
+		$score->setKey(['fifth' => 8, 'mode' => 'minor']);
+
+		$this->scoreService->method('getAllScores')->willReturn([$score]);
+
+		$response = $this->controller->getScores();
+		$data = $response->getData()[0]->jsonSerialize();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(132, $data['bpm']);
+		$this->assertSame(['fifth' => 8, 'mode' => 'minor'], $data['key']);
+		$this->assertArrayNotHasKey('musicalKey', $data);
+		$this->assertArrayNotHasKey('musical_key', $data);
+	}
+
+	public function testPostScoreWithMetadataPreservesAuthorization(): void {
+		$this->enableMetadataValidation();
+		$this->request->method('getParams')->willReturn(['bpm' => 132]);
+
+		$this->scoreService->expects($this->once())
+			->method('createScore')
+			->willThrowException(new PermissionDeniedException('Cannot create score'));
+
+		$this->expectException(OCSForbiddenException::class);
+		$this->controller->postScore(title: 'Test Score');
+	}
+
+	public function testPatchScoreWithMetadataPreservesAuthorization(): void {
+		$this->enableMetadataValidation();
+
+		$score = new Score();
+		$score->setId(1);
+		$this->request->method('getParams')->willReturn(['id' => 1, 'bpm' => 132]);
+		$this->scoreService->method('getScoreById')->willReturn($score);
+
+		$this->scoreService->expects($this->once())
+			->method('updateScore')
+			->willThrowException(new PermissionDeniedException('Cannot update score'));
+
+		$this->expectException(OCSForbiddenException::class);
+		$this->controller->patchScore(id: 1);
 	}
 
 	public function testPostScoreCreatesNewScore(): void {

@@ -102,7 +102,7 @@ export function buildSetlistShareModel(data: SetlistShareData): SetlistShareMode
 		if (col.id === 'comment') {
 			return entry.comment ?? ''
 		}
-		return toText(resolveScoreField(col.id as ScoreInfoField, entry, scores[i], getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap))
+		return toText(resolveScoreField(col.id as Exclude<ScoreInfoField, 'key'>, entry, scores[i], getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap))
 	}))
 
 	const sharedOn = `${t('Shared on')} ${formatDateTime(data.sharedAt ?? new Date())}`

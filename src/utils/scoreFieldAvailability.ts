@@ -13,6 +13,8 @@ export const configurableScoreFields = [
 	{ key: 'defects', label: t('Defects') },
 	{ key: 'digitalStatus', label: t('Digital Status') },
 	{ key: 'physicalCopiesStatus', label: t('Physical Copies') },
+	{ key: 'bpm', label: t('BPM') },
+	{ key: 'key', label: t('Musical key') },
 ] as const
 
 export type ConfigurableScoreField = typeof configurableScoreFields[number]['key']

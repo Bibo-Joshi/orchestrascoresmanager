@@ -14,6 +14,7 @@
     "dev": "vite --mode development build",
     "prewatch": "npm run clean",
     "watch": "vite --mode development build --watch",
+    "test:frontend": "node --test tests/frontend/*.test.mjs",
     "lint": "eslint src",
     "stylelint": "stylelint src/**/*.vue src/**/*.scss src/**/*.css",
     "generate:api": "node scripts/generate-api.mjs"

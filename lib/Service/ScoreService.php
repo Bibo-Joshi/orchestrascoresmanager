@@ -43,6 +43,51 @@ class ScoreService {
 	}
 
 	/**
+	 * Validate score metadata before assigning it to an entity.
+	 *
+	 * Missing fields are omitted from the result, while explicit null
+	 * values are preserved for PATCH requests.
+	 *
+	 * @param array $params Request parameters
+	 * @return array{bpm?: int|null, key?: array{fifth: int, mode: 'major'|'minor'}|null}
+	 * @throws \InvalidArgumentException If metadata is invalid
+	 */
+	public function validateMetadata(array $params): array {
+		foreach (array_keys($params) as $field) {
+			if (!is_string($field)) {
+				continue;
+			}
+
+			$normalized = strtolower($field);
+			if (
+				in_array($normalized, ['musicalkey', 'musical_key'], true)
+				|| ($normalized === 'bpm' && $field !== 'bpm')
+				|| ($normalized === 'key' && $field !== 'key')
+			) {
+				throw new \InvalidArgumentException($this->l->t('Invalid score metadata field "%s"', [$field]));
+			}
+		}
+
+		$metadata = [];
+
+		if (array_key_exists('bpm', $params)) {
+			$metadata['bpm'] = ScoreMetadataValidator::validateBpm(
+				$params['bpm'],
+				$this->l
+			);
+		}
+
+		if (array_key_exists('key', $params)) {
+			$metadata['key'] = ScoreMetadataValidator::validateKey(
+				$params['key'],
+				$this->l
+			);
+		}
+
+		return $metadata;
+	}
+
+	/**
 	 * Get a score by its ID.
 	 *
 	 * @param int $id

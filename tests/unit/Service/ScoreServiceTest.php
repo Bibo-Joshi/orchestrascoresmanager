@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OrchestraScoresManager\Tests\unit\Service;
 
+use InvalidArgumentException;
 use OCA\OrchestraScoresManager\Db\CommentMapper;
 use OCA\OrchestraScoresManager\Db\ConductorsScoreMapper;
 use OCA\OrchestraScoresManager\Db\PartMapper;
@@ -24,6 +25,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -79,6 +81,84 @@ final class ScoreServiceTest extends TestCase {
 			$this->db,
 			$this->l10n
 		);
+	}
+
+	public function testValidateMetadataReturnsValidatedValues(): void {
+		$result = $this->service->validateMetadata([
+			'title' => 'Test Score',
+			'bpm' => 132,
+			'key' => ['mode' => 'major', 'fifth' => 6],
+		]);
+
+		$this->assertSame([
+			'bpm' => 132,
+			'key' => ['fifth' => 6, 'mode' => 'major'],
+		], $result);
+	}
+
+	public function testValidateMetadataIgnoresNumericParameterKeys(): void {
+		$result = $this->service->validateMetadata([
+			0 => 'ignored',
+			'title' => 'Test Score',
+			'bpm' => 132,
+			'key' => ['mode' => 'major', 'fifth' => 6],
+		]);
+
+		$this->assertSame([
+			'bpm' => 132,
+			'key' => ['fifth' => 6, 'mode' => 'major'],
+		], $result);
+	}
+
+	public function testValidateMetadataOmitsMissingFields(): void {
+		$this->assertSame([], $this->service->validateMetadata([]));
+		$this->assertSame([], $this->service->validateMetadata(['title' => 'Test']));
+		$this->assertSame(['bpm' => 132], $this->service->validateMetadata(['bpm' => 132]));
+		$this->assertSame(
+			['key' => ['fifth' => 8, 'mode' => 'minor']],
+			$this->service->validateMetadata(['key' => ['fifth' => 8, 'mode' => 'minor']])
+		);
+	}
+
+	public function testValidateMetadataPreservesExplicitNull(): void {
+		$this->assertSame(['bpm' => null], $this->service->validateMetadata(['bpm' => null]));
+		$this->assertSame(['key' => null], $this->service->validateMetadata(['key' => null]));
+		$this->assertSame(
+			['bpm' => null, 'key' => null],
+			$this->service->validateMetadata(['bpm' => null, 'key' => null])
+		);
+	}
+
+	public function testValidateMetadataRejectsInvalidBpm(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('BPM must be an integer between 40 and 280');
+
+		$this->service->validateMetadata(['bpm' => '132']);
+	}
+
+	public function testValidateMetadataRejectsInvalidKey(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Musical key fifth must be an integer between -7 and 8');
+
+		$this->service->validateMetadata([
+			'bpm' => 132,
+			'key' => ['fifth' => 9, 'mode' => 'major'],
+		]);
+	}
+
+	#[TestWith(['musicalKey'])]
+	#[TestWith(['musical_key'])]
+	#[TestWith(['MusicalKey'])]
+	#[TestWith(['MUSICALKEY'])]
+	#[TestWith(['BPM'])]
+	#[TestWith(['Bpm'])]
+	#[TestWith(['Key'])]
+	#[TestWith(['KEY'])]
+	public function testValidateMetadataRejectsUnsupportedFieldNames(string $field): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Invalid score metadata field "' . $field . '"');
+
+		$this->service->validateMetadata([$field => null]);
 	}
 
 	public function testGetScoreByIdRequiresAuthorization(): void {

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/**'
       - 'src/**'
+      - 'tests/frontend/**'
       - 'appinfo/info.xml'
       - 'package.json'
       - 'package-lock.json'
@@ -57,13 +58,22 @@ jobs:
           git --no-pager diff --exit-code 2>&1 | tee /tmp/lock-diff.txt
           exit ${PIPESTATUS[0]}
 
-      - name: Install dependencies & build
-        id: build
+      - name: Install dependencies
+        id: install
         env:
           CYPRESS_INSTALL_BINARY: 0
           PUPPETEER_SKIP_DOWNLOAD: true
+        run: npm ci
+
+      - name: Run frontend unit tests
+        id: frontend-tests
         run: |
-          npm ci
+          npm run test:frontend 2>&1 | tee /tmp/frontend-tests-output.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Build
+        id: build
+        run: |
           npm run build --if-present 2>&1 | tee /tmp/build-output.txt
           exit ${PIPESTATUS[0]}
 
@@ -82,7 +92,7 @@ jobs:
       - name: Write job summary
         if: always()
         run: |
-          echo "## Node.js Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "## Node.js Build and Test Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
           if [ "${{ steps.validate-lock.outcome }}" != "success" ]; then
@@ -93,7 +103,20 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
 
-          if [ "${{ steps.build.outcome }}" != "success" ]; then
+          if [ "${{ steps.frontend-tests.outcome }}" == "success" ]; then
+            echo "### ✅ Frontend unit tests passed" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ steps.frontend-tests.outcome }}" == "failure" ]; then
+            echo "### ❌ Frontend unit tests failed" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            cat /tmp/frontend-tests-output.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ steps.install.outcome }}" == "failure" ]; then
+            echo "### ❌ Dependency installation failed" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ steps.build.outcome }}" == "failure" ]; then
             echo "### ❌ Build failed" >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
             cat /tmp/build-output.txt >> $GITHUB_STEP_SUMMARY
@@ -111,7 +134,9 @@ jobs:
             echo '```diff' >> $GITHUB_STEP_SUMMARY
             head -200 /tmp/diff-output.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
-          else
+          elif [ "${{ steps.build.outcome }}" == "success" ] && [ "${{ steps.check-changes.outcome }}" == "success" ]; then
             echo "### ✅ Build passed" >> $GITHUB_STEP_SUMMARY
             echo "All assets are up to date." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### ⚠️ Build or build verification not completed" >> $GITHUB_STEP_SUMMARY
           fi

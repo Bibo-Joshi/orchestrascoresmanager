@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-20 16:46+0000\n"
+"POT-Creation-Date: 2026-12-23 11:30+0100\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -233,6 +233,24 @@ msgstr "Index ist erforderlich, wenn eine Partitur zu einem Notenbuch hinzugefü
 #, php-format
 msgid "Tag not found: %s"
 msgstr "Tag nicht gefunden: %s"
+
+#, php-format
+msgid "BPM must be an integer between %d and %d"
+msgstr "BPM muss eine ganze Zahl zwischen %d und %d sein"
+
+msgid "Musical key must contain fifth and mode values"
+msgstr "Die Tonart muss Angaben zum Vorzeichenwert und zum Tongeschlecht enthalten"
+
+#, php-format
+msgid "Musical key fifth must be an integer between %d and %d"
+msgstr "Der Vorzeichenwert der Tonart muss eine ganze Zahl zwischen %d und %d sein"
+
+msgid "Musical key mode must be major or minor"
+msgstr "Das Tongeschlecht muss Dur oder Moll sein"
+
+#, php-format
+msgid "Invalid score metadata field \"%s\""
+msgstr "Ungültiges Partitur-Metadatenfeld „%s“"
 
 msgid "Cannot delete score because it is part of a folder collection"
 msgstr "Partitur kann nicht gelöscht werden, da sie Teil einer Ordnersammlung ist"
@@ -718,6 +736,33 @@ msgstr "Partiturtitel und -details durchsuchen"
 msgid "Search"
 msgstr "Suchen"
 
+msgid "Filter"
+msgstr "Filter"
+
+msgid "All keys"
+msgstr "Alle Tonarten"
+
+msgid "Select musical key"
+msgstr "Tonart auswählen"
+
+msgid "Empty"
+msgstr "Leer"
+
+msgid "Not empty"
+msgstr "Nicht leer"
+
+msgid "Musical key"
+msgstr "Tonart"
+
+msgid "Include enharmonically equivalent keys"
+msgstr "Enharmonisch äquivalente Tonarten einbeziehen"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Clear musical key"
+msgstr "Tonart löschen"
+
 msgid "Main app navigation"
 msgstr "Haupt App-Navigation"
 
@@ -813,6 +858,9 @@ msgstr "Schwierigkeit"
 
 msgid "Duration"
 msgstr "Spieldauer"
+
+msgid "BPM"
+msgstr "BPM"
 
 msgid "Medley Contents"
 msgstr "Medley-Inhalt"
@@ -1427,6 +1475,9 @@ msgstr "Geteilt am"
 
 msgid "View online"
 msgstr "Online ansehen"
+
+msgid "BPM must be an integer between 40 and 280"
+msgstr "BPM muss eine ganze Zahl zwischen 40 und 280 sein"
 
 msgid "Sign: {sign}, line: {line}, octave: {octave}"
 msgstr "Schlüsselzeichen: {sign}, Linie: {line}, Oktave: {octave}"
