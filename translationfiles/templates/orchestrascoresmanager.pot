@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-20 16:46+0000\n"
+"POT-Creation-Date: 2026-12-23 11:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -238,6 +238,24 @@ msgstr ""
 
 #, php-format
 msgid "Tag not found: %s"
+msgstr ""
+
+#, php-format
+msgid "BPM must be an integer between %d and %d"
+msgstr ""
+
+msgid "Musical key must contain fifth and mode values"
+msgstr ""
+
+#, php-format
+msgid "Musical key fifth must be an integer between %d and %d"
+msgstr ""
+
+msgid "Musical key mode must be major or minor"
+msgstr ""
+
+#, php-format
+msgid "Invalid score metadata field \"%s\""
 msgstr ""
 
 msgid "Cannot delete score because it is part of a folder collection"
@@ -729,6 +747,33 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+msgid "Filter"
+msgstr ""
+
+msgid "All keys"
+msgstr ""
+
+msgid "Select musical key"
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Not empty"
+msgstr ""
+
+msgid "Musical key"
+msgstr ""
+
+msgid "Include enharmonically equivalent keys"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Clear musical key"
+msgstr ""
+
 msgid "Main app navigation"
 msgstr ""
 
@@ -826,6 +871,9 @@ msgid "Difficulty"
 msgstr ""
 
 msgid "Duration"
+msgstr ""
+
+msgid "BPM"
 msgstr ""
 
 msgid "Medley Contents"
@@ -1453,6 +1501,9 @@ msgid "Shared on"
 msgstr ""
 
 msgid "View online"
+msgstr ""
+
+msgid "BPM must be an integer between 40 and 280"
 msgstr ""
 
 msgid "Sign: {sign}, line: {line}, octave: {octave}"
