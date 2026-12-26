@@ -4,6 +4,8 @@ import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { apiClients } from '@/api/client'
+import { useConductorsScoresStore } from '@/stores/conductorsScoresStore'
+import { usePartsAndVariantsStore } from '@/stores/partsAndVariantsStore'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 
 /**
@@ -18,6 +20,8 @@ export const useScoresStore = defineStore('scores', () => {
 	const isLoaded = ref(false)
 	const isLoading = ref(false)
 	const scoreBooksStore = useScoreBooksStore()
+	const conductorsScoresStore = useConductorsScoresStore()
+	const partsAndVariantsStore = usePartsAndVariantsStore()
 
 	/**
 	 * Get scores sorted by title
@@ -161,6 +165,8 @@ export const useScoresStore = defineStore('scores', () => {
 	async function deleteScore(id: number): Promise<void> {
 		await apiClients.default.scoreApiDeleteScore(id)
 		scores.value = scores.value.filter((s) => s.id !== id)
+		conductorsScoresStore.evictScore(id)
+		partsAndVariantsStore.evictScore(id)
 	}
 
 	return {

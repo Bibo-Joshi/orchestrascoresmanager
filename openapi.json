@@ -1244,6 +1244,27 @@
                         "nullable": true
                     }
                 }
+            },
+            "PartWithVariants": {
+                "type": "object",
+                "required": [
+                    "part",
+                    "variants"
+                ],
+                "properties": {
+                    "part": {
+                        "$ref": "#/components/schemas/Part"
+                    },
+                    "variants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PartVariant"
+                        }
+                    }
+                }
+            },
+            "PartComposition": {
+                "$ref": "#/components/schemas/PartWithVariants"
             }
         }
     },
@@ -7158,7 +7179,9 @@
                                 "type": "object",
                                 "properties": {
                                     "notationPresetId": {
-                                        "type": "object",
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "nullable": true,
                                         "default": null,
                                         "description": "Existing notation preset ID"
                                     },
@@ -15213,6 +15236,241 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants": {
+            "get": {
+                "operationId": "score_api-get-score-parts-with-variants",
+                "summary": "Get all score parts with their variants",
+                "tags": [
+                    "score_api"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Parts and variants",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PartWithVariants"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "score_api-post-score-part-with-variants",
+                "summary": "Create a part and variants atomically",
+                "tags": [
+                    "score_api"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title",
+                                    "variants"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "variants": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "notationPresetId": {
+                                                    "type": "integer",
+                                                    "nullable": true
+                                                },
+                                                "clef": {
+                                                    "oneOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "id"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "sign"
+                                                            ],
+                                                            "properties": {
+                                                                "sign": {
+                                                                    "type": "string"
+                                                                },
+                                                                "line": {
+                                                                    "type": "integer",
+                                                                    "nullable": true
+                                                                },
+                                                                "octave": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "title": {
+                                                                    "type": "string",
+                                                                    "nullable": true
+                                                                }
+                                                            }
+                                                        }
+                                                    ],
+                                                    "nullable": true
+                                                },
+                                                "transposition": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "diatonic",
+                                                        "chromatic",
+                                                        "octave"
+                                                    ],
+                                                    "properties": {
+                                                        "diatonic": {
+                                                            "type": "integer"
+                                                        },
+                                                        "chromatic": {
+                                                            "type": "integer"
+                                                        },
+                                                        "octave": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created part and variants",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PartComposition"
+                                                }
                                             }
                                         }
                                     }

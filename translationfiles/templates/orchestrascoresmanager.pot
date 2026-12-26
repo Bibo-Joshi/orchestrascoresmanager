@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-20 16:46+0000\n"
+"POT-Creation-Date: 2026-12-26 20:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -451,14 +451,6 @@ msgstr ""
 msgid "Clef"
 msgstr ""
 
-msgid ""
-"This transposition cannot be edited with the keyboard. Its exact values will "
-"be preserved unless you select a replacement."
-msgstr ""
-
-msgid "Note spelling"
-msgstr ""
-
 msgid "Score tags"
 msgstr ""
 
@@ -696,6 +688,24 @@ msgstr ""
 msgid "Clone setlist"
 msgstr ""
 
+msgid "Full score"
+msgstr ""
+
+msgid "Condensed score"
+msgstr ""
+
+msgid "Could not save conductor’s score."
+msgstr ""
+
+msgid "Edit conductor’s score"
+msgstr ""
+
+msgid "Add conductor’s score"
+msgstr ""
+
+msgid "Score type"
+msgstr ""
+
 msgid "Confirm"
 msgstr ""
 
@@ -735,6 +745,74 @@ msgstr ""
 msgid "No folder collections yet"
 msgstr ""
 
+msgid "Notation preset"
+msgstr ""
+
+msgid "in {clef}, {note}"
+msgstr ""
+
+msgid "New variant"
+msgstr ""
+
+msgid ""
+"The part was saved, but its clef could not be loaded. Refresh the Parts tab "
+"before retrying."
+msgstr ""
+
+msgid "Could not save part."
+msgstr ""
+
+msgid "Edit part"
+msgstr ""
+
+msgid "Add part"
+msgstr ""
+
+msgid "Part title"
+msgstr ""
+
+msgid "Part description (optional)"
+msgstr ""
+
+msgid "Variants"
+msgstr ""
+
+msgid "Choose notation"
+msgstr ""
+
+msgid "Edit variant"
+msgstr ""
+
+msgid "Remove variant"
+msgstr ""
+
+msgid "Add variant"
+msgstr ""
+
+msgid "Edit part variant"
+msgstr ""
+
+msgid "Add part variant"
+msgstr ""
+
+msgid "Notation preset (optional)"
+msgstr ""
+
+msgid "Edit transposition: {note}"
+msgstr ""
+
+msgid "Variant description (optional)"
+msgstr ""
+
+msgid "Choose a notation preset or clef before saving this variant."
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Select transposition"
+msgstr ""
+
 msgid "Sounding pitch"
 msgstr ""
 
@@ -763,6 +841,68 @@ msgid "Failed to delete score: "
 msgstr ""
 
 msgid "Details"
+msgstr ""
+
+msgid "in {notation}"
+msgstr ""
+
+msgid "Delete conductor’s score"
+msgstr ""
+
+msgid "Delete the {type} conductor’s score?"
+msgstr ""
+
+msgid "Could not delete conductor’s score."
+msgstr ""
+
+msgid "Delete \"{name}\" and its {count} variants?"
+msgstr ""
+
+msgid "Delete \"{name}\"?"
+msgstr ""
+
+msgid "Delete part"
+msgstr ""
+
+msgid "Could not delete part."
+msgstr ""
+
+msgid ""
+"The variant was saved, but its clef could not be loaded. Refresh the Parts "
+"tab before retrying."
+msgstr ""
+
+msgid "Could not save part variant."
+msgstr ""
+
+msgid "Delete part variant"
+msgstr ""
+
+msgid "Delete this part variant?"
+msgstr ""
+
+msgid "Could not delete part variant."
+msgstr ""
+
+msgid "Could not load score parts and conductor’s scores."
+msgstr ""
+
+msgid "Conductor’s scores"
+msgstr ""
+
+msgid "No conductor’s scores"
+msgstr ""
+
+msgid "Parts"
+msgstr ""
+
+msgid "No parts have been added to this score."
+msgstr ""
+
+msgid "Delete part and variants"
+msgstr ""
+
+msgid "Delete variant"
 msgstr ""
 
 msgid "Comments"
@@ -844,6 +984,14 @@ msgid "Physical Copies"
 msgstr ""
 
 msgid "Tags"
+msgstr ""
+
+msgid ""
+"This transposition cannot be edited with the keyboard. Its exact values will "
+"be preserved unless you select a replacement."
+msgstr ""
+
+msgid "Note spelling"
 msgstr ""
 
 msgid "Active"

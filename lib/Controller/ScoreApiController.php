@@ -13,6 +13,7 @@ use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Service\CommentService;
 use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
+use OCA\OrchestraScoresManager\Service\PartCompositionService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
@@ -34,6 +35,8 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerFolderCollectionScore from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerSetlistPage from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPart from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartWithVariants from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartComposition from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerConductorsScore from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
@@ -53,8 +56,108 @@ class ScoreApiController extends OCSController {
 		private readonly SetlistService $setlistService,
 		private readonly PartService $partService,
 		private readonly ConductorsScoreService $conductorsScoreService,
+		private readonly PartCompositionService $partCompositionService,
 	) {
 		parent::__construct($appName, $request);
+	}
+
+	/**
+	 * Get all parts and their variants for a score.
+	 *
+	 * @param int $id Score ID
+	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartWithVariants>, array{}> Parts and variants
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'GET', url: '/scores/{id}/parts-with-variants')]
+	public function getScorePartsWithVariants(int $id): DataResponse {
+		return new DataResponse($this->callService(fn () => $this->partCompositionService->getForScore($id)));
+	}
+
+	/**
+	 * Create a part and its variants atomically.
+	 *
+	 * @param int $id Score ID
+	 * @param string $title Part title
+	 * @param list<array> $variants Variant drafts
+	 * @param string|null $description Part description
+	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartComposition, array{}> Created part and variants
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'POST', url: '/scores/{id}/parts-with-variants')]
+	public function postScorePartWithVariants(int $id, string $title, array $variants = [], ?string $description = null): DataResponse {
+		$validatedVariants = $this->validateVariantDrafts($variants);
+		$created = $this->callService(fn () => $this->partCompositionService->createForScore($id, $title, $description, $validatedVariants));
+		return new DataResponse($created, Http::STATUS_CREATED);
+	}
+
+	/**
+	 * Validate notation fields for every variant draft.
+	 *
+	 * @param list<array> $variants Variant drafts
+	 * @return list<array{notationPresetId?: int|null, clef?: array|null, transposition?: array|null, description?: string|null}> Validated drafts
+	 * @throws OCSBadRequestException If a draft field has an invalid type
+	 */
+	private function validateVariantDrafts(array $variants): array {
+		$validated = [];
+		foreach ($variants as $variant) {
+			if (!is_array($variant)) {
+				throw new OCSBadRequestException('Each part variant must be an object');
+			}
+			$notationPresetId = $variant['notationPresetId'] ?? null;
+			$clef = $variant['clef'] ?? null;
+			$transposition = $variant['transposition'] ?? null;
+			$description = $variant['description'] ?? null;
+			$this->validateNotationTypes($notationPresetId, $clef, $transposition);
+			if ($description !== null && !is_string($description)) {
+				throw new OCSBadRequestException('The variant description must be a string or null');
+			}
+			$validated[] = [
+				'notationPresetId' => $notationPresetId,
+				'clef' => $clef,
+				'transposition' => $transposition,
+				'description' => $description,
+			];
+		}
+		return $validated;
+	}
+
+	/**
+	 * Validate raw notation value types.
+	 *
+	 * @throws OCSBadRequestException If a notation field has an invalid type
+	 */
+	private function validateNotationTypes(mixed $notationPresetId, mixed $clef, mixed $transposition): void {
+		if ($notationPresetId !== null && !is_int($notationPresetId)) {
+			throw new OCSBadRequestException('The notation preset ID must be an integer');
+		}
+		if ($clef !== null && !is_array($clef)) {
+			throw new OCSBadRequestException('The clef must be an object');
+		}
+		if ($transposition !== null && !is_array($transposition)) {
+			throw new OCSBadRequestException('The transposition must be an object');
+		}
+		if (is_array($clef)) {
+			foreach (['id', 'octave'] as $key) {
+				if (array_key_exists($key, $clef) && !is_int($clef[$key])) {
+					throw new OCSBadRequestException('The clef value must be an integer');
+				}
+			}
+			if (array_key_exists('line', $clef) && $clef['line'] !== null && !is_int($clef['line'])) {
+				throw new OCSBadRequestException('The clef line must be an integer or null');
+			}
+			foreach (['sign', 'title'] as $key) {
+				if (array_key_exists($key, $clef) && $clef[$key] !== null && !is_string($clef[$key])) {
+					throw new OCSBadRequestException('The clef value must be a string or null');
+				}
+			}
+		}
+		if (is_array($transposition)) {
+			foreach (['diatonic', 'chromatic', 'octave'] as $key) {
+				if (array_key_exists($key, $transposition) && !is_int($transposition[$key])) {
+					throw new OCSBadRequestException('Transposition values must be integers');
+				}
+			}
+		}
 	}
 
 	/**

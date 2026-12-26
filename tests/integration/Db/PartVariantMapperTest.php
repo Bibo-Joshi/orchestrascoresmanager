@@ -75,6 +75,22 @@ final class PartVariantMapperTest extends MapperTestCase {
 		));
 	}
 
+	public function testFindByScoreIdReturnsOnlyVariantsFromThatScore(): void {
+		$score = $this->createScore('First');
+		$otherScore = $this->createScore('Second');
+		$part = $this->createPart($score->getId(), 'Flute');
+		$this->createPart($score->getId(), 'Oboe');
+		$otherPart = $this->createPart($otherScore->getId(), 'Bassoon');
+		$clef = $this->createClef();
+		$expected = $this->createVariant($part->getId(), $clef->getId());
+		$this->createVariant($otherPart->getId(), $clef->getId());
+
+		$this->assertSame(
+			[$expected->getId()],
+			array_map(static fn (PartVariant $variant): int => $variant->getId(), $this->mapper->findByScoreId($score->getId())),
+		);
+	}
+
 	public function testUnlinkNotationPresetBeforeDeletion(): void {
 		$score = $this->createScore('Score');
 		$part = $this->createPart($score->getId(), 'Flute');

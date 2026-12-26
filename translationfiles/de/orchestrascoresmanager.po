@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-20 16:46+0000\n"
+"POT-Creation-Date: 2026-12-26 20:19+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -448,12 +448,6 @@ msgstr "Beschreibung (optional)"
 msgid "Clef"
 msgstr "Notenschlüssel"
 
-msgid "This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement."
-msgstr "Diese Transposition kann nicht mit der Klaviatur bearbeitet werden. Ihre genauen Werte bleiben erhalten, bis eine andere Transposition ausgewählt wird."
-
-msgid "Note spelling"
-msgstr "Notenbezeichnung"
-
 msgid "Score tags"
 msgstr "Schlagwörter der Partitur"
 
@@ -685,6 +679,24 @@ msgstr "Klonen der Setliste fehlgeschlagen: "
 msgid "Clone setlist"
 msgstr "Setliste klonen"
 
+msgid "Full score"
+msgstr "Vollständige Partitur"
+
+msgid "Condensed score"
+msgstr "Kondensierte Partitur"
+
+msgid "Could not save conductor’s score."
+msgstr "Dirigentenpartitur konnte nicht gespeichert werden."
+
+msgid "Edit conductor’s score"
+msgstr "Dirigentenpartitur bearbeiten"
+
+msgid "Add conductor’s score"
+msgstr "Dirigentenpartitur hinzufügen"
+
+msgid "Score type"
+msgstr "Partiturtyp"
+
 msgid "Confirm"
 msgstr "Bestätigen"
 
@@ -724,6 +736,72 @@ msgstr "Haupt App-Navigation"
 msgid "No folder collections yet"
 msgstr "Noch keine Ordnersammlungen"
 
+msgid "Notation preset"
+msgstr "Notationsvorlage"
+
+msgid "in {clef}, {note}"
+msgstr "in {clef}, {note}"
+
+msgid "New variant"
+msgstr "Neue Variante"
+
+msgid "The part was saved, but its clef could not be loaded. Refresh the Parts tab before retrying."
+msgstr "Der Part wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Parts-Bereich, bevor Sie es erneut versuchen."
+
+msgid "Could not save part."
+msgstr "Part konnte nicht gespeichert werden."
+
+msgid "Edit part"
+msgstr "Part bearbeiten"
+
+msgid "Add part"
+msgstr "Part hinzufügen"
+
+msgid "Part title"
+msgstr "Part-Titel"
+
+msgid "Part description (optional)"
+msgstr "Part-Beschreibung (optional)"
+
+msgid "Variants"
+msgstr "Varianten"
+
+msgid "Choose notation"
+msgstr "Notation auswählen"
+
+msgid "Edit variant"
+msgstr "Variante bearbeiten"
+
+msgid "Remove variant"
+msgstr "Variante entfernen"
+
+msgid "Add variant"
+msgstr "Variante hinzufügen"
+
+msgid "Edit part variant"
+msgstr "Partvariante bearbeiten"
+
+msgid "Add part variant"
+msgstr "Partvariante hinzufügen"
+
+msgid "Notation preset (optional)"
+msgstr "Notationsvorlage (optional)"
+
+msgid "Edit transposition: {note}"
+msgstr "Transposition bearbeiten: {note}"
+
+msgid "Variant description (optional)"
+msgstr "Variantenbeschreibung (optional)"
+
+msgid "Choose a notation preset or clef before saving this variant."
+msgstr "Wählen Sie vor dem Speichern eine Notationsvorlage oder einen Notenschlüssel aus."
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Select transposition"
+msgstr "Transposition auswählen"
+
 msgid "Sounding pitch"
 msgstr "Klingender Ton"
 
@@ -750,6 +828,66 @@ msgstr "Partitur konnte nicht gelöscht werden: "
 
 msgid "Details"
 msgstr "Details"
+
+msgid "in {notation}"
+msgstr "in {notation}"
+
+msgid "Delete conductor’s score"
+msgstr "Dirigentenpartitur löschen"
+
+msgid "Delete the {type} conductor’s score?"
+msgstr "Die Dirigentenpartitur vom Typ {type} löschen?"
+
+msgid "Could not delete conductor’s score."
+msgstr "Dirigentenpartitur konnte nicht gelöscht werden."
+
+msgid "Delete \"{name}\" and its {count} variants?"
+msgstr "„{name}“ und seine {count} Varianten löschen?"
+
+msgid "Delete \"{name}\"?"
+msgstr "„{name}“ löschen?"
+
+msgid "Delete part"
+msgstr "Part löschen"
+
+msgid "Could not delete part."
+msgstr "Part konnte nicht gelöscht werden."
+
+msgid "The variant was saved, but its clef could not be loaded. Refresh the Parts tab before retrying."
+msgstr "Die Variante wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Parts-Bereich, bevor Sie es erneut versuchen."
+
+msgid "Could not save part variant."
+msgstr "Partvariante konnte nicht gespeichert werden."
+
+msgid "Delete part variant"
+msgstr "Partvariante löschen"
+
+msgid "Delete this part variant?"
+msgstr "Diese Partvariante löschen?"
+
+msgid "Could not delete part variant."
+msgstr "Partvariante konnte nicht gelöscht werden."
+
+msgid "Could not load score parts and conductor’s scores."
+msgstr "Parts und Dirigentenpartituren konnten nicht geladen werden."
+
+msgid "Conductor’s scores"
+msgstr "Dirigentenpartituren"
+
+msgid "No conductor’s scores"
+msgstr "Keine Dirigentenpartituren vorhanden"
+
+msgid "Parts"
+msgstr "Parts"
+
+msgid "No parts have been added to this score."
+msgstr "Diesem Score wurden noch keine Parts hinzugefügt."
+
+msgid "Delete part and variants"
+msgstr "Part und Varianten löschen"
+
+msgid "Delete variant"
+msgstr "Variante löschen"
 
 msgid "Comments"
 msgstr "Kommentare"
@@ -831,6 +969,12 @@ msgstr "Physische Exemplare"
 
 msgid "Tags"
 msgstr "Tags"
+
+msgid "This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement."
+msgstr "Diese Transposition kann nicht mit der Klaviatur bearbeitet werden. Ihre genauen Werte bleiben erhalten, bis eine andere Transposition ausgewählt wird."
+
+msgid "Note spelling"
+msgstr "Notenbezeichnung"
 
 msgid "Active"
 msgstr "Aktiv"

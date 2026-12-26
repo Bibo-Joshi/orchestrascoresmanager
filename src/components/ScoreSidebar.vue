@@ -24,6 +24,16 @@
 			<EntityFolderCollectionsList type="score" :entityId="scoreSidebarStore.selectedScore.id" />
 		</NcAppSidebarTab>
 		<NcAppSidebarTab
+			id="parts"
+			:name="t('Parts')">
+			<template #icon>
+				<PartsIcon :size="20" />
+			</template>
+			<ScorePartsTab
+				:scoreId="scoreSidebarStore.selectedScore.id"
+				:editable="editable" />
+		</NcAppSidebarTab>
+		<NcAppSidebarTab
 			id="audioexamples"
 			:name="t('Audio Examples')"
 			:order="-1">
@@ -67,12 +77,13 @@ import { watch } from 'vue'
 import NcAppSidebar from '@nextcloud/vue/components/NcAppSidebar'
 import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 import EntityFolderCollectionsList from '@/components/EntityFolderCollectionsList.vue'
+import ScorePartsTab from '@/components/ScorePartsTab.vue'
 import AudioExamplesList from '@/pages/scores/components/AudioExamplesList.vue'
 import CommentsList from '@/pages/scores/components/CommentsList.vue'
 import ScoreBookInfo from '@/pages/scores/components/ScoreBookInfo.vue'
 import ScoreSetlistsList from '@/pages/scores/components/ScoreSetlistsList.vue'
 import { useScoreSetlists } from '@/composables/useScoreSetlists'
-import { AudioIcon, CommentIcon, FolderCollectionIcon, ScoreBookIcon, SetlistIcon } from '@/icons/vue-material'
+import { AudioIcon, CommentIcon, FolderCollectionIcon, PartsIcon, ScoreBookIcon, SetlistIcon } from '@/icons/vue-material'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { t } from '@/utils/l10n.ts'
 

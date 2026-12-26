@@ -71,6 +71,7 @@ import {
   ScoreApiGetScoreConductorsScoresData,
   ScoreApiGetScoreFolderCollectionsData,
   ScoreApiGetScorePartsData,
+  ScoreApiGetScorePartsWithVariantsData,
   ScoreApiGetScoresData,
   ScoreApiGetScoreSetlistsData,
   ScoreApiPatchScoreData,
@@ -82,6 +83,8 @@ import {
   ScoreApiPostScoreConductorsScoreData,
   ScoreApiPostScoreConductorsScorePayload,
   ScoreApiPostScoreData,
+  ScoreApiPostScorePartWithVariantsData,
+  ScoreApiPostScorePartWithVariantsPayload,
   ScoreApiPostScorePayload,
   ScoreAudioApiDeleteAudioExampleData,
   ScoreAudioApiGetScoreAudioExamplesData,
@@ -2552,6 +2555,49 @@ export class Ocs<
     >({
       path: `/ocs/v2.php/apps/orchestrascoresmanager/settings/user/setlists`,
       method: "PUT",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags score_api
+   * @name ScoreApiGetScorePartsWithVariants
+   * @summary Get all score parts with their variants
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiGetScorePartsWithVariants = (
+    id: number,
+    params: RequestParams = {},
+  ) =>
+    this.request<ScoreApiGetScorePartsWithVariantsData, any>({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags score_api
+   * @name ScoreApiPostScorePartWithVariants
+   * @summary Create a part and variants atomically
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiPostScorePartWithVariants = (
+    id: number,
+    data: ScoreApiPostScorePartWithVariantsPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<ScoreApiPostScorePartWithVariantsData, any>({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "POST",
       body: data,
       secure: true,
       type: "application/json",

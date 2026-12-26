@@ -383,6 +383,13 @@ export interface UserSetlistSettings {
   defaultFolderCollectionId: number | null;
 }
 
+export interface PartWithVariants {
+  part: Part;
+  variants: PartVariant[];
+}
+
+export type PartComposition = PartWithVariants;
+
 export interface ClefApiGetClefsData {
   ocs: {
     meta: OCSMeta;
@@ -870,9 +877,10 @@ export interface PartApiGetPartVariantsData {
 export interface PartApiPostPartVariantPayload {
   /**
    * Existing notation preset ID
+   * @format int64
    * @default null
    */
-  notationPresetId?: object;
+  notationPresetId?: number | null;
   /**
    * Existing clef ID or a new clef payload
    * @default null
@@ -1865,5 +1873,44 @@ export interface UserSettingsPutSetlistSettingsData {
   ocs: {
     meta: OCSMeta;
     data: UserSetlistSettings;
+  };
+}
+
+export interface ScoreApiGetScorePartsWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartWithVariants[];
+  };
+}
+
+export interface ScoreApiPostScorePartWithVariantsPayload {
+  title: string;
+  description?: string | null;
+  variants: {
+    notationPresetId?: number | null;
+    clef?:
+      | {
+          id: number;
+        }
+      | {
+          sign: string;
+          line?: number | null;
+          octave?: number;
+          title?: string | null;
+        }
+      | null;
+    transposition?: {
+      diatonic: number;
+      chromatic: number;
+      octave: number;
+    };
+    description?: string | null;
+  }[];
+}
+
+export interface ScoreApiPostScorePartWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartComposition;
   };
 }

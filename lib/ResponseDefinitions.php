@@ -134,6 +134,11 @@ namespace OCA\OrchestraScoresManager;
  *     notationPresetId: int|null,
  *     description: string|null
  * }
+ * @psalm-type OrchestraScoresManagerPartWithVariants = array{
+ *     part: OrchestraScoresManagerPart,
+ *     variants: list<OrchestraScoresManagerPartVariant>
+ * }
+ * @psalm-type OrchestraScoresManagerPartComposition = OrchestraScoresManagerPartWithVariants
  * @psalm-type OrchestraScoresManagerFolderCollectionVersion = array{
  *     id: int,
  *     folderCollectionId: int,

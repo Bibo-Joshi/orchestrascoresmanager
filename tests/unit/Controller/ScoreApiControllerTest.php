@@ -15,6 +15,7 @@ use OCA\OrchestraScoresManager\Service\CommentService;
 use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\Exceptions\PermissionDeniedException;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
+use OCA\OrchestraScoresManager\Service\PartCompositionService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
@@ -39,6 +40,7 @@ final class ScoreApiControllerTest extends TestCase {
 	private SetlistService $setlistService;
 	private PartService $partService;
 	private ConductorsScoreService $conductorsScoreService;
+	private PartCompositionService $partCompositionService;
 	private IRequest $request;
 	private ScoreApiController $controller;
 
@@ -54,6 +56,7 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->setlistService = $this->createMock(SetlistService::class);
 		$this->partService = $this->createMock(PartService::class);
 		$this->conductorsScoreService = $this->createMock(ConductorsScoreService::class);
+		$this->partCompositionService = $this->createMock(PartCompositionService::class);
 		$this->request = $this->createMock(IRequest::class);
 
 		$this->controller = new ScoreApiController(
@@ -67,7 +70,8 @@ final class ScoreApiControllerTest extends TestCase {
 			$this->folderCollectionService,
 			$this->setlistService,
 			$this->partService,
-			$this->conductorsScoreService
+			$this->conductorsScoreService,
+			$this->partCompositionService,
 		);
 	}
 
@@ -85,6 +89,33 @@ final class ScoreApiControllerTest extends TestCase {
 		$response = $this->controller->postScoreConductorsScore(5, 'condensed', 'Reduced');
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame($data, $response->getData());
+	}
+
+	public function testGetScorePartsWithVariantsReturnsCombinedResults(): void {
+		$data = [['part' => ['id' => 3], 'variants' => []]];
+		$this->partCompositionService->expects($this->once())->method('getForScore')->with(5)->willReturn($data);
+
+		$response = $this->controller->getScorePartsWithVariants(5);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($data, $response->getData());
+	}
+
+	public function testPostScorePartWithVariantsReturnsCreatedComposition(): void {
+		$drafts = [['notationPresetId' => 8, 'clef' => null, 'transposition' => null, 'description' => null]];
+		$created = ['part' => ['id' => 3], 'variants' => [['id' => 4]]];
+		$this->partCompositionService->expects($this->once())->method('createForScore')->with(5, 'Flute', null, $drafts)->willReturn($created);
+
+		$response = $this->controller->postScorePartWithVariants(5, 'Flute', $drafts);
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($created, $response->getData());
+	}
+
+	public function testPostScorePartWithVariantsRejectsNonIntegerPresetId(): void {
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('The notation preset ID must be an integer');
+		$this->controller->postScorePartWithVariants(5, 'Flute', [['notationPresetId' => '8']]);
 	}
 
 	public function testGetScoreConductorsScoresMapsInvalidInputToBadRequest(): void {

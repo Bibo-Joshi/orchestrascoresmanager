@@ -18,6 +18,7 @@ use OCA\OrchestraScoresManager\Service\NotationPresetService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\PartVariantService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class PartVariantServiceTest extends TestCase {
 			$this->presetService,
 			$authorization,
 			$this->createMock(PartVariantPolicy::class),
+			$this->createMock(IDBConnection::class),
 			$l10n,
 		);
 		$part = new Part();

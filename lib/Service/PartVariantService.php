@@ -16,7 +16,9 @@ use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
+use OCP\IDBConnection;
 use OCP\IL10N;
+use Throwable;
 
 /**
  * Business operations for part notation variants.
@@ -43,6 +45,7 @@ class PartVariantService {
 		private readonly NotationPresetService $notationPresetService,
 		private readonly AuthorizationService $authorizationService,
 		private readonly PartVariantPolicy $partVariantPolicy,
+		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
 	}
@@ -94,6 +97,21 @@ class PartVariantService {
 	}
 
 	/**
+	 * Get variants for every part of a score with one database query.
+	 *
+	 * @param int $scoreId Score ID
+	 * @return list<array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null}> Variants
+	 * @throws Exception
+	 */
+	public function getPartVariantsForScore(int $scoreId): array {
+		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_READ);
+		return array_map(
+			static fn (PartVariant $variant): array => $variant->jsonSerialize(),
+			$this->partVariantMapper->findByScoreId($scoreId),
+		);
+	}
+
+	/**
 	 * Create a variant using a preset ID or explicit clef and transposition.
 	 *
 	 * @param int $partId Parent part ID
@@ -106,6 +124,36 @@ class PartVariantService {
 	 * @throws Exception
 	 */
 	public function createPartVariant(
+		int $partId,
+		?int $notationPresetId = null,
+		?array $clef = null,
+		?array $transposition = null,
+		?string $description = null,
+	): array {
+		$this->db->beginTransaction();
+		try {
+			$result = $this->createPartVariantInTransaction($partId, $notationPresetId, $clef, $transposition, $description);
+			$this->db->commit();
+			return $result;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Create a variant while the caller owns the active database transaction.
+	 *
+	 * @param int $partId Parent part ID
+	 * @param int|null $notationPresetId Existing notation preset ID
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition
+	 * @param string|null $description Optional description
+	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Created part variant
+	 * @throws InvalidArgumentException If the parent or notation input is invalid
+	 * @throws Exception
+	 */
+	public function createPartVariantInTransaction(
 		int $partId,
 		?int $notationPresetId = null,
 		?array $clef = null,
@@ -142,6 +190,36 @@ class PartVariantService {
 	 * @throws Exception
 	 */
 	public function updatePartVariant(
+		PartVariant $variant,
+		?int $notationPresetId = null,
+		?array $clef = null,
+		?array $transposition = null,
+		?string $description = null,
+	): array {
+		$this->db->beginTransaction();
+		try {
+			$result = $this->updatePartVariantInTransaction($variant, $notationPresetId, $clef, $transposition, $description);
+			$this->db->commit();
+			return $result;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Update a variant while the caller owns the active database transaction.
+	 *
+	 * @param PartVariant $variant Existing variant
+	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
+	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Replacement clef payload
+	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition
+	 * @param string|null $description Replacement description
+	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Updated part variant
+	 * @throws InvalidArgumentException If the notation input is invalid
+	 * @throws Exception
+	 */
+	public function updatePartVariantInTransaction(
 		PartVariant $variant,
 		?int $notationPresetId = null,
 		?array $clef = null,
