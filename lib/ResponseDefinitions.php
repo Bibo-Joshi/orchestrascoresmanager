@@ -113,10 +113,21 @@ namespace OCA\OrchestraScoresManager;
  *     octave: int,
  *     title: string|null
  * }
+ * @psalm-type OrchestraScoresManagerClefInput = array{id: int}|array{
+ *      sign: string,
+ *      line: int|null,
+ *      octave: int,
+ *      title: string|null
+ *  }
+ * @psalm-type OrchestraScoresManagerTransposition = array{
+ *     diatonic: int,
+ *     chromatic: int,
+ *     octave: int
+ *  }
  * @psalm-type OrchestraScoresManagerNotationPreset = array{
  *     id: int,
  *     clefId: int,
- *     transposition: array{diatonic: int, chromatic: int, octave: int},
+ *     transposition: OrchestraScoresManagerTransposition,
  *     title: string,
  *     description: string|null
  * }
@@ -126,20 +137,18 @@ namespace OCA\OrchestraScoresManager;
  *     title: string,
  *     description: string|null
  * }
- * @psalm-type OrchestraScoresManagerTransposition = array{diatonic: int, chromatic: int, octave: int}
  * @psalm-type OrchestraScoresManagerPartVariant = array{
  *     id: int,
  *     partId: int,
  *     clefId: int,
- *     transposition: array{diatonic: int, chromatic: int, octave: int},
+ *     transposition: OrchestraScoresManagerTransposition,
  *     notationPresetId: int|null,
  *     description: string|null
  * }
- * @psalm-type OrchestraScoresManagerRawNotationArray = array<array-key, mixed>
  * @psalm-type OrchestraScoresManagerPartVariantDraft = array{
  *     notationPresetId?: int|null,
- *     clef?: OrchestraScoresManagerRawNotationArray|null,
- *     transposition?: OrchestraScoresManagerRawNotationArray|null,
+ *     clef?: OrchestraScoresManagerClef|null,
+ *     transposition?: OrchestraScoresManagerTransposition|null,
  *     description?: string|null
  * }
  * @psalm-type OrchestraScoresManagerPartWithVariants = array{

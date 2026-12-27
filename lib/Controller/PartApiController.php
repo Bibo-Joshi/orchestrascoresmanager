@@ -122,8 +122,8 @@ class PartApiController extends OCSController {
 	 *
 	 * @param int $id Parent part ID
 	 * @param mixed $notationPresetId Existing notation preset ID
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition payload
+	 * @param OrchestraScoresManagerClefInput|null $clef Existing clef ID or a new clef payload
+	 * @param OrchestraScoresManagerTransposition|null $transposition Complete transposition payload
 	 * @param string|null $description Optional variant description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartVariant, array{}> Created part variant
 	 *

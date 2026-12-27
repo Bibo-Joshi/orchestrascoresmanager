@@ -52,6 +52,49 @@
                     }
                 }
             },
+            "ClefInput": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "format": "int64"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "sign",
+                            "line",
+                            "octave",
+                            "title"
+                        ],
+                        "properties": {
+                            "sign": {
+                                "type": "string"
+                            },
+                            "line": {
+                                "type": "integer",
+                                "format": "int64",
+                                "nullable": true
+                            },
+                            "octave": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "title": {
+                                "type": "string",
+                                "nullable": true
+                            }
+                        }
+                    }
+                ]
+            },
             "Comment": {
                 "type": "object",
                 "required": [
@@ -261,26 +304,7 @@
                         "format": "int64"
                     },
                     "transposition": {
-                        "type": "object",
-                        "required": [
-                            "diatonic",
-                            "chromatic",
-                            "octave"
-                        ],
-                        "properties": {
-                            "diatonic": {
-                                "type": "integer",
-                                "format": "int64"
-                            },
-                            "chromatic": {
-                                "type": "integer",
-                                "format": "int64"
-                            },
-                            "octave": {
-                                "type": "integer",
-                                "format": "int64"
-                            }
-                        }
+                        "$ref": "#/components/schemas/Transposition"
                     },
                     "title": {
                         "type": "string"
@@ -368,31 +392,42 @@
                         "format": "int64"
                     },
                     "transposition": {
-                        "type": "object",
-                        "required": [
-                            "diatonic",
-                            "chromatic",
-                            "octave"
-                        ],
-                        "properties": {
-                            "diatonic": {
-                                "type": "integer",
-                                "format": "int64"
-                            },
-                            "chromatic": {
-                                "type": "integer",
-                                "format": "int64"
-                            },
-                            "octave": {
-                                "type": "integer",
-                                "format": "int64"
-                            }
-                        }
+                        "$ref": "#/components/schemas/Transposition"
                     },
                     "notationPresetId": {
                         "type": "integer",
                         "format": "int64",
                         "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            "PartVariantDraft": {
+                "type": "object",
+                "properties": {
+                    "notationPresetId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "clef": {
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Clef"
+                            }
+                        ]
+                    },
+                    "transposition": {
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Transposition"
+                            }
+                        ]
                     },
                     "description": {
                         "type": "string",
@@ -1244,6 +1279,28 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "Transposition": {
+                "type": "object",
+                "required": [
+                    "diatonic",
+                    "chromatic",
+                    "octave"
+                ],
+                "properties": {
+                    "diatonic": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "chromatic": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "octave": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 }
             },
@@ -5802,68 +5859,12 @@
                                 ],
                                 "properties": {
                                     "clef": {
-                                        "description": "Clef ID or new clef notation",
-                                        "anyOf": [
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
-                                            }
-                                        ]
+                                        "$ref": "#/components/schemas/ClefInput",
+                                        "description": "Clef ID or new clef notation"
                                     },
                                     "transposition": {
-                                        "type": "object",
-                                        "description": "Preset transposition",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            }
-                                        }
+                                        "$ref": "#/components/schemas/Transposition",
+                                        "description": "Preset transposition"
                                     },
                                     "title": {
                                         "type": "string",
@@ -6191,69 +6192,21 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Optional clef ID or new clef notation",
-                                        "anyOf": [
+                                        "allOf": [
                                             {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
+                                                "$ref": "#/components/schemas/ClefInput"
                                             }
                                         ]
                                     },
                                     "transposition": {
-                                        "type": "object",
                                         "nullable": true,
                                         "default": null,
                                         "description": "Replacement transposition",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
+                                        "allOf": [
+                                            {
+                                                "$ref": "#/components/schemas/Transposition"
                                             }
-                                        }
+                                        ]
                                     },
                                     "title": {
                                         "type": "string",
@@ -7187,69 +7140,21 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Existing clef ID or a new clef payload",
-                                        "anyOf": [
+                                        "allOf": [
                                             {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
+                                                "$ref": "#/components/schemas/ClefInput"
                                             }
                                         ]
                                     },
                                     "transposition": {
-                                        "type": "object",
                                         "nullable": true,
                                         "default": null,
                                         "description": "Complete transposition payload",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
+                                        "allOf": [
+                                            {
+                                                "$ref": "#/components/schemas/Transposition"
                                             }
-                                        }
+                                        ]
                                     },
                                     "description": {
                                         "type": "string",
@@ -7415,6 +7320,62 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "If the request is invalid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "If the user lacks permission",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -7478,69 +7439,21 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Replacement clef payload",
-                                        "anyOf": [
+                                        "allOf": [
                                             {
-                                                "type": "object",
-                                                "required": [
-                                                    "id"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "required": [
-                                                    "sign"
-                                                ],
-                                                "properties": {
-                                                    "sign": {
-                                                        "type": "string"
-                                                    },
-                                                    "line": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "nullable": true
-                                                    },
-                                                    "octave": {
-                                                        "type": "integer",
-                                                        "format": "int64"
-                                                    },
-                                                    "title": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                }
+                                                "$ref": "#/components/schemas/ClefInput"
                                             }
                                         ]
                                     },
                                     "transposition": {
-                                        "type": "object",
                                         "nullable": true,
                                         "default": null,
                                         "description": "Replacement transposition payload",
-                                        "required": [
-                                            "diatonic",
-                                            "chromatic",
-                                            "octave"
-                                        ],
-                                        "properties": {
-                                            "diatonic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "chromatic": {
-                                                "type": "integer",
-                                                "format": "int64"
-                                            },
-                                            "octave": {
-                                                "type": "integer",
-                                                "format": "int64"
+                                        "allOf": [
+                                            {
+                                                "$ref": "#/components/schemas/Transposition"
                                             }
-                                        }
+                                        ]
                                     },
                                     "description": {
                                         "type": "string",
@@ -7599,6 +7512,62 @@
                                                 "data": {
                                                     "$ref": "#/components/schemas/PartVariant"
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input types or values",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "If the user lacks permission",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -7697,6 +7666,62 @@
                                                 "data": {
                                                     "type": "object"
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input types or values",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "If the user lacks permission",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -7927,62 +7952,7 @@
                                         "default": [],
                                         "description": "Variant drafts",
                                         "items": {
-                                            "type": "object",
-                                            "properties": {
-                                                "notationPresetId": {
-                                                    "type": "integer",
-                                                    "format": "int64",
-                                                    "nullable": true
-                                                },
-                                                "clef": {
-                                                    "type": "object",
-                                                    "nullable": true,
-                                                    "required": [
-                                                        "sign"
-                                                    ],
-                                                    "properties": {
-                                                        "sign": {
-                                                            "type": "string"
-                                                        },
-                                                        "line": {
-                                                            "type": "integer",
-                                                            "format": "int64",
-                                                            "nullable": true
-                                                        },
-                                                        "octave": {
-                                                            "type": "integer",
-                                                            "format": "int64"
-                                                        }
-                                                    }
-                                                },
-                                                "transposition": {
-                                                    "type": "object",
-                                                    "nullable": true,
-                                                    "required": [
-                                                        "diatonic",
-                                                        "chromatic",
-                                                        "octave"
-                                                    ],
-                                                    "properties": {
-                                                        "diatonic": {
-                                                            "type": "integer",
-                                                            "format": "int64"
-                                                        },
-                                                        "chromatic": {
-                                                            "type": "integer",
-                                                            "format": "int64"
-                                                        },
-                                                        "octave": {
-                                                            "type": "integer",
-                                                            "format": "int64"
-                                                        }
-                                                    }
-                                                },
-                                                "description": {
-                                                    "type": "string",
-                                                    "nullable": true
-                                                }
-                                            }
+                                            "$ref": "#/components/schemas/PartVariantDraft"
                                         }
                                     },
                                     "description": {

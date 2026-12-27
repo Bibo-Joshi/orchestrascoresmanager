@@ -12,11 +12,15 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
  * @psalm-import-type OrchestraScoresManagerPartVariant from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerClefInput from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -38,6 +42,10 @@ class PartVariantApiController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> Part variant
 	 *
 	 * 200: Successful response with the part variant
+	 * 400: Bad request
+	 * 403: Forbidden
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/part-variants/{id}')]
@@ -50,12 +58,16 @@ class PartVariantApiController extends OCSController {
 	 *
 	 * @param int $id Part variant ID
 	 * @param int|null $notationPresetId Replacement notation preset ID
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Replacement clef payload
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition payload
+	 * @param OrchestraScoresManagerClefInput|null $clef Replacement clef payload
+	 * @param OrchestraScoresManagerTransposition|null $transposition Replacement transposition payload
 	 * @param string|null $description Replacement description
 	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerPartVariant, array{}> Updated part variant
 	 *
 	 * 200: Part variant updated successfully
+	 * 400: Bad request
+	 * 403: Forbidden
+	 * @throws OCSBadRequestException Invalid input types or values
+	 * @throws OCSForbiddenException If the user lacks permission
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'PATCH', url: '/part-variants/{id}')]
@@ -79,6 +91,10 @@ class PartVariantApiController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, array{}, array{}> Empty response
 	 *
 	 * 200: Part variant deleted successfully
+	 * 400: Bad request
+	 * 403: Forbidden
+	 * @throws OCSBadRequestException Invalid input types or values
+	 * @throws OCSForbiddenException If the user lacks permission
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'DELETE', url: '/part-variants/{id}')]

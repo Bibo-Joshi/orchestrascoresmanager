@@ -24,7 +24,6 @@ use Throwable;
 /**
  * Business operations for part notation variants.
  *
- * @psalm-import-type OrchestraScoresManagerRawNotationArray from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  */
 class PartVariantService {
@@ -120,8 +119,8 @@ class PartVariantService {
 	 *
 	 * @param int $partId Parent part ID
 	 * @param int|null $notationPresetId Existing preset ID
-	 * @param OrchestraScoresManagerRawNotationArray|null $clef Existing clef ID or a new clef payload
-	 * @param OrchestraScoresManagerRawNotationArray|null $transposition Complete transposition
+	 * @param array|null $clef Existing clef ID or a new clef payload
+	 * @param array|null $transposition Complete transposition
 	 * @param string|null $description Optional description
 	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Created variant
 	 * @throws InvalidArgumentException If the parent or notation input is invalid
@@ -150,8 +149,8 @@ class PartVariantService {
 	 *
 	 * @param int $partId Parent part ID
 	 * @param int|null $notationPresetId Existing notation preset ID
-	 * @param OrchestraScoresManagerRawNotationArray|null $clef Existing clef ID or a new clef payload
-	 * @param OrchestraScoresManagerRawNotationArray|null $transposition Complete transposition
+	 * @param array|null $clef Existing clef ID or a new clef payload
+	 * @param array|null $transposition Complete transposition
 	 * @param string|null $description Optional description
 	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Created part variant
 	 * @throws InvalidArgumentException If the parent or notation input is invalid
@@ -186,8 +185,8 @@ class PartVariantService {
 	 *
 	 * @param PartVariant $variant Existing variant
 	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
-	 * @param OrchestraScoresManagerRawNotationArray|null $clef Replacement clef payload, or null to leave unchanged
-	 * @param OrchestraScoresManagerRawNotationArray|null $transposition Replacement transposition, or null to leave unchanged
+	 * @param array|null $clef Replacement clef payload, or null to leave unchanged
+	 * @param array|null $transposition Replacement transposition, or null to leave unchanged
 	 * @param string|null $description Replacement description, or null to leave unchanged
 	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Updated variant
 	 * @throws InvalidArgumentException If the notation input is invalid
@@ -216,8 +215,8 @@ class PartVariantService {
 	 *
 	 * @param PartVariant $variant Existing variant
 	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
-	 * @param OrchestraScoresManagerRawNotationArray|null $clef Replacement clef payload
-	 * @param OrchestraScoresManagerRawNotationArray|null $transposition Replacement transposition
+	 * @param array|null $clef Replacement clef payload
+	 * @param array|null $transposition Replacement transposition
 	 * @param string|null $description Replacement description
 	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Updated part variant
 	 * @throws InvalidArgumentException If the notation input is invalid
@@ -271,8 +270,8 @@ class PartVariantService {
 	 * Resolve one supported notation input form into its own notation fields and preset link.
 	 *
 	 * @param int|null $notationPresetId Preset ID form
-	 * @param OrchestraScoresManagerRawNotationArray|null $clef Explicit clef form
-	 * @param OrchestraScoresManagerRawNotationArray|null $transposition Explicit transposition form
+	 * @param array|null $clef Explicit clef form
+	 * @param array|null $transposition Explicit transposition form
 	 * @param PartVariant|null $stored Variant being updated
 	 * @return array{int, OrchestraScoresManagerTransposition, int|null}
 	 * @throws InvalidArgumentException If input is incomplete, ambiguous, or references missing entities

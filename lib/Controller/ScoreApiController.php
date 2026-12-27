@@ -40,6 +40,7 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerPartComposition from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPartVariantDraft from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerConductorsScore from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -84,7 +85,7 @@ class ScoreApiController extends OCSController {
 	 *
 	 * @param int $id Score ID
 	 * @param string $title Part title
-	 * @param list<array{notationPresetId?: int|null, clef?: array{sign: string, line?: int|null, octave?: int}|null, transposition?: array{diatonic: int, chromatic: int, octave: int}|null, description?: string|null}> $variants Variant drafts
+	 * @param list<OrchestraScoresManagerPartVariantDraft> $variants Variant drafts
 	 * @param string|null $description Part description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartComposition, array{}> Created part and variants
 	 *
@@ -113,14 +114,16 @@ class ScoreApiController extends OCSController {
 			if (!is_array($variant)) {
 				throw new OCSBadRequestException('Each part variant must be an object');
 			}
-			$notationPresetId = $variant['notationPresetId'] ?? null;
-			$clef = $variant['clef'] ?? null;
-			$transposition = $variant['transposition'] ?? null;
-			$description = $variant['description'] ?? null;
-			[$notationPresetId, $clef, $transposition] = NotationInputValidator::validateTypes($notationPresetId, $clef, $transposition);
-			if ($description !== null && !is_string($description)) {
+			[$notationPresetId, $clef, $transposition] = NotationInputValidator::validateTypes(
+				$variant['notationPresetId'] ?? null,
+				$variant['clef'] ?? null,
+				$variant['transposition'] ?? null,
+			);
+
+			if (isset($variant['description']) && !is_string($variant['description'])) {
 				throw new OCSBadRequestException('The variant description must be a string or null');
 			}
+			$description = $variant['description'] ?? null;
 			$validated[] = [
 				'notationPresetId' => $notationPresetId,
 				'clef' => $clef,
