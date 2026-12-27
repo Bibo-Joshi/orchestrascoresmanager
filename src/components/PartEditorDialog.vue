@@ -12,7 +12,8 @@
 					<NcListItem v-for="(draft, index) in drafts"
 						:key="draft.key"
 						:name="variantLabel(draft)"
-						forceDisplayActions>
+						forceDisplayActions
+						@click.stop.prevent>
 						<template #subname>
 							{{ draft.description || (draft.notationPresetId || draft.clefId || draft.newClef ? '' : t('Choose notation')) }}
 						</template>
@@ -183,6 +184,7 @@ async function save(): Promise<void> {
 </script>
 
 <style scoped>
-.part-editor { display: flex; flex-direction: column; gap: 12px; }
+.part-editor { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.part-editor h3 { margin: 0; }
 .draft-list { padding: 0; margin: 0; }
 </style>

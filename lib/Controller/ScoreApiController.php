@@ -17,6 +17,7 @@ use OCA\OrchestraScoresManager\Service\PartCompositionService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
+use OCA\OrchestraScoresManager\Utility\NotationInputValidator;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -37,6 +38,7 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerPart from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPartWithVariants from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPartComposition from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartVariantDraft from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerConductorsScore from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
@@ -101,8 +103,8 @@ class ScoreApiController extends OCSController {
 	/**
 	 * Validate notation fields for every variant draft.
 	 *
-	 * @param list<array{notationPresetId?: int|null, clef?: array{sign: string, line?: int|null, octave?: int}|null, transposition?: array{diatonic: int, chromatic: int, octave: int}|null, description?: string|null}> $variants Variant drafts
-	 * @return list<array{notationPresetId?: int|null, clef?: array|null, transposition?: array|null, description?: string|null}> Validated drafts
+	 * @param array<array-key, mixed> $variants Raw variant drafts
+	 * @return list<OrchestraScoresManagerPartVariantDraft> Validated drafts
 	 * @throws OCSBadRequestException If a draft field has an invalid type
 	 */
 	private function validateVariantDrafts(array $variants): array {
@@ -115,7 +117,7 @@ class ScoreApiController extends OCSController {
 			$clef = $variant['clef'] ?? null;
 			$transposition = $variant['transposition'] ?? null;
 			$description = $variant['description'] ?? null;
-			$this->validateNotationTypes($notationPresetId, $clef, $transposition);
+			[$notationPresetId, $clef, $transposition] = NotationInputValidator::validateTypes($notationPresetId, $clef, $transposition);
 			if ($description !== null && !is_string($description)) {
 				throw new OCSBadRequestException('The variant description must be a string or null');
 			}
@@ -127,45 +129,6 @@ class ScoreApiController extends OCSController {
 			];
 		}
 		return $validated;
-	}
-
-	/**
-	 * Validate raw notation value types.
-	 *
-	 * @throws OCSBadRequestException If a notation field has an invalid type
-	 */
-	private function validateNotationTypes(mixed $notationPresetId, mixed $clef, mixed $transposition): void {
-		if ($notationPresetId !== null && !is_int($notationPresetId)) {
-			throw new OCSBadRequestException('The notation preset ID must be an integer');
-		}
-		if ($clef !== null && !is_array($clef)) {
-			throw new OCSBadRequestException('The clef must be an object');
-		}
-		if ($transposition !== null && !is_array($transposition)) {
-			throw new OCSBadRequestException('The transposition must be an object');
-		}
-		if (is_array($clef)) {
-			foreach (['id', 'octave'] as $key) {
-				if (array_key_exists($key, $clef) && !is_int($clef[$key])) {
-					throw new OCSBadRequestException('The clef value must be an integer');
-				}
-			}
-			if (array_key_exists('line', $clef) && $clef['line'] !== null && !is_int($clef['line'])) {
-				throw new OCSBadRequestException('The clef line must be an integer or null');
-			}
-			foreach (['sign', 'title'] as $key) {
-				if (array_key_exists($key, $clef) && $clef[$key] !== null && !is_string($clef[$key])) {
-					throw new OCSBadRequestException('The clef value must be a string or null');
-				}
-			}
-		}
-		if (is_array($transposition)) {
-			foreach (['diatonic', 'chromatic', 'octave'] as $key) {
-				if (array_key_exists($key, $transposition) && !is_int($transposition[$key])) {
-					throw new OCSBadRequestException('Transposition values must be integers');
-				}
-			}
-		}
 	}
 
 	/**

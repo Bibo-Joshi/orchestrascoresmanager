@@ -7,6 +7,7 @@
 				:inputLabel="t('Score type')"
 				:clearable="false"
 				:searchable="false"
+				:disabled="hasBothTypes"
 				@update:modelValue="type = $event?.value ?? type" />
 			<NcTextField v-model="description" :label="t('Description (optional)')" maxlength="160" />
 		</div>
@@ -40,6 +41,8 @@ const store = useConductorsScoresStore()
 const type = ref<'full' | 'condensed' | ''>('')
 const description = ref('')
 const saving = ref(false)
+const hasBothTypes = computed(() => props.available.some((entry) => entry.type === 'full')
+	&& props.available.some((entry) => entry.type === 'condensed'))
 const typeOptions = computed(() => {
 	const current = props.score?.type
 	return (['full', 'condensed'] as const)

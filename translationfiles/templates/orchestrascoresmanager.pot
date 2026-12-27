@@ -804,9 +804,6 @@ msgstr ""
 msgid "Variant description (optional)"
 msgstr ""
 
-msgid "Choose a notation preset or clef before saving this variant."
-msgstr ""
-
 msgid "Done"
 msgstr ""
 
@@ -897,6 +894,12 @@ msgid "Parts"
 msgstr ""
 
 msgid "No parts have been added to this score."
+msgstr ""
+
+msgid "Hide variants"
+msgstr ""
+
+msgid "Show variants"
 msgstr ""
 
 msgid "Delete part and variants"

@@ -12,6 +12,40 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 
 final class PartCompositionServiceTest extends TestCase {
+	public function testGetForScoreAttachesVariantsToTheirParts(): void {
+		$partService = $this->createMock(PartService::class);
+		$variantService = $this->createMock(PartVariantService::class);
+		$db = $this->createMock(IDBConnection::class);
+		$parts = [
+			['id' => 9, 'scoreId' => 4, 'title' => 'Flute', 'description' => null],
+			['id' => 10, 'scoreId' => 4, 'title' => 'Oboe', 'description' => null],
+			['id' => 11, 'scoreId' => 4, 'title' => 'Bassoon', 'description' => null],
+		];
+		$variants = [
+			['id' => 12, 'partId' => 10, 'clefId' => 3, 'transposition' => ['diatonic' => 0, 'chromatic' => 0, 'octave' => 0], 'notationPresetId' => null, 'description' => null],
+			['id' => 11, 'partId' => 9, 'clefId' => 2, 'transposition' => ['diatonic' => 1, 'chromatic' => 2, 'octave' => 0], 'notationPresetId' => 8, 'description' => 'Solo'],
+		];
+		$partService->expects(self::once())->method('getPartsForScore')->with(4)->willReturn($parts);
+		$variantService->expects(self::once())->method('getPartVariantsForScore')->with(4)->willReturn($variants);
+		$service = new PartCompositionService($partService, $variantService, $db);
+
+		self::assertSame([
+			['part' => $parts[0], 'variants' => [$variants[1]]],
+			['part' => $parts[1], 'variants' => [$variants[0]]],
+			['part' => $parts[2], 'variants' => []],
+		], $service->getForScore(4));
+	}
+
+	public function testGetForScoreReturnsEmptyListWhenScoreHasNoParts(): void {
+		$partService = $this->createMock(PartService::class);
+		$variantService = $this->createMock(PartVariantService::class);
+		$partService->expects(self::once())->method('getPartsForScore')->with(4)->willReturn([]);
+		$variantService->expects(self::once())->method('getPartVariantsForScore')->with(4)->willReturn([]);
+		$service = new PartCompositionService($partService, $variantService, $this->createMock(IDBConnection::class));
+
+		self::assertSame([], $service->getForScore(4));
+	}
+
 	public function testCreateForScoreCommitsPartAndVariantsTogether(): void {
 		$partService = $this->createMock(PartService::class);
 		$variantService = $this->createMock(PartVariantService::class);

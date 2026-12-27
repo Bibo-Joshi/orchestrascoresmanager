@@ -272,6 +272,25 @@ final class PartVariantServiceTest extends TestCase {
 		$this->assertSame([$variant->jsonSerialize()], $this->service->getPartVariantsForPart(5));
 	}
 
+	public function testGetPartVariantsForScoreSerializesMapperResults(): void {
+		$variants = [
+			$this->variant(6, 5, 4, 1, 0, 12),
+			$this->variant(7, 8, 3, -1, 2, null),
+		];
+		$this->mapper->expects($this->once())->method('findByScoreId')->with(15)->willReturn($variants);
+
+		$this->assertSame(
+			array_map(static fn (PartVariant $variant): array => $variant->jsonSerialize(), $variants),
+			$this->service->getPartVariantsForScore(15),
+		);
+	}
+
+	public function testGetPartVariantsForScoreReturnsEmptyList(): void {
+		$this->mapper->expects($this->once())->method('findByScoreId')->with(15)->willReturn([]);
+
+		$this->assertSame([], $this->service->getPartVariantsForScore(15));
+	}
+
 	public function testFindTranslatesMissingVariant(): void {
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('missing'));
 		$this->expectException(InvalidArgumentException::class);

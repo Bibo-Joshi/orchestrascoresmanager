@@ -8,11 +8,6 @@
 			<section>
 				<div class="section-heading">
 					<h2>{{ t('Conductor’s scores') }}</h2>
-					<NcButton v-if="editable && availableConductorTypes.length > 0" @click="editConductor(null)">
-						<template #icon>
-							<AddIcon :size="20" />
-						</template>{{ t('Add conductor’s score') }}
-					</NcButton>
 				</div>
 				<p v-if="conductorScores.length === 0" class="empty-section">
 					{{ t('No conductor’s scores') }}
@@ -22,7 +17,8 @@
 						:key="score.id"
 						:name="conductorTypeLabel(score.type)"
 						:subname="score.description || ''"
-						forceDisplayActions>
+						forceDisplayActions
+						@click.stop.prevent>
 						<template #icon>
 							<FullScoreIcon v-if="score.type === 'full'" :size="20" />
 							<CondensedScoreIcon v-else :size="20" />
@@ -41,57 +37,67 @@
 						</template>
 					</NcListItem>
 				</ul>
+				<NcButton v-if="editable && availableConductorTypes.length > 0" class="section-action" @click="editConductor(null)">
+					<template #icon>
+						<AddIcon :size="20" />
+					</template>{{ t('Add conductor’s score') }}
+				</NcButton>
 			</section>
 			<hr class="section-separator">
 			<section>
 				<div class="section-heading">
 					<h2>{{ t('Parts') }}</h2>
-					<NcButton v-if="editable" @click="editPart(null)">
-						<template #icon>
-							<AddIcon :size="20" />
-						</template>{{ t('Add part') }}
-					</NcButton>
 				</div>
 				<p v-if="parts.length === 0" class="empty-section">
 					{{ t('No parts have been added to this score.') }}
 				</p>
 				<ul v-else class="entity-list">
 					<template v-for="entry in parts" :key="entry.part.id">
-						<ExpandableListItem
-							v-if="entry.variants.length > 1"
-							:name="entry.part.title"
-							:expanded="expandedParts.has(entry.part.id)"
-							:bold="true"
-							@toggle="togglePart(entry.part.id)">
-							<template #icon>
-								<PartsIcon :size="20" />
-							</template>
-							<template #subname>
-								{{ entry.part.description || '' }}
-							</template>
-							<template v-if="editable" #actions>
-								<NcActionButton @click="editPart(entry.part)">
-									<template #icon>
-										<EditIcon :size="20" />
-									</template>{{ t('Edit part') }}
-								</NcActionButton>
-								<NcActionButton @click="addVariant(entry.part)">
-									<template #icon>
-										<AddIcon :size="20" />
-									</template>{{ t('Add variant') }}
-								</NcActionButton>
-								<NcActionButton @click="removePart(entry.part)">
-									<template #icon>
-										<DeleteIcon :size="20" />
-									</template>{{ t('Delete part and variants') }}
-								</NcActionButton>
-							</template>
-							<template #nested>
+						<template v-if="entry.variants.length > 1">
+							<NcListItem
+								:name="entry.part.title"
+								:bold="true"
+								forceDisplayActions
+								@click.stop.prevent>
+								<template #icon>
+									<PartsIcon :size="20" />
+								</template>
+								<template #subname>
+									{{ entry.part.description || '' }}
+								</template>
+								<template #actions>
+									<NcActionButton @click="togglePart(entry.part.id)">
+										<template #icon>
+											<ExpandedIcon v-if="expandedParts.has(entry.part.id)" :size="20" />
+											<CollapsedIcon v-else :size="20" />
+										</template>{{ expandedParts.has(entry.part.id) ? t('Hide variants') : t('Show variants') }}
+									</NcActionButton>
+									<template v-if="editable">
+										<NcActionButton @click="editPart(entry.part)">
+											<template #icon>
+												<EditIcon :size="20" />
+											</template>{{ t('Edit part') }}
+										</NcActionButton>
+										<NcActionButton @click="addVariant(entry.part)">
+											<template #icon>
+												<AddIcon :size="20" />
+											</template>{{ t('Add variant') }}
+										</NcActionButton>
+										<NcActionButton @click="removePart(entry.part)">
+											<template #icon>
+												<DeleteIcon :size="20" />
+											</template>{{ t('Delete part and variants') }}
+										</NcActionButton>
+									</template>
+								</template>
+							</NcListItem>
+							<ul v-if="expandedParts.has(entry.part.id)" class="nested-content">
 								<NcListItem v-for="variant in entry.variants"
 									:key="variant.id"
 									:name="variantLabel(variant)"
 									:subname="variant.description || ''"
-									forceDisplayActions>
+									forceDisplayActions
+									@click.stop.prevent>
 									<template #icon>
 										<ClefPreview v-if="clefFor(variant)" :clef="clefFor(variant)!" compact />
 									</template>
@@ -108,12 +114,13 @@
 										</NcActionButton>
 									</template>
 								</NcListItem>
-							</template>
-						</ExpandableListItem>
+							</ul>
+						</template>
 						<NcListItem v-else
 							:name="entry.part.title"
 							:subname="singleVariantSubname(entry)"
-							forceDisplayActions>
+							forceDisplayActions
+							@click.stop.prevent>
 							<template #icon>
 								<ClefPreview v-if="entry.variants.length === 1 && clefFor(entry.variants[0]!)" :clef="clefFor(entry.variants[0]!)!" compact />
 								<PartsIcon v-else :size="20" />
@@ -148,6 +155,11 @@
 						</NcListItem>
 					</template>
 				</ul>
+				<NcButton v-if="editable" class="section-action" @click="editPart(null)">
+					<template #icon>
+						<AddIcon :size="20" />
+					</template>{{ t('Add part') }}
+				</NcButton>
 			</section>
 		</ContentStateWrapper>
 		<NcButton v-if="loadError && !loading" @click="load(true)">
@@ -187,10 +199,9 @@ import ClefPreview from '@/components/ClefPreview.vue'
 import ConductorsScoreEditorDialog from '@/components/ConductorsScoreEditorDialog.vue'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
-import ExpandableListItem from '@/components/ExpandableListItem.vue'
 import PartEditorDialog from '@/components/PartEditorDialog.vue'
 import PartVariantEditorDialog from '@/components/PartVariantEditorDialog.vue'
-import { AddIcon, CondensedScoreIcon, DeleteIcon, EditIcon, FullScoreIcon, PartsIcon } from '@/icons/vue-material'
+import { AddIcon, CollapsedIcon, CondensedScoreIcon, DeleteIcon, EditIcon, ExpandedIcon, FullScoreIcon, PartsIcon } from '@/icons/vue-material'
 import { useClefAndNotationStore } from '@/stores/clefAndNotationStore'
 import { useConductorsScoresStore } from '@/stores/conductorsScoresStore'
 import { PartRefreshError, usePartsAndVariantsStore } from '@/stores/partsAndVariantsStore'
@@ -215,8 +226,14 @@ const variantEditorOpen = ref(false)
 const selectedVariant = ref<PartVariant | null>(null)
 const selectedVariantDraft = ref<VariantDraft | null>(null)
 
-const parts = computed(() => [...partStore.getParts(props.scoreId)].sort((a, b) => a.part.title.localeCompare(b.part.title)))
-const conductorScores = computed(() => conductorStore.getScores(props.scoreId))
+const parts = computed(() => partStore.getParts(props.scoreId)
+	.map((entry) => ({
+		...entry,
+		variants: [...entry.variants].sort((a, b) => variantLabel(a).localeCompare(variantLabel(b))),
+	}))
+	.sort((a, b) => a.part.title.localeCompare(b.part.title)))
+const conductorScores = computed(() => [...conductorStore.getScores(props.scoreId)]
+	.sort((a, b) => conductorTypeLabel(a.type).localeCompare(conductorTypeLabel(b.type))))
 const availableConductorTypes = computed(() => (['full', 'condensed'] as const).filter((type) => !conductorScores.value.some((score) => score.type === type)))
 const loading = computed(() => localLoading.value || partStore.isLoading(props.scoreId) || conductorStore.isLoading(props.scoreId))
 const loadError = computed(() => localError.value || partStore.hasError(props.scoreId) || conductorStore.hasError(props.scoreId))
@@ -375,7 +392,9 @@ async function removeVariant(variant: PartVariant): Promise<void> {
 .score-parts-tab { display: flex; flex-direction: column; gap: 12px; }
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .section-heading h2 { margin: 0; font-size: 1.1rem; }
+.section-action { margin-top: 8px; }
 .section-separator { border: 0; border-top: 1px solid var(--color-border); width: 100%; }
 .entity-list { list-style: none; padding: 0; margin: 0; }
+.nested-content { margin-left: 40px; }
 .empty-section { color: var(--color-text-maxcontrast); margin-block: 8px; }
 </style>

@@ -25,9 +25,6 @@
 				{{ t('Edit transposition: {note}', { note: formatTransposition(draft.transposition) }) }}
 			</NcButton>
 			<NcTextField v-model="draft.description" :label="t('Variant description (optional)')" maxlength="160" />
-			<NcNoteCard v-if="!hasNotation" type="warning">
-				{{ t('Choose a notation preset or clef before saving this variant.') }}
-			</NcNoteCard>
 		</div>
 		<template #actions>
 			<NcButton @click="open = false">
@@ -60,7 +57,6 @@ import type { Transposition } from '@/utils/musicalTerms'
 import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
-import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import ClefEditor from '@/appsettings/ClefEditor.vue'

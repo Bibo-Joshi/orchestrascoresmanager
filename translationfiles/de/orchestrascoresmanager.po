@@ -51,18 +51,18 @@ msgstr "Der Titel des Schlüssels darf nicht länger als %d Zeichen sein"
 
 # conductors scores
 msgid "Conductors score not found"
-msgstr "Dirigentenpartitur nicht gefunden"
+msgstr "Partitur oder Dirigat nicht gefunden"
 
 #, php-format
 msgid "A conductor's score of type \"%s\" already exists for this score"
-msgstr "Eine Dirigentenpartitur vom Typ \"%s\" existiert bereits für diese Partitur"
+msgstr "Eine Partitur oder ein Dirigat vom Typ \"%s\" existiert bereits für diese Partitur"
 
 msgid "Score not found"
 msgstr "Partitur nicht gefunden"
 
 #, php-format
 msgid "Unsupported conductor's score variant type \"%s\""
-msgstr "Nicht unterstützter Typ für die Dirigentenpartiturvariante \"%s\""
+msgstr "Nicht unterstützter Typ für Partitur oder Dirigat \"%s\""
 
 msgid "Folder collection not found"
 msgstr "Ordnersammlung nicht gefunden"
@@ -156,7 +156,7 @@ msgid "Part title must not be longer than %d characters"
 msgstr "Der Titel der Stimme darf nicht länger als %d Zeichen sein"
 
 msgid "Part variant not found"
-msgstr "Stimmenvariante nicht gefunden"
+msgstr "Stimmen-Variante nicht gefunden"
 
 msgid "Use either a notation preset or a clef and transposition"
 msgstr "Verwenden Sie entweder eine Notationsvorgabe oder einen Schlüssel und eine Transposition"
@@ -165,7 +165,7 @@ msgid "No notation changes were provided"
 msgstr "Es wurden keine Notationsänderungen angegeben"
 
 msgid "Provide a part variant or both a clef and transposition"
-msgstr "Geben Sie eine Stimmenvariante oder sowohl einen Schlüssel als auch eine Transposition an"
+msgstr "Geben Sie eine Stimmen-Variante oder sowohl einen Schlüssel als auch eine Transposition an"
 
 #, php-format
 msgid "The comment must not be longer than %d characters"
@@ -350,7 +350,7 @@ msgid "Edit clef"
 msgstr "Notenschlüssel bearbeiten"
 
 msgid "Changes affect every preset and part variant using this clef."
-msgstr "Änderungen wirken sich auf alle Vorlagen und Stimmenvarianten aus, die diesen Notenschlüssel verwenden."
+msgstr "Änderungen wirken sich auf alle Vorlagen und Stimmen-Varianten aus, die diesen Notenschlüssel verwenden."
 
 msgid "Add clef"
 msgstr "Notenschlüssel hinzufügen"
@@ -389,7 +389,7 @@ msgid "Could not delete clef."
 msgstr "Notenschlüssel konnte nicht gelöscht werden."
 
 msgid "Clefs linked to notation presets or part variants cannot be deleted."
-msgstr "Mit Notationsvorlagen oder Stimmenvarianten verknüpfte Notenschlüssel können nicht gelöscht werden."
+msgstr "Mit Notationsvorlagen oder Stimmen-Varianten verknüpfte Notenschlüssel können nicht gelöscht werden."
 
 msgid "Loading clefs…"
 msgstr "Notenschlüssel werden geladen…"
@@ -410,7 +410,7 @@ msgid "Edit notation preset"
 msgstr "Notationsvorlage bearbeiten"
 
 msgid "Changing the clef or transposition unlinks mismatching part variants from this preset."
-msgstr "Wenn Notenschlüssel oder Transposition geändert werden, wird die Verknüpfung nicht mehr passender Stimmenvarianten mit dieser Vorlage aufgehoben."
+msgstr "Wenn Notenschlüssel oder Transposition geändert werden, wird die Verknüpfung nicht mehr passender Stimmen-Varianten mit dieser Vorlage aufgehoben."
 
 msgid "The preset was saved, but its clef could not be loaded. Please retry loading."
 msgstr "Die Vorlage wurde gespeichert, aber ihr Notenschlüssel konnte nicht geladen werden. Bitte erneut laden."
@@ -422,7 +422,7 @@ msgid "Delete notation preset"
 msgstr "Notationsvorlage löschen"
 
 msgid "Delete \"{name}\"? Part variants will keep their clef and transposition but will be unlinked from this preset."
-msgstr "„{name}“ löschen? Die Stimmenvarianten behalten ihren Notenschlüssel und ihre Transposition, werden aber von dieser Vorlage getrennt."
+msgstr "„{name}“ löschen? Die Stimmen-Varianten behalten ihren Notenschlüssel und ihre Transposition, werden aber von dieser Vorlage getrennt."
 
 msgid "Could not delete notation preset."
 msgstr "Notationsvorlage konnte nicht gelöscht werden."
@@ -680,22 +680,22 @@ msgid "Clone setlist"
 msgstr "Setliste klonen"
 
 msgid "Full score"
-msgstr "Vollständige Partitur"
+msgstr "Partitur"
 
 msgid "Condensed score"
-msgstr "Kondensierte Partitur"
+msgstr "Dirigat"
 
 msgid "Could not save conductor’s score."
-msgstr "Dirigentenpartitur konnte nicht gespeichert werden."
+msgstr "Partitur oder Dirigat konnte nicht gespeichert werden."
 
 msgid "Edit conductor’s score"
-msgstr "Dirigentenpartitur bearbeiten"
+msgstr "Partitur oder Dirigat bearbeiten"
 
 msgid "Add conductor’s score"
-msgstr "Dirigentenpartitur hinzufügen"
+msgstr "Partitur oder Dirigat hinzufügen"
 
 msgid "Score type"
-msgstr "Partiturtyp"
+msgstr "Typ der Partitur oder des Dirigats"
 
 msgid "Confirm"
 msgstr "Bestätigen"
@@ -743,46 +743,46 @@ msgid "in {clef}, {note}"
 msgstr "in {clef}, {note}"
 
 msgid "New variant"
-msgstr "Neue Variante"
+msgstr "Neue Stimmen-Variante"
 
 msgid "The part was saved, but its clef could not be loaded. Refresh the Parts tab before retrying."
-msgstr "Der Part wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Parts-Bereich, bevor Sie es erneut versuchen."
+msgstr "Die Stimme wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Stimmen-Bereich, bevor Sie es erneut versuchen."
 
 msgid "Could not save part."
-msgstr "Part konnte nicht gespeichert werden."
+msgstr "Stimme konnte nicht gespeichert werden."
 
 msgid "Edit part"
-msgstr "Part bearbeiten"
+msgstr "Stimme bearbeiten"
 
 msgid "Add part"
-msgstr "Part hinzufügen"
+msgstr "Stimme hinzufügen"
 
 msgid "Part title"
-msgstr "Part-Titel"
+msgstr "Stimmen-Titel"
 
 msgid "Part description (optional)"
-msgstr "Part-Beschreibung (optional)"
+msgstr "Stimmen-Beschreibung (optional)"
 
 msgid "Variants"
-msgstr "Varianten"
+msgstr "Stimmen-Varianten"
 
 msgid "Choose notation"
 msgstr "Notation auswählen"
 
 msgid "Edit variant"
-msgstr "Variante bearbeiten"
+msgstr "Stimmen-Variante bearbeiten"
 
 msgid "Remove variant"
-msgstr "Variante entfernen"
+msgstr "Stimmen-Variante entfernen"
 
 msgid "Add variant"
-msgstr "Variante hinzufügen"
+msgstr "Stimmen-Variante hinzufügen"
 
 msgid "Edit part variant"
-msgstr "Partvariante bearbeiten"
+msgstr "Stimmen-Variante bearbeiten"
 
 msgid "Add part variant"
-msgstr "Partvariante hinzufügen"
+msgstr "Stimmen-Variante hinzufügen"
 
 msgid "Notation preset (optional)"
 msgstr "Notationsvorlage (optional)"
@@ -791,10 +791,7 @@ msgid "Edit transposition: {note}"
 msgstr "Transposition bearbeiten: {note}"
 
 msgid "Variant description (optional)"
-msgstr "Variantenbeschreibung (optional)"
-
-msgid "Choose a notation preset or clef before saving this variant."
-msgstr "Wählen Sie vor dem Speichern eine Notationsvorlage oder einen Notenschlüssel aus."
+msgstr "Beschreibung der Stimmen-Variante (optional)"
 
 msgid "Done"
 msgstr "Fertig"
@@ -833,61 +830,67 @@ msgid "in {notation}"
 msgstr "in {notation}"
 
 msgid "Delete conductor’s score"
-msgstr "Dirigentenpartitur löschen"
+msgstr "Partitur oder Dirigat löschen"
 
 msgid "Delete the {type} conductor’s score?"
-msgstr "Die Dirigentenpartitur vom Typ {type} löschen?"
+msgstr "Partitur oder Dirigat ({type}) löschen?"
 
 msgid "Could not delete conductor’s score."
-msgstr "Dirigentenpartitur konnte nicht gelöscht werden."
+msgstr "Partitur oder Dirigat konnte nicht gelöscht werden."
 
 msgid "Delete \"{name}\" and its {count} variants?"
-msgstr "„{name}“ und seine {count} Varianten löschen?"
+msgstr "„{name}“ und seine {count} Stimmen-Varianten löschen?"
 
 msgid "Delete \"{name}\"?"
 msgstr "„{name}“ löschen?"
 
 msgid "Delete part"
-msgstr "Part löschen"
+msgstr "Stimme löschen"
 
 msgid "Could not delete part."
-msgstr "Part konnte nicht gelöscht werden."
+msgstr "Stimme konnte nicht gelöscht werden."
 
 msgid "The variant was saved, but its clef could not be loaded. Refresh the Parts tab before retrying."
-msgstr "Die Variante wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Parts-Bereich, bevor Sie es erneut versuchen."
+msgstr "Die Stimmen-Variante wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Stimmen-Bereich, bevor Sie es erneut versuchen."
 
 msgid "Could not save part variant."
-msgstr "Partvariante konnte nicht gespeichert werden."
+msgstr "Stimmen-Variante konnte nicht gespeichert werden."
 
 msgid "Delete part variant"
-msgstr "Partvariante löschen"
+msgstr "Stimmen-Variante löschen"
 
 msgid "Delete this part variant?"
-msgstr "Diese Partvariante löschen?"
+msgstr "Diese Stimmen-Variante löschen?"
 
 msgid "Could not delete part variant."
-msgstr "Partvariante konnte nicht gelöscht werden."
+msgstr "Stimmen-Variante konnte nicht gelöscht werden."
 
 msgid "Could not load score parts and conductor’s scores."
-msgstr "Parts und Dirigentenpartituren konnten nicht geladen werden."
+msgstr "Stimmen, Partituren und Dirigate konnten nicht geladen werden."
 
 msgid "Conductor’s scores"
-msgstr "Dirigentenpartituren"
+msgstr "Partituren und Dirigate"
 
 msgid "No conductor’s scores"
-msgstr "Keine Dirigentenpartituren vorhanden"
+msgstr "Keine Partituren oder Dirigate vorhanden"
 
 msgid "Parts"
-msgstr "Parts"
+msgstr "Stimmen"
 
 msgid "No parts have been added to this score."
-msgstr "Diesem Score wurden noch keine Parts hinzugefügt."
+msgstr "Dieser Partitur wurden noch keine Stimmen hinzugefügt."
+
+msgid "Hide variants"
+msgstr "Stimmen-Varianten ausblenden"
+
+msgid "Show variants"
+msgstr "Stimmen-Varianten anzeigen"
 
 msgid "Delete part and variants"
-msgstr "Part und Varianten löschen"
+msgstr "Stimme und Stimmen-Varianten löschen"
 
 msgid "Delete variant"
-msgstr "Variante löschen"
+msgstr "Stimmen-Variante löschen"
 
 msgid "Comments"
 msgstr "Kommentare"
@@ -1661,7 +1664,7 @@ msgid "Invalid duration format"
 msgstr "Ungültiges Spieldauerformat"
 
 #~ msgid "Delete \"{name}\"? Part variants using this preset will be unlinked."
-#~ msgstr "„{name}“ löschen? Die Verknüpfung von Stimmenvarianten mit dieser Vorlage wird aufgehoben."
+#~ msgstr "„{name}“ löschen? Die Verknüpfung von Stimmen-Varianten mit dieser Vorlage wird aufgehoben."
 
 #~ msgid "The score ID cannot be changed"
 #~ msgstr "Die Partitur-ID kann nicht geändert werden"

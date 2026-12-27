@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace OCA\OrchestraScoresManager\Service;
 
+use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCP\DB\Exception;
 use OCP\IDBConnection;
 use Throwable;
 
 /**
  * Coordinate score parts and their notation variants.
+ *
+ * @psalm-import-type OrchestraScoresManagerPartVariantDraft from ResponseDefinitions
  */
 class PartCompositionService {
 	/** @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container */
@@ -50,7 +53,7 @@ class PartCompositionService {
 	 * @param int $scoreId Score ID
 	 * @param string $title Part title
 	 * @param string|null $description Part description
-	 * @param list<array{notationPresetId?: int|null, clef?: array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null, transposition?: array{diatonic: int, chromatic: int, octave: int}|null, description?: string|null}> $variants Variant drafts
+	 * @param list<OrchestraScoresManagerPartVariantDraft> $variants Variant drafts
 	 * @return array{part: array{id: int, scoreId: int, title: string, description: string|null}, variants: list<array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null}>}
 	 * @throws \InvalidArgumentException If the part or variant input is invalid
 	 * @throws Exception

@@ -126,6 +126,7 @@ namespace OCA\OrchestraScoresManager;
  *     title: string,
  *     description: string|null
  * }
+ * @psalm-type OrchestraScoresManagerTransposition = array{diatonic: int, chromatic: int, octave: int}
  * @psalm-type OrchestraScoresManagerPartVariant = array{
  *     id: int,
  *     partId: int,
@@ -133,6 +134,13 @@ namespace OCA\OrchestraScoresManager;
  *     transposition: array{diatonic: int, chromatic: int, octave: int},
  *     notationPresetId: int|null,
  *     description: string|null
+ * }
+ * @psalm-type OrchestraScoresManagerRawNotationArray = array<array-key, mixed>
+ * @psalm-type OrchestraScoresManagerPartVariantDraft = array{
+ *     notationPresetId?: int|null,
+ *     clef?: OrchestraScoresManagerRawNotationArray|null,
+ *     transposition?: OrchestraScoresManagerRawNotationArray|null,
+ *     description?: string|null
  * }
  * @psalm-type OrchestraScoresManagerPartWithVariants = array{
  *     part: OrchestraScoresManagerPart,
