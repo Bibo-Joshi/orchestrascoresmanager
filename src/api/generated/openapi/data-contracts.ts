@@ -117,6 +117,8 @@ export interface Part {
   description: string | null;
 }
 
+export type PartComposition = PartWithVariants;
+
 export interface PartVariant {
   /** @format int64 */
   id: number;
@@ -135,6 +137,11 @@ export interface PartVariant {
   /** @format int64 */
   notationPresetId: number | null;
   description: string | null;
+}
+
+export interface PartWithVariants {
+  part: Part;
+  variants: PartVariant[];
 }
 
 export interface Score {
@@ -382,13 +389,6 @@ export interface UserSetlistSettings {
   /** @format int64 */
   defaultFolderCollectionId: number | null;
 }
-
-export interface PartWithVariants {
-  part: Part;
-  variants: PartVariant[];
-}
-
-export type PartComposition = PartWithVariants;
 
 export interface ClefApiGetClefsData {
   ocs: {
@@ -877,10 +877,9 @@ export interface PartApiGetPartVariantsData {
 export interface PartApiPostPartVariantPayload {
   /**
    * Existing notation preset ID
-   * @format int64
    * @default null
    */
-  notationPresetId?: number | null;
+  notationPresetId?: object;
   /**
    * Existing clef ID or a new clef payload
    * @default null
@@ -987,6 +986,54 @@ export interface PartVariantApiDeletePartVariantData {
   ocs: {
     meta: OCSMeta;
     data: object;
+  };
+}
+
+export interface ScoreApiGetScorePartsWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartWithVariants[];
+  };
+}
+
+export interface ScoreApiPostScorePartWithVariantsPayload {
+  /** Part title */
+  title: string;
+  /**
+   * Variant drafts
+   * @default []
+   */
+  variants?: {
+    /** @format int64 */
+    notationPresetId?: number | null;
+    clef?: {
+      sign: string;
+      /** @format int64 */
+      line?: number | null;
+      /** @format int64 */
+      octave?: number;
+    } | null;
+    transposition?: {
+      /** @format int64 */
+      diatonic: number;
+      /** @format int64 */
+      chromatic: number;
+      /** @format int64 */
+      octave: number;
+    } | null;
+    description?: string | null;
+  }[];
+  /**
+   * Part description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface ScoreApiPostScorePartWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartComposition;
   };
 }
 
@@ -1873,44 +1920,5 @@ export interface UserSettingsPutSetlistSettingsData {
   ocs: {
     meta: OCSMeta;
     data: UserSetlistSettings;
-  };
-}
-
-export interface ScoreApiGetScorePartsWithVariantsData {
-  ocs: {
-    meta: OCSMeta;
-    data: PartWithVariants[];
-  };
-}
-
-export interface ScoreApiPostScorePartWithVariantsPayload {
-  title: string;
-  description?: string | null;
-  variants: {
-    notationPresetId?: number | null;
-    clef?:
-      | {
-          id: number;
-        }
-      | {
-          sign: string;
-          line?: number | null;
-          octave?: number;
-          title?: string | null;
-        }
-      | null;
-    transposition?: {
-      diatonic: number;
-      chromatic: number;
-      octave: number;
-    };
-    description?: string | null;
-  }[];
-}
-
-export interface ScoreApiPostScorePartWithVariantsData {
-  ocs: {
-    meta: OCSMeta;
-    data: PartComposition;
   };
 }

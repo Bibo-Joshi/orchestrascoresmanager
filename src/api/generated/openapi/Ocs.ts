@@ -1253,6 +1253,65 @@ export class Ocs<
       ...params,
     });
   /**
+   * @description Parts and variants
+   *
+   * @tags score_api
+   * @name ScoreApiGetScorePartsWithVariants
+   * @summary Get all parts and their variants for a score.
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiGetScorePartsWithVariants = (
+    id: number,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiGetScorePartsWithVariantsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Created part and variants
+   *
+   * @tags score_api
+   * @name ScoreApiPostScorePartWithVariants
+   * @summary Create a part and its variants atomically.
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiPostScorePartWithVariants = (
+    id: number,
+    data: ScoreApiPostScorePartWithVariantsPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiPostScorePartWithVariantsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
+      format: "json",
+      ...params,
+    });
+  /**
    * @description the list of scores
    *
    * @tags score_api
@@ -2555,49 +2614,6 @@ export class Ocs<
     >({
       path: `/ocs/v2.php/apps/orchestrascoresmanager/settings/user/setlists`,
       method: "PUT",
-      body: data,
-      secure: true,
-      type: "application/json",
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags score_api
-   * @name ScoreApiGetScorePartsWithVariants
-   * @summary Get all score parts with their variants
-   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
-   * @secure
-   */
-  scoreApiGetScorePartsWithVariants = (
-    id: number,
-    params: RequestParams = {},
-  ) =>
-    this.request<ScoreApiGetScorePartsWithVariantsData, any>({
-      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
-      method: "GET",
-      secure: true,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags score_api
-   * @name ScoreApiPostScorePartWithVariants
-   * @summary Create a part and variants atomically
-   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
-   * @secure
-   */
-  scoreApiPostScorePartWithVariants = (
-    id: number,
-    data: ScoreApiPostScorePartWithVariantsPayload,
-    params: RequestParams = {},
-  ) =>
-    this.request<ScoreApiPostScorePartWithVariantsData, any>({
-      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
-      method: "POST",
       body: data,
       secure: true,
       type: "application/json",

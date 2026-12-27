@@ -66,6 +66,10 @@ class ScoreApiController extends OCSController {
 	 *
 	 * @param int $id Score ID
 	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartWithVariants>, array{}> Parts and variants
+	 *
+	 * 200: Successful response with the parts and variants
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/scores/{id}/parts-with-variants')]
@@ -78,9 +82,13 @@ class ScoreApiController extends OCSController {
 	 *
 	 * @param int $id Score ID
 	 * @param string $title Part title
-	 * @param list<array> $variants Variant drafts
+	 * @param list<array{notationPresetId?: int|null, clef?: array{sign: string, line?: int|null, octave?: int}|null, transposition?: array{diatonic: int, chromatic: int, octave: int}|null, description?: string|null}> $variants Variant drafts
 	 * @param string|null $description Part description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartComposition, array{}> Created part and variants
+	 *
+	 * 201: Successful response with the created part and variants
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/scores/{id}/parts-with-variants')]
@@ -93,7 +101,7 @@ class ScoreApiController extends OCSController {
 	/**
 	 * Validate notation fields for every variant draft.
 	 *
-	 * @param list<array> $variants Variant drafts
+	 * @param list<array{notationPresetId?: int|null, clef?: array{sign: string, line?: int|null, octave?: int}|null, transposition?: array{diatonic: int, chromatic: int, octave: int}|null, description?: string|null}> $variants Variant drafts
 	 * @return list<array{notationPresetId?: int|null, clef?: array|null, transposition?: array|null, description?: string|null}> Validated drafts
 	 * @throws OCSBadRequestException If a draft field has an invalid type
 	 */
