@@ -118,6 +118,22 @@ final class ScoreApiControllerTest extends TestCase {
 		$this->controller->postScorePartWithVariants(5, 'Flute', [['notationPresetId' => '8']]);
 	}
 
+	public function testPostScorePartWithVariantsRejectsNonArrayVariant(): void {
+		$this->partCompositionService->expects($this->never())->method('createForScore');
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Each part variant must be an object');
+
+		$this->controller->postScorePartWithVariants(5, 'Flute', ['invalid']);
+	}
+
+	public function testPostScorePartWithVariantsRejectsNonStringDescription(): void {
+		$this->partCompositionService->expects($this->never())->method('createForScore');
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('The variant description must be a string or null');
+
+		$this->controller->postScorePartWithVariants(5, 'Flute', [['description' => 123]]);
+	}
+
 	public function testGetScoreConductorsScoresMapsInvalidInputToBadRequest(): void {
 		$this->conductorsScoreService->method('getForScore')->willThrowException(new InvalidArgumentException('Score not found'));
 		$this->expectException(OCSBadRequestException::class);
