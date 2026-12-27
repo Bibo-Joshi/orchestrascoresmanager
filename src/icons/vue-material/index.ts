@@ -8,6 +8,7 @@ export { default as ScoreIcon } from 'vue-material-design-icons/FileMusic.vue'
 export { default as ScoreBookIcon } from 'vue-material-design-icons/BookMusic.vue'
 export { default as FolderCollectionIcon } from 'vue-material-design-icons/FolderMusic.vue'
 export { default as SetlistIcon } from 'vue-material-design-icons/PlaylistMusic.vue'
+export { default as PartsIcon } from 'vue-material-design-icons/FileTree.vue'
 
 // Action icons
 export { default as AddIcon } from 'vue-material-design-icons/Plus.vue'
@@ -48,4 +49,6 @@ export { default as AppleMusicIcon } from 'vue-material-design-icons/Apple.vue'
 // Navigation/Tree icons
 export { default as ExpandedIcon } from 'vue-material-design-icons/ChevronDown.vue'
 export { default as CollapsedIcon } from 'vue-material-design-icons/ChevronRight.vue'
+export { default as FullScoreIcon } from 'vue-material-design-icons/ArrowCollapse.vue'
+export { default as CondensedScoreIcon } from 'vue-material-design-icons/ArrowExpand.vue'
 export { default as DragVerticalIcon } from 'vue-material-design-icons/DragHorizontal.vue'

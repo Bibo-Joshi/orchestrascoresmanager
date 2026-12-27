@@ -61,6 +61,24 @@ class PartVariantMapper extends QBMapper {
 	}
 
 	/**
+	 * Find variants belonging to any part of a score in one query.
+	 *
+	 * @param int $scoreId Score ID
+	 * @return list<PartVariant> Matching variants
+	 * @throws Exception
+	 */
+	public function findByScoreId(int $scoreId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('variants.*')
+			->from($this->getTableName(), 'variants')
+			->innerJoin('variants', 'osm_parts', 'parts', $qb->expr()->eq('variants.part_id', 'parts.id'))
+			->where($qb->expr()->eq('parts.score_id', $qb->createNamedParameter($scoreId, IQueryBuilder::PARAM_INT)))
+			->orderBy('variants.part_id', 'ASC')
+			->addOrderBy('variants.id', 'ASC');
+		return $this->findEntities($qb);
+	}
+
+	/**
 	 * Delete variants belonging to a part.
 	 *
 	 * @param int $partId Part ID

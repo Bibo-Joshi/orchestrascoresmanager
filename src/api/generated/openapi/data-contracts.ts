@@ -21,6 +21,20 @@ export interface Clef {
   title: string | null;
 }
 
+export type ClefInput =
+  | {
+      /** @format int64 */
+      id: number;
+    }
+  | {
+      sign: string;
+      /** @format int64 */
+      line: number | null;
+      /** @format int64 */
+      octave: number;
+      title: string | null;
+    };
+
 export interface Comment {
   /** @format int64 */
   id: number;
@@ -88,14 +102,7 @@ export interface NotationPreset {
   id: number;
   /** @format int64 */
   clefId: number;
-  transposition: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  };
+  transposition: Transposition;
   title: string;
   description: string | null;
 }
@@ -117,6 +124,8 @@ export interface Part {
   description: string | null;
 }
 
+export type PartComposition = PartWithVariants;
+
 export interface PartVariant {
   /** @format int64 */
   id: number;
@@ -124,17 +133,23 @@ export interface PartVariant {
   partId: number;
   /** @format int64 */
   clefId: number;
-  transposition: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  };
+  transposition: Transposition;
   /** @format int64 */
   notationPresetId: number | null;
   description: string | null;
+}
+
+export interface PartVariantDraft {
+  /** @format int64 */
+  notationPresetId?: number | null;
+  clef?: Clef | null;
+  transposition?: Transposition | null;
+  description?: string | null;
+}
+
+export interface PartWithVariants {
+  part: Part;
+  variants: PartVariant[];
 }
 
 export interface Score {
@@ -374,6 +389,15 @@ export interface Tag {
   /** @format int64 */
   id: number;
   name: string;
+}
+
+export interface Transposition {
+  /** @format int64 */
+  diatonic: number;
+  /** @format int64 */
+  chromatic: number;
+  /** @format int64 */
+  octave: number;
 }
 
 export interface UserSetlistSettings {
@@ -724,28 +748,9 @@ export interface NotationPresetApiGetNotationPresetsData {
 
 export interface NotationPresetApiPostNotationPresetPayload {
   /** Clef ID or new clef notation */
-  clef:
-    | {
-        /** @format int64 */
-        id: number;
-      }
-    | {
-        sign: string;
-        /** @format int64 */
-        line?: number | null;
-        /** @format int64 */
-        octave?: number;
-        title?: string | null;
-      };
+  clef: ClefInput;
   /** Preset transposition */
-  transposition: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  };
+  transposition: Transposition;
   /** Preset title */
   title: string;
   /**
@@ -774,32 +779,12 @@ export interface NotationPresetApiPatchNotationPresetPayload {
    * Optional clef ID or new clef notation
    * @default null
    */
-  clef?:
-    | {
-        /** @format int64 */
-        id: number;
-      }
-    | {
-        sign: string;
-        /** @format int64 */
-        line?: number | null;
-        /** @format int64 */
-        octave?: number;
-        title?: string | null;
-      }
-    | null;
+  clef?: ClefInput | null;
   /**
    * Replacement transposition
    * @default null
    */
-  transposition?: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  } | null;
+  transposition?: Transposition | null;
   /**
    * Replacement title
    * @default null
@@ -877,32 +862,12 @@ export interface PartApiPostPartVariantPayload {
    * Existing clef ID or a new clef payload
    * @default null
    */
-  clef?:
-    | {
-        /** @format int64 */
-        id: number;
-      }
-    | {
-        sign: string;
-        /** @format int64 */
-        line?: number | null;
-        /** @format int64 */
-        octave?: number;
-        title?: string | null;
-      }
-    | null;
+  clef?: ClefInput | null;
   /**
    * Complete transposition payload
    * @default null
    */
-  transposition?: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  } | null;
+  transposition?: Transposition | null;
   /**
    * Optional variant description
    * @default null
@@ -935,32 +900,12 @@ export interface PartVariantApiPatchPartVariantPayload {
    * Replacement clef payload
    * @default null
    */
-  clef?:
-    | {
-        /** @format int64 */
-        id: number;
-      }
-    | {
-        sign: string;
-        /** @format int64 */
-        line?: number | null;
-        /** @format int64 */
-        octave?: number;
-        title?: string | null;
-      }
-    | null;
+  clef?: ClefInput | null;
   /**
    * Replacement transposition payload
    * @default null
    */
-  transposition?: {
-    /** @format int64 */
-    diatonic: number;
-    /** @format int64 */
-    chromatic: number;
-    /** @format int64 */
-    octave: number;
-  } | null;
+  transposition?: Transposition | null;
   /**
    * Replacement description
    * @default null
@@ -979,6 +924,35 @@ export interface PartVariantApiDeletePartVariantData {
   ocs: {
     meta: OCSMeta;
     data: object;
+  };
+}
+
+export interface ScoreApiGetScorePartsWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartWithVariants[];
+  };
+}
+
+export interface ScoreApiPostScorePartWithVariantsPayload {
+  /** Part title */
+  title: string;
+  /**
+   * Variant drafts
+   * @default []
+   */
+  variants?: PartVariantDraft[];
+  /**
+   * Part description
+   * @default null
+   */
+  description?: string | null;
+}
+
+export interface ScoreApiPostScorePartWithVariantsData {
+  ocs: {
+    meta: OCSMeta;
+    data: PartComposition;
   };
 }
 

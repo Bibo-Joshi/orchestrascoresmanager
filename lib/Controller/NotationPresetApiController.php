@@ -18,6 +18,8 @@ use OCP\IRequest;
 
 /**
  * @psalm-import-type OrchestraScoresManagerNotationPreset from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerClefInput from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -60,8 +62,8 @@ class NotationPresetApiController extends OCSController {
 	/**
 	 * Create a notation preset with an existing or new clef
 	 *
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null} $clef Clef ID or new clef notation
-	 * @param array{diatonic: int, chromatic: int, octave: int} $transposition Preset transposition
+	 * @param OrchestraScoresManagerClefInput $clef Clef ID or new clef notation
+	 * @param OrchestraScoresManagerTransposition $transposition Preset transposition
 	 * @param string $title Preset title
 	 * @param string|null $description Optional description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerNotationPreset, array{}> Created preset
@@ -102,8 +104,8 @@ class NotationPresetApiController extends OCSController {
 	 * Update a notation preset using PATCH semantics
 	 *
 	 * @param int $id Preset ID
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Optional clef ID or new clef notation
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition
+	 * @param OrchestraScoresManagerClefInput|null $clef Optional clef ID or new clef notation
+	 * @param OrchestraScoresManagerTransposition|null $transposition Replacement transposition
 	 * @param string|null $title Replacement title
 	 * @param string|null $description Replacement description
 	 * @return DataResponse<Http::STATUS_OK, OrchestraScoresManagerNotationPreset, array{}> Updated preset

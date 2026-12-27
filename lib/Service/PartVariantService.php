@@ -12,14 +12,19 @@ use OCA\OrchestraScoresManager\Db\PartVariant;
 use OCA\OrchestraScoresManager\Db\PartVariantMapper;
 use OCA\OrchestraScoresManager\Policy\PartVariantPolicy;
 use OCA\OrchestraScoresManager\Policy\PolicyInterface;
+use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Utility\TextHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception;
+use OCP\IDBConnection;
 use OCP\IL10N;
+use Throwable;
 
 /**
  * Business operations for part notation variants.
+ *
+ * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  */
 class PartVariantService {
 	/**
@@ -43,6 +48,7 @@ class PartVariantService {
 		private readonly NotationPresetService $notationPresetService,
 		private readonly AuthorizationService $authorizationService,
 		private readonly PartVariantPolicy $partVariantPolicy,
+		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
 	}
@@ -68,7 +74,7 @@ class PartVariantService {
 	 * Get a serialized variant by ID.
 	 *
 	 * @param int $id Variant ID
-	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Serialized variant
+	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Serialized variant
 	 * @throws InvalidArgumentException If the variant does not exist
 	 * @throws Exception
 	 */
@@ -80,7 +86,7 @@ class PartVariantService {
 	 * Get all serialized variants for a part.
 	 *
 	 * @param int $partId Parent part ID
-	 * @return list<array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null}> Variants
+	 * @return list<array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null}> Variants
 	 * @throws InvalidArgumentException If the part does not exist
 	 * @throws Exception
 	 */
@@ -94,18 +100,63 @@ class PartVariantService {
 	}
 
 	/**
+	 * Get variants for every part of a score with one database query.
+	 *
+	 * @param int $scoreId Score ID
+	 * @return list<array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null}> Variants
+	 * @throws Exception
+	 */
+	public function getPartVariantsForScore(int $scoreId): array {
+		$this->authorizationService->authorizePolicy($this->partVariantPolicy, PolicyInterface::ACTION_READ);
+		return array_map(
+			static fn (PartVariant $variant): array => $variant->jsonSerialize(),
+			$this->partVariantMapper->findByScoreId($scoreId),
+		);
+	}
+
+	/**
 	 * Create a variant using a preset ID or explicit clef and transposition.
 	 *
 	 * @param int $partId Parent part ID
 	 * @param int|null $notationPresetId Existing preset ID
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition
+	 * @param array|null $clef Existing clef ID or a new clef payload
+	 * @param array|null $transposition Complete transposition
 	 * @param string|null $description Optional description
-	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Created variant
+	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Created variant
 	 * @throws InvalidArgumentException If the parent or notation input is invalid
 	 * @throws Exception
 	 */
 	public function createPartVariant(
+		int $partId,
+		?int $notationPresetId = null,
+		?array $clef = null,
+		?array $transposition = null,
+		?string $description = null,
+	): array {
+		$this->db->beginTransaction();
+		try {
+			$result = $this->createPartVariantInTransaction($partId, $notationPresetId, $clef, $transposition, $description);
+			$this->db->commit();
+			return $result;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Create a variant while the caller owns the active database transaction.
+	 *
+	 * @param int $partId Parent part ID
+	 * @param int|null $notationPresetId Existing notation preset ID
+	 * @param array|null $clef Existing clef ID or a new clef payload
+	 * @param array|null $transposition Complete transposition
+	 * @param string|null $description Optional description
+	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Created part variant
+	 * @throws InvalidArgumentException If the parent or notation input is invalid
+	 * @throws Exception
+	 */
+	public function createPartVariantInTransaction(
 		int $partId,
 		?int $notationPresetId = null,
 		?array $clef = null,
@@ -134,14 +185,44 @@ class PartVariantService {
 	 *
 	 * @param PartVariant $variant Existing variant
 	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Replacement clef payload, or null to leave unchanged
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Replacement transposition, or null to leave unchanged
+	 * @param array|null $clef Replacement clef payload, or null to leave unchanged
+	 * @param array|null $transposition Replacement transposition, or null to leave unchanged
 	 * @param string|null $description Replacement description, or null to leave unchanged
-	 * @return array{id: int, partId: int, clefId: int, transposition: array{diatonic: int, chromatic: int, octave: int}, notationPresetId: int|null, description: string|null} Updated variant
+	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Updated variant
 	 * @throws InvalidArgumentException If the notation input is invalid
 	 * @throws Exception
 	 */
 	public function updatePartVariant(
+		PartVariant $variant,
+		?int $notationPresetId = null,
+		?array $clef = null,
+		?array $transposition = null,
+		?string $description = null,
+	): array {
+		$this->db->beginTransaction();
+		try {
+			$result = $this->updatePartVariantInTransaction($variant, $notationPresetId, $clef, $transposition, $description);
+			$this->db->commit();
+			return $result;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Update a variant while the caller owns the active database transaction.
+	 *
+	 * @param PartVariant $variant Existing variant
+	 * @param int|null $notationPresetId Replacement preset ID, or null to leave unchanged
+	 * @param array|null $clef Replacement clef payload
+	 * @param array|null $transposition Replacement transposition
+	 * @param string|null $description Replacement description
+	 * @return array{id: int, partId: int, clefId: int, transposition: OrchestraScoresManagerTransposition, notationPresetId: int|null, description: string|null} Updated part variant
+	 * @throws InvalidArgumentException If the notation input is invalid
+	 * @throws Exception
+	 */
+	public function updatePartVariantInTransaction(
 		PartVariant $variant,
 		?int $notationPresetId = null,
 		?array $clef = null,
@@ -189,10 +270,10 @@ class PartVariantService {
 	 * Resolve one supported notation input form into its own notation fields and preset link.
 	 *
 	 * @param int|null $notationPresetId Preset ID form
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Explicit clef form
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Explicit transposition form
+	 * @param array|null $clef Explicit clef form
+	 * @param array|null $transposition Explicit transposition form
 	 * @param PartVariant|null $stored Variant being updated
-	 * @return array{int, array{diatonic: int, chromatic: int, octave: int}, int|null}
+	 * @return array{int, OrchestraScoresManagerTransposition, int|null}
 	 * @throws InvalidArgumentException If input is incomplete, ambiguous, or references missing entities
 	 * @throws Exception
 	 */
@@ -289,7 +370,7 @@ class PartVariantService {
 	 * Extract and validate a preset's transposition.
 	 *
 	 * @param NotationPreset $preset Preset entity
-	 * @return array{diatonic: int, chromatic: int, octave: int} Transposition values
+	 * @return OrchestraScoresManagerTransposition Transposition values
 	 */
 	private function presetTransposition(NotationPreset $preset): array {
 		return [
@@ -303,7 +384,7 @@ class PartVariantService {
 	 * Read a stored variant's transposition.
 	 *
 	 * @param PartVariant $variant Stored variant
-	 * @return array{diatonic: int, chromatic: int, octave: int}
+	 * @return OrchestraScoresManagerTransposition
 	 */
 	private function storedTransposition(PartVariant $variant): array {
 		return [

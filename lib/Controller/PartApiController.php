@@ -7,6 +7,7 @@ namespace OCA\OrchestraScoresManager\Controller;
 use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\PartVariantService;
+use OCA\OrchestraScoresManager\Utility\NotationInputValidator;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -121,8 +122,8 @@ class PartApiController extends OCSController {
 	 *
 	 * @param int $id Parent part ID
 	 * @param mixed $notationPresetId Existing notation preset ID
-	 * @param array{id: int}|array{sign: string, line?: int|null, octave?: int, title?: string|null}|null $clef Existing clef ID or a new clef payload
-	 * @param array{diatonic: int, chromatic: int, octave: int}|null $transposition Complete transposition payload
+	 * @param OrchestraScoresManagerClefInput|null $clef Existing clef ID or a new clef payload
+	 * @param OrchestraScoresManagerTransposition|null $transposition Complete transposition payload
 	 * @param string|null $description Optional variant description
 	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartVariant, array{}> Created part variant
 	 *
@@ -131,54 +132,15 @@ class PartApiController extends OCSController {
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/parts/{id}/variants')]
 	public function postPartVariant(int $id, mixed $notationPresetId = null, mixed $clef = null, mixed $transposition = null, ?string $description = null): DataResponse {
-		$this->validateNotationTypes($notationPresetId, $clef, $transposition);
-		/**
-		 * @psalm-suppress MixedArgumentTypeCoercion - validateNotationTypes already validates the types of the arguments
-		 */
+		[$notationPresetId, $clef, $transposition] = NotationInputValidator::validateTypes($notationPresetId, $clef, $transposition);
 		$variant = $this->callService(fn () => $this->partVariantService->createPartVariant(
 			$id,
-			is_int($notationPresetId) ? $notationPresetId : null,
-			is_array($clef) ? $clef : null,
-			is_array($transposition) ? $transposition : null,
+			$notationPresetId,
+			$clef,
+			$transposition,
 			$description,
 		));
 		return new DataResponse($variant, Http::STATUS_CREATED);
 	}
 
-	/**
-	 * @throws OCSBadRequestException If a notation value has the wrong type
-	 */
-	private function validateNotationTypes(mixed $notationPresetId, mixed $clef, mixed $transposition): void {
-		if ($notationPresetId !== null && !is_int($notationPresetId)) {
-			throw new OCSBadRequestException('The notation preset ID must be an integer');
-		}
-		if ($clef !== null && !is_array($clef)) {
-			throw new OCSBadRequestException('The clef must be an object');
-		}
-		if ($transposition !== null && !is_array($transposition)) {
-			throw new OCSBadRequestException('The transposition must be an object');
-		}
-		if (is_array($clef)) {
-			foreach (['id', 'octave'] as $key) {
-				if (array_key_exists($key, $clef) && !is_int($clef[$key])) {
-					throw new OCSBadRequestException('The clef value must be an integer');
-				}
-			}
-			if (array_key_exists('line', $clef) && $clef['line'] !== null && !is_int($clef['line'])) {
-				throw new OCSBadRequestException('The clef line must be an integer or null');
-			}
-			foreach (['sign', 'title'] as $key) {
-				if (array_key_exists($key, $clef) && $clef[$key] !== null && !is_string($clef[$key])) {
-					throw new OCSBadRequestException('The clef value must be a string or null');
-				}
-			}
-		}
-		if (is_array($transposition)) {
-			foreach (['diatonic', 'chromatic', 'octave'] as $key) {
-				if (array_key_exists($key, $transposition) && !is_int($transposition[$key])) {
-					throw new OCSBadRequestException('Transposition values must be integers');
-				}
-			}
-		}
-	}
 }

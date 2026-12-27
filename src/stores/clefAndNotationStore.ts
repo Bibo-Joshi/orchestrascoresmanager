@@ -25,6 +25,7 @@ export const useClefAndNotationStore = defineStore('clefAndNotation', () => {
 	const notationPresets = ref<NotationPreset[]>([])
 	const isLoading = ref(false)
 	const isLoaded = ref(false)
+	const notationRevision = ref(0)
 	let initialization: Promise<void> | undefined
 	let revision = 0
 
@@ -125,6 +126,7 @@ export const useClefAndNotationStore = defineStore('clefAndNotation', () => {
 		const response = await apiClients.default.notationPresetApiPatchNotationPreset(id, payload)
 		const preset = response.data.ocs.data
 		upsertPreset(preset)
+		notationRevision.value++
 		await ensureClef(preset.clefId)
 		return preset
 	}
@@ -133,6 +135,7 @@ export const useClefAndNotationStore = defineStore('clefAndNotation', () => {
 		await initialize()
 		await apiClients.default.notationPresetApiDeleteNotationPreset(id)
 		revision++
+		notationRevision.value++
 		notationPresets.value = notationPresets.value.filter((preset) => preset.id !== id)
 	}
 
@@ -141,7 +144,9 @@ export const useClefAndNotationStore = defineStore('clefAndNotation', () => {
 		notationPresets,
 		isLoading,
 		isLoaded,
+		notationRevision,
 		initialize,
+		ensureClef,
 		createClef,
 		updateClef,
 		deleteClef,

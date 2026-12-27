@@ -71,6 +71,7 @@ import {
   ScoreApiGetScoreConductorsScoresData,
   ScoreApiGetScoreFolderCollectionsData,
   ScoreApiGetScorePartsData,
+  ScoreApiGetScorePartsWithVariantsData,
   ScoreApiGetScoresData,
   ScoreApiGetScoreSetlistsData,
   ScoreApiPatchScoreData,
@@ -82,6 +83,8 @@ import {
   ScoreApiPostScoreConductorsScoreData,
   ScoreApiPostScoreConductorsScorePayload,
   ScoreApiPostScoreData,
+  ScoreApiPostScorePartWithVariantsData,
+  ScoreApiPostScorePartWithVariantsPayload,
   ScoreApiPostScorePayload,
   ScoreAudioApiDeleteAudioExampleData,
   ScoreAudioApiGetScoreAudioExamplesData,
@@ -1246,6 +1249,65 @@ export class Ocs<
       path: `/ocs/v2.php/apps/orchestrascoresmanager/part-variants/${id}`,
       method: "DELETE",
       secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Parts and variants
+   *
+   * @tags score_api
+   * @name ScoreApiGetScorePartsWithVariants
+   * @summary Get all parts and their variants for a score.
+   * @request GET:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiGetScorePartsWithVariants = (
+    id: number,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiGetScorePartsWithVariantsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Created part and variants
+   *
+   * @tags score_api
+   * @name ScoreApiPostScorePartWithVariants
+   * @summary Create a part and its variants atomically.
+   * @request POST:/ocs/v2.php/apps/orchestrascoresmanager/scores/{id}/parts-with-variants
+   * @secure
+   */
+  scoreApiPostScorePartWithVariants = (
+    id: number,
+    data: ScoreApiPostScorePartWithVariantsPayload,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      ScoreApiPostScorePartWithVariantsData,
+      {
+        ocs: {
+          meta: OCSMeta;
+          data: any;
+        };
+      }
+    >({
+      path: `/ocs/v2.php/apps/orchestrascoresmanager/scores/${id}/parts-with-variants`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: "application/json",
       format: "json",
       ...params,
     });

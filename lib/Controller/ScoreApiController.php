@@ -13,9 +13,11 @@ use OCA\OrchestraScoresManager\ResponseDefinitions;
 use OCA\OrchestraScoresManager\Service\CommentService;
 use OCA\OrchestraScoresManager\Service\ConductorsScoreService;
 use OCA\OrchestraScoresManager\Service\FolderCollectionService;
+use OCA\OrchestraScoresManager\Service\PartCompositionService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\ScoreService;
 use OCA\OrchestraScoresManager\Service\SetlistService;
+use OCA\OrchestraScoresManager\Utility\NotationInputValidator;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -34,7 +36,11 @@ use OCP\IRequest;
  * @psalm-import-type OrchestraScoresManagerFolderCollectionScore from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerSetlistPage from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerPart from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartWithVariants from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartComposition from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerPartVariantDraft from ResponseDefinitions
  * @psalm-import-type OrchestraScoresManagerConductorsScore from ResponseDefinitions
+ * @psalm-import-type OrchestraScoresManagerTransposition from ResponseDefinitions
  * @psalm-suppress UnusedClass - Controller discovered by NextCloud framework
  */
 #[OpenAPI(scope: OpenAPI::SCOPE_DEFAULT)]
@@ -53,8 +59,79 @@ class ScoreApiController extends OCSController {
 		private readonly SetlistService $setlistService,
 		private readonly PartService $partService,
 		private readonly ConductorsScoreService $conductorsScoreService,
+		private readonly PartCompositionService $partCompositionService,
 	) {
 		parent::__construct($appName, $request);
+	}
+
+	/**
+	 * Get all parts and their variants for a score.
+	 *
+	 * @param int $id Score ID
+	 * @return DataResponse<Http::STATUS_OK, list<OrchestraScoresManagerPartWithVariants>, array{}> Parts and variants
+	 *
+	 * 200: Successful response with the parts and variants
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'GET', url: '/scores/{id}/parts-with-variants')]
+	public function getScorePartsWithVariants(int $id): DataResponse {
+		return new DataResponse($this->callService(fn () => $this->partCompositionService->getForScore($id)));
+	}
+
+	/**
+	 * Create a part and its variants atomically.
+	 *
+	 * @param int $id Score ID
+	 * @param string $title Part title
+	 * @param list<OrchestraScoresManagerPartVariantDraft> $variants Variant drafts
+	 * @param string|null $description Part description
+	 * @return DataResponse<Http::STATUS_CREATED, OrchestraScoresManagerPartComposition, array{}> Created part and variants
+	 *
+	 * 201: Successful response with the created part and variants
+	 * @throws OCSBadRequestException If the request is invalid
+	 * @throws OCSForbiddenException If the user lacks permission
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'POST', url: '/scores/{id}/parts-with-variants')]
+	public function postScorePartWithVariants(int $id, string $title, array $variants = [], ?string $description = null): DataResponse {
+		$validatedVariants = $this->validateVariantDrafts($variants);
+		$created = $this->callService(fn () => $this->partCompositionService->createForScore($id, $title, $description, $validatedVariants));
+		return new DataResponse($created, Http::STATUS_CREATED);
+	}
+
+	/**
+	 * Validate notation fields for every variant draft.
+	 *
+	 * @param array<array-key, mixed> $variants Raw variant drafts
+	 * @return list<OrchestraScoresManagerPartVariantDraft> Validated drafts
+	 * @throws OCSBadRequestException If a draft field has an invalid type
+	 */
+	private function validateVariantDrafts(array $variants): array {
+		$validated = [];
+		foreach ($variants as $variant) {
+			if (!is_array($variant)) {
+				throw new OCSBadRequestException('Each part variant must be an object');
+			}
+			[$notationPresetId, $clef, $transposition] = NotationInputValidator::validateTypes(
+				$variant['notationPresetId'] ?? null,
+				$variant['clef'] ?? null,
+				$variant['transposition'] ?? null,
+			);
+
+			if (isset($variant['description']) && !is_string($variant['description'])) {
+				throw new OCSBadRequestException('The variant description must be a string or null');
+			}
+			$description = $variant['description'] ?? null;
+			$validated[] = [
+				'notationPresetId' => $notationPresetId,
+				'clef' => $clef,
+				'transposition' => $transposition,
+				'description' => $description,
+			];
+		}
+		return $validated;
 	}
 
 	/**

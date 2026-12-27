@@ -18,6 +18,7 @@ use OCA\OrchestraScoresManager\Service\NotationPresetService;
 use OCA\OrchestraScoresManager\Service\PartService;
 use OCA\OrchestraScoresManager\Service\PartVariantService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ final class PartVariantServiceTest extends TestCase {
 			$this->presetService,
 			$authorization,
 			$this->createMock(PartVariantPolicy::class),
+			$this->createMock(IDBConnection::class),
 			$l10n,
 		);
 		$part = new Part();
@@ -268,6 +270,25 @@ final class PartVariantServiceTest extends TestCase {
 
 		$this->mapper->expects($this->once())->method('findByPartId')->with(5)->willReturn([$variant]);
 		$this->assertSame([$variant->jsonSerialize()], $this->service->getPartVariantsForPart(5));
+	}
+
+	public function testGetPartVariantsForScoreSerializesMapperResults(): void {
+		$variants = [
+			$this->variant(6, 5, 4, 1, 0, 12),
+			$this->variant(7, 8, 3, -1, 2, null),
+		];
+		$this->mapper->expects($this->once())->method('findByScoreId')->with(15)->willReturn($variants);
+
+		$this->assertSame(
+			array_map(static fn (PartVariant $variant): array => $variant->jsonSerialize(), $variants),
+			$this->service->getPartVariantsForScore(15),
+		);
+	}
+
+	public function testGetPartVariantsForScoreReturnsEmptyList(): void {
+		$this->mapper->expects($this->once())->method('findByScoreId')->with(15)->willReturn([]);
+
+		$this->assertSame([], $this->service->getPartVariantsForScore(15));
 	}
 
 	public function testFindTranslatesMissingVariant(): void {

@@ -1,6 +1,6 @@
 <template>
 	<div class="keyboard" role="group" :aria-label="t('Sounding pitch')">
-		<svg viewBox="0 0 252 100" role="presentation">
+		<svg viewBox="-1 -1 253 102" role="presentation">
 			<g v-for="(key, index) in whiteKeys" :key="key">
 				<path :d="keyPath(index * 36, 36, 100, 3)"
 					:class="{ selected: modelValue === key }"
