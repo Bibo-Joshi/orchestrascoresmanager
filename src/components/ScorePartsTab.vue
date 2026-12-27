@@ -16,12 +16,14 @@
 					<NcListItem v-for="score in conductorScores"
 						:key="score.id"
 						:name="conductorTypeLabel(score.type)"
-						:subname="score.description || ''"
 						forceDisplayActions
 						@click.stop.prevent>
 						<template #icon>
 							<FullScoreIcon v-if="score.type === 'full'" :size="20" />
 							<CondensedScoreIcon v-else :size="20" />
+						</template>
+						<template #subname>
+							{{ score.description || '' }}
 						</template>
 						<template v-if="editable" #actions>
 							<NcActionButton @click="editConductor(score)">
@@ -53,53 +55,46 @@
 				</p>
 				<ul v-else class="entity-list">
 					<template v-for="entry in parts" :key="entry.part.id">
-						<template v-if="entry.variants.length > 1">
-							<NcListItem
-								:name="entry.part.title"
-								:bold="true"
-								forceDisplayActions
-								@click.stop.prevent>
-								<template #icon>
-									<PartsIcon :size="20" />
-								</template>
-								<template #subname>
-									{{ entry.part.description || '' }}
-								</template>
-								<template #actions>
-									<NcActionButton @click="togglePart(entry.part.id)">
-										<template #icon>
-											<ExpandedIcon v-if="expandedParts.has(entry.part.id)" :size="20" />
-											<CollapsedIcon v-else :size="20" />
-										</template>{{ expandedParts.has(entry.part.id) ? t('Hide variants') : t('Show variants') }}
-									</NcActionButton>
-									<template v-if="editable">
-										<NcActionButton @click="editPart(entry.part)">
-											<template #icon>
-												<EditIcon :size="20" />
-											</template>{{ t('Edit part') }}
-										</NcActionButton>
-										<NcActionButton @click="addVariant(entry.part)">
-											<template #icon>
-												<AddIcon :size="20" />
-											</template>{{ t('Add variant') }}
-										</NcActionButton>
-										<NcActionButton @click="removePart(entry.part)">
-											<template #icon>
-												<DeleteIcon :size="20" />
-											</template>{{ t('Delete part and variants') }}
-										</NcActionButton>
-									</template>
-								</template>
-							</NcListItem>
-							<ul v-if="expandedParts.has(entry.part.id)" class="nested-content">
+						<ExpandableListItem
+							v-if="entry.variants.length > 1"
+							:name="entry.part.title"
+							:expanded="expandedParts.has(entry.part.id)"
+							:bold="true"
+							@toggle="togglePart(entry.part.id)">
+							<template #icon>
+								<PartsIcon :size="20" />
+							</template>
+							<template #subname>
+								{{ entry.part.description || '' }}
+							</template>
+							<template v-if="editable" #actions>
+								<NcActionButton @click="editPart(entry.part)">
+									<template #icon>
+										<EditIcon :size="20" />
+									</template>{{ t('Edit part') }}
+								</NcActionButton>
+								<NcActionButton @click="addVariant(entry.part)">
+									<template #icon>
+										<AddIcon :size="20" />
+									</template>{{ t('Add variant') }}
+								</NcActionButton>
+								<NcActionButton @click="removePart(entry.part)">
+									<template #icon>
+										<DeleteIcon :size="20" />
+									</template>{{ t('Delete part and variants') }}
+								</NcActionButton>
+							</template>
+							<template #nested>
 								<NcListItem v-for="variant in entry.variants"
 									:key="variant.id"
 									:name="variantLabel(variant)"
-									:subname="variant.description || ''"
 									forceDisplayActions
 									@click.stop.prevent>
 									<template #icon>
 										<ClefPreview v-if="clefFor(variant)" :clef="clefFor(variant)!" compact />
+									</template>
+									<template v-if="variant.description" #subname>
+										{{ notationLabel(variant) }}
 									</template>
 									<template v-if="editable" #actions>
 										<NcActionButton @click="editVariant(variant)">
@@ -114,16 +109,18 @@
 										</NcActionButton>
 									</template>
 								</NcListItem>
-							</ul>
-						</template>
+							</template>
+						</ExpandableListItem>
 						<NcListItem v-else
 							:name="entry.part.title"
-							:subname="singleVariantSubname(entry)"
 							forceDisplayActions
 							@click.stop.prevent>
 							<template #icon>
 								<ClefPreview v-if="entry.variants.length === 1 && clefFor(entry.variants[0]!)" :clef="clefFor(entry.variants[0]!)!" compact />
 								<PartsIcon v-else :size="20" />
+							</template>
+							<template #subname>
+								{{ singleVariantSubname(entry) }}
 							</template>
 							<template v-if="editable" #actions>
 								<NcActionButton @click="editPart(entry.part)">
@@ -199,9 +196,10 @@ import ClefPreview from '@/components/ClefPreview.vue'
 import ConductorsScoreEditorDialog from '@/components/ConductorsScoreEditorDialog.vue'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
+import ExpandableListItem from '@/components/ExpandableListItem.vue'
 import PartEditorDialog from '@/components/PartEditorDialog.vue'
 import PartVariantEditorDialog from '@/components/PartVariantEditorDialog.vue'
-import { AddIcon, CollapsedIcon, CondensedScoreIcon, DeleteIcon, EditIcon, ExpandedIcon, FullScoreIcon, PartsIcon } from '@/icons/vue-material'
+import { AddIcon, CondensedScoreIcon, DeleteIcon, EditIcon, FullScoreIcon, PartsIcon } from '@/icons/vue-material'
 import { useClefAndNotationStore } from '@/stores/clefAndNotationStore'
 import { useConductorsScoresStore } from '@/stores/conductorsScoresStore'
 import { PartRefreshError, usePartsAndVariantsStore } from '@/stores/partsAndVariantsStore'
@@ -280,12 +278,13 @@ function clefFor(variant: PartVariant) {
 }
 
 function variantLabel(variant: PartVariant): string {
-	const preset = variant.notationPresetId === null ? undefined : clefStore.notationPresets.find((item) => item.id === variant.notationPresetId)
-	if (preset) {
-		return preset.title
-	}
+	return variant.description || notationLabel(variant)
+}
+
+function notationLabel(variant: PartVariant): string {
 	const clef = clefFor(variant)
-	const notation = clef ? `${clef.title || formatClef(clef)}, ${formatTransposition(variant.transposition)}` : formatTransposition(variant.transposition)
+	const note = formatTransposition(variant.transposition)
+	const notation = clef ? `${note} (${clef.title || formatClef(clef)})` : note
 	return t('in {notation}', { notation })
 }
 
@@ -294,7 +293,7 @@ function singleVariantSubname(entry: PartWithVariants): string {
 	if (!variant) {
 		return entry.part.description || ''
 	}
-	return [variantLabel(variant), variant.description, entry.part.description].filter(Boolean).join(' · ')
+	return [variant.description, notationLabel(variant), entry.part.description].filter(Boolean).join(' · ')
 }
 
 function editConductor(score: ConductorsScore | null): void {
@@ -395,6 +394,5 @@ async function removeVariant(variant: PartVariant): Promise<void> {
 .section-action { margin-top: 8px; }
 .section-separator { border: 0; border-top: 1px solid var(--color-border); width: 100%; }
 .entity-list { list-style: none; padding: 0; margin: 0; }
-.nested-content { margin-left: 40px; }
 .empty-section { color: var(--color-text-maxcontrast); margin-block: 8px; }
 </style>

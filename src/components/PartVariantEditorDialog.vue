@@ -10,6 +10,7 @@
 				@update:modelValue="setPreset($event?.value ?? null)" />
 			<div class="clef-selection">
 				<NcSelect
+					class="clef-select"
 					:modelValue="clefOptions.find((option) => option.value === selectedClef) ?? null"
 					:options="clefOptions"
 					:inputLabel="t('Clef')"
@@ -20,7 +21,7 @@
 					{{ t('Add clef') }}
 				</NcButton>
 			</div>
-			<ClefPreview v-if="previewClef" :clef="previewClef" />
+			<ClefPreview v-if="previewClef" class="clef-preview" :clef="previewClef" />
 			<NcButton @click="openTransposition">
 				{{ t('Edit transposition: {note}', { note: formatTransposition(draft.transposition) }) }}
 			</NcButton>
@@ -159,4 +160,6 @@ function save(): void {
 <style scoped>
 .variant-editor { display: flex; flex-direction: column; gap: 12px; }
 .clef-selection { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.clef-select { width: 100%; }
+.clef-preview { align-self: center; }
 </style>
