@@ -12,6 +12,7 @@ use Throwable;
  * Coordinate score parts and their notation variants.
  */
 class PartCompositionService {
+	/** @psalm-suppress PossiblyUnusedMethod - Constructor used by DI container */
 	public function __construct(
 		private readonly PartService $partService,
 		private readonly PartVariantService $partVariantService,
