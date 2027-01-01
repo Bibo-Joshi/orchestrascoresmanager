@@ -41,24 +41,24 @@ export function useStartNewVersion(
 			return
 		}
 
-		const result = await spawnDialog(
-			StartNewVersionDialog,
-			{
-				activeVersionValidFrom: activeVersion.validFrom,
-			},
-		)
+		const result = await spawnDialog(StartNewVersionDialog, {
+			activeVersionValidFrom: activeVersion.validFrom,
+		})
 
 		if (result.confirmed && result.validFrom) {
-			await tryShowError(
-				async () => {
-					const newVersion = await versionsStore.startNewVersion(id, result.validFrom)
-					// Update folder collection active version in store
-					folderCollectionsStore.updateFolderCollectionActiveVersion(id, newVersion.id)
-					showSuccess(t('New version started successfully'))
-					onVersionCreated(newVersion)
-				},
-				t('Failed to start new version: '),
-			)
+			await tryShowError(async () => {
+				const newVersion = await versionsStore.startNewVersion(
+					id,
+					result.validFrom,
+				)
+				// Update folder collection active version in store
+				folderCollectionsStore.updateFolderCollectionActiveVersion(
+					id,
+					newVersion.id,
+				)
+				showSuccess(t('New version started successfully'))
+				onVersionCreated(newVersion)
+			}, t('Failed to start new version: '))
 		}
 	}
 

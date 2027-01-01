@@ -6,9 +6,11 @@
 				:error="loadError || !folderCollection"
 				:isEmpty="scores.length === 0"
 				:errorText="t('Failed to load folder collection')"
-				:errorDescription="t('Please check if the folder collection exists and try again.')"
+				:errorDescription="
+					t('Please check if the folder collection exists and try again.')
+				"
 				:emptyText="t('No entries in this collection')"
-				:emptyDescription="t('Add scores or score books to this folder collection to see them here.')">
+				:emptyDescription="emptyCollectionDescription">
 				<template #emptyIcon>
 					<ScoreIcon :size="64" />
 				</template>
@@ -20,7 +22,7 @@
 
 					<!-- Inactive Version Warning -->
 					<NcNoteCard v-if="!isSelectedVersionActive" type="warning">
-						{{ t('You are viewing an inactive version. Scores and score books cannot be added or removed.') }}
+						{{ inactiveVersionNotice }}
 					</NcNoteCard>
 
 					<!-- Scores Table -->
@@ -49,7 +51,8 @@
 					</template>
 					{{ t('Add') }}
 				</NcActionButton>
-				<template v-if="versions.length > 0 || (editable && folderCollection)">
+				<template
+					v-if="versions.length > 0 || (editable && folderCollection)">
 					<NcActionSeparator />
 					<NcActionInput
 						v-if="versions.length > 0"
@@ -76,9 +79,7 @@
 					</NcActionButton>
 				</template>
 				<NcActionSeparator />
-				<NcActionButton
-					closeAfterClick
-					@click="exportCsv">
+				<NcActionButton closeAfterClick @click="exportCsv">
 					<template #icon>
 						<DownloadIcon :size="20" />
 					</template>
@@ -113,7 +114,13 @@
 </template>
 
 <script setup lang="ts">
-import type { FolderCollectionVersion, Score, ScoreBook, ScoreBookIndexed, ScoreIndexed } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollectionVersion,
+	Score,
+	ScoreBook,
+	ScoreBookIndexed,
+	ScoreIndexed,
+} from '@/api/generated/openapi/data-contracts'
 import type { TableExportRef } from '@/composables/useCsvExport'
 
 import { loadState } from '@nextcloud/initial-state'
@@ -159,6 +166,13 @@ interface VersionOption {
 	isActive: boolean
 }
 
+const emptyCollectionDescription = computed(() =>
+	t('Add scores or score books to this folder collection to see them here.'),
+)
+const inactiveVersionNotice = computed(() =>
+	// prettier-ignore
+	t('You are viewing an inactive version. Scores and score books cannot be added or removed.'),
+)
 const route = useRoute()
 const router = useRouter()
 const folderCollectionsStore = useFolderCollectionsStore()
@@ -245,7 +259,9 @@ const versionOptions = computed<VersionOption[]>(() => {
  * Selected version option for NcSelect
  */
 const selectedVersionOption = computed({
-	get: () => versionOptions.value.find((o) => o.value === selectedVersionId.value) || null,
+	get: () =>
+		versionOptions.value.find((o) => o.value === selectedVersionId.value)
+		|| null,
 	set: (option: VersionOption | null) => {
 		if (option && folderCollection.value) {
 			handleVersionChange(option)
@@ -308,7 +324,10 @@ const scores = computed<(Score | ScoreIndexed)[]>(() => {
 		})
 	} else {
 		const sortTitle = (s: Score | ScoreIndexed): string => {
-			return s.viaScoreBook && s.scoreBook ? (scoreBooksStore.getScoreBookById(s.scoreBook.id)?.title ?? s.title) : s.title
+			return s.viaScoreBook && s.scoreBook
+				? (scoreBooksStore.getScoreBookById(s.scoreBook.id)?.title
+						?? s.title)
+				: s.title
 		}
 		sorted.sort((a, b) => {
 			const cmp = sortTitle(a).localeCompare(sortTitle(b))
@@ -328,7 +347,9 @@ const scores = computed<(Score | ScoreIndexed)[]>(() => {
  * Score books of the collection
  */
 const scoreBooks = computed<(ScoreBook | ScoreBookIndexed)[]>(() => {
-	return folderCollection.value ? membersStore.getScoreBooks(folderCollection.value.id) : []
+	return folderCollection.value
+		? membersStore.getScoreBooks(folderCollection.value.id)
+		: []
 })
 
 /**
@@ -443,7 +464,10 @@ const { exportToc } = useTocExport({
 	version: selectedVersion,
 	entries: allEntries,
 })
-const { startNewVersion } = useStartNewVersion(() => folderCollection.value?.id, handleVersionCreated)
+const { startNewVersion } = useStartNewVersion(
+	() => folderCollection.value?.id,
+	handleVersionCreated,
+)
 
 /**
  * Load all data for the collection
@@ -460,10 +484,16 @@ async function loadData() {
 	try {
 		// Load versions first if not already loaded
 		if (versions.value.length === 0) {
-			await versionsStore.loadVersions(folderCollection.value.id, folderCollection.value.activeVersionId)
+			await versionsStore.loadVersions(
+				folderCollection.value.id,
+				folderCollection.value.activeVersionId,
+			)
 		}
 
-		await membersStore.loadMembers(folderCollection.value.id, selectedVersionId.value)
+		await membersStore.loadMembers(
+			folderCollection.value.id,
+			selectedVersionId.value,
+		)
 	} catch (error) {
 		console.error('Failed to load folder collection data', error)
 		loadError.value = false
@@ -479,24 +509,33 @@ onMounted(() => {
 })
 
 // Reload data when route parameter changes
-watch(() => route.params.id, () => {
-	loadData()
-})
+watch(
+	() => route.params.id,
+	() => {
+		loadData()
+	},
+)
 
 // Reload when version query param changes
-watch(() => route.query.versionId, () => {
-	if (folderCollection.value) {
-		const queryVersionId = route.query.versionId
-		if (queryVersionId) {
-			const parsedVersionId = parseInt(queryVersionId as string, 10)
-			// Only set version if parsed value is a valid number
-			if (!isNaN(parsedVersionId) && parsedVersionId > 0) {
-				versionsStore.setSelectedVersion(folderCollection.value.id, parsedVersionId)
+watch(
+	() => route.query.versionId,
+	() => {
+		if (folderCollection.value) {
+			const queryVersionId = route.query.versionId
+			if (queryVersionId) {
+				const parsedVersionId = parseInt(queryVersionId as string, 10)
+				// Only set version if parsed value is a valid number
+				if (!isNaN(parsedVersionId) && parsedVersionId > 0) {
+					versionsStore.setSelectedVersion(
+						folderCollection.value.id,
+						parsedVersionId,
+					)
+				}
 			}
+			loadData()
 		}
-		loadData()
-	}
-})
+	},
+)
 
 /**
  * Set of existing score IDs in the collection (direct only)
@@ -539,7 +578,11 @@ const occupiedIndices = computed<Set<number>>(() => {
  * @param scoreBookId - The score book ID if the score is from a score book, null otherwise
  * @param viaScoreBook - Whether the score is part of a score book
  */
-async function handleDeleteScore(scoreId: number, scoreBookId: number | null, viaScoreBook: boolean) {
+async function handleDeleteScore(
+	scoreId: number,
+	scoreBookId: number | null,
+	viaScoreBook: boolean,
+) {
 	if (!folderCollection.value) {
 		return
 	}
@@ -549,17 +592,12 @@ async function handleDeleteScore(scoreId: number, scoreBookId: number | null, vi
 		const scoreBook = scoreBooks.value.find((sb) => sb.id === scoreBookId)
 		if (scoreBook) {
 			const bookScores = scoreBookScoresMap.value.get(scoreBookId) || []
-			const result = await spawnDialog(
-				ConfirmationDialog,
-				{
-					title: t('Remove score book from collection'),
-					message: t('This score is part of score book "{title}". Removing it will remove the entire score book and all {count} of its scores from the collection. Do you want to continue?', {
-						title: scoreBook.title,
-						count: bookScores.length,
-					}),
-					countdown: null,
-				},
-			)
+			const result = await spawnDialog(ConfirmationDialog, {
+				title: t('Remove score book from collection'),
+				// prettier-ignore
+				message: t('This score is part of score book "{title}". Removing it will remove the entire score book and all {count} of its scores from the collection. Do you want to continue?', { title: scoreBook.title, count: bookScores.length }),
+				countdown: null,
+			})
 
 			if (result) {
 				await deleteScoreBook(scoreBook)
@@ -569,14 +607,12 @@ async function handleDeleteScore(scoreId: number, scoreBookId: number | null, vi
 		// Direct score - just remove it
 		const score = scores.value.find((s) => s.id === scoreId)
 		if (score) {
-			const result = await spawnDialog(
-				ConfirmationDialog,
-				{
-					title: t('Remove score from collection'),
-					message: t('Are you sure you want to remove this score from the collection?'),
-					countdown: null,
-				},
-			)
+			const result = await spawnDialog(ConfirmationDialog, {
+				title: t('Remove score from collection'),
+				// prettier-ignore
+				message: t('Are you sure you want to remove this score from the collection?'),
+				countdown: null,
+			})
 
 			if (result) {
 				await deleteScore(score)
@@ -596,12 +632,9 @@ async function deleteScore(score: Score | ScoreIndexed) {
 
 	const collectionId = folderCollection.value.id
 
-	await tryShowError(
-		async () => {
-			await membersStore.removeScore(collectionId, score.id)
-		},
-		t('Failed to remove score from collection: '),
-	)
+	await tryShowError(async () => {
+		await membersStore.removeScore(collectionId, score.id)
+	}, t('Failed to remove score from collection: '))
 }
 
 /**
@@ -615,11 +648,8 @@ async function deleteScoreBook(scoreBook: ScoreBook | ScoreBookIndexed) {
 
 	const collectionId = folderCollection.value.id
 
-	await tryShowError(
-		async () => {
-			await membersStore.removeScoreBook(collectionId, scoreBook.id)
-		},
-		t('Failed to remove score book from collection: '),
-	)
+	await tryShowError(async () => {
+		await membersStore.removeScoreBook(collectionId, scoreBook.id)
+	}, t('Failed to remove score book from collection: '))
 }
 </script>

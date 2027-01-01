@@ -9,7 +9,9 @@
 		</div>
 		<div class="comment-body">
 			<div class="comment-header">
-				<span class="comment-author">{{ comment.author.displayName ?? t('Unknown user') }}</span>
+				<span class="comment-author">{{
+					comment.author.displayName ?? t('Unknown user')
+				}}</span>
 				<div class="comment-header-right">
 					<NcDateTime
 						:timestamp="comment.creationDate"
@@ -67,14 +69,12 @@ const emit = defineEmits<Emits>()
 const isDeleting = ref(false)
 
 async function handleDeleteClick() {
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: t('Delete Comment'),
-			message: t('Are you sure you want to delete this comment? This action cannot be undone.'),
-			countdown: 'short',
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: t('Delete Comment'),
+		// prettier-ignore
+		message: t('Are you sure you want to delete this comment? This action cannot be undone.'),
+		countdown: 'short',
+	})
 
 	if (result) {
 		await deleteComment()
@@ -88,18 +88,14 @@ async function deleteComment() {
 
 	isDeleting.value = true
 
-	await tryShowError(
-		async () => {
-			await apiClients.default.commentApiDeleteComment(props.comment.id)
-			// Emit event to parent to remove the comment from the list
-			emit('commentDeleted', props.comment.id)
-		},
-		t('Failed to delete comment: '),
-	)
+	await tryShowError(async () => {
+		await apiClients.default.commentApiDeleteComment(props.comment.id)
+		// Emit event to parent to remove the comment from the list
+		emit('commentDeleted', props.comment.id)
+	}, t('Failed to delete comment: '))
 
 	isDeleting.value = false
 }
-
 </script>
 
 <style lang="scss" scoped>

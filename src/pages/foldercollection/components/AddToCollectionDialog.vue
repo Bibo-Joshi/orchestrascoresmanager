@@ -122,11 +122,17 @@ const indexValidation = useIndexValidation({
 	enabled: isIndexedRef,
 })
 
-const scoreOptions = computed(() => createScoreOptions(scoresStore.scores, false, props.existingScoreBookIds))
-const scoreBookOptions = computed(() => createScoreBookOptions(scoreBooksStore.scoreBooks))
+const scoreOptions = computed(() =>
+	createScoreOptions(scoresStore.scores, false, props.existingScoreBookIds),
+)
+const scoreBookOptions = computed(() =>
+	createScoreBookOptions(scoreBooksStore.scoreBooks),
+)
 
 const scoreSelectable = computed(() => createScoreSelectable(props.existingScoreIds))
-const scoreBookSelectable = computed(() => createScoreBookSelectable(props.existingScoreBookIds))
+const scoreBookSelectable = computed(() =>
+	createScoreBookSelectable(props.existingScoreBookIds),
+)
 
 const isFormValid = computed<boolean>(() => {
 	if (!selectedType.value) {
@@ -162,10 +168,7 @@ async function ensureDataLoaded() {
 	loadDataError.value = false
 
 	try {
-		await Promise.all([
-			scoresStore.initialize(),
-			scoreBooksStore.initialize(),
-		])
+		await Promise.all([scoresStore.initialize(), scoreBooksStore.initialize()])
 	} catch (error) {
 		console.error('Failed to load data:', error)
 		loadDataError.value = true
@@ -212,21 +215,26 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			const index = props.isIndexed ? inputIndex.value : undefined
-			if (selectedType.value!.value === 'score') {
-				await membersStore.addScore(props.folderCollectionId, selectedScore.value!.entity, index)
-				showSuccess(t('Score added to collection'))
-			} else {
-				await membersStore.addScoreBook(props.folderCollectionId, selectedScoreBook.value!.value, index)
-				showSuccess(t('Score book added to collection'))
-			}
+	await tryShowError(async () => {
+		const index = props.isIndexed ? inputIndex.value : undefined
+		if (selectedType.value!.value === 'score') {
+			await membersStore.addScore(
+				props.folderCollectionId,
+				selectedScore.value!.entity,
+				index,
+			)
+			showSuccess(t('Score added to collection'))
+		} else {
+			await membersStore.addScoreBook(
+				props.folderCollectionId,
+				selectedScoreBook.value!.value,
+				index,
+			)
+			showSuccess(t('Score book added to collection'))
+		}
 
-			showDialog.value = false
-			resetForm()
-		},
-		t('Failed to add to collection: '),
-	)
+		showDialog.value = false
+		resetForm()
+	}, t('Failed to add to collection: '))
 }
 </script>

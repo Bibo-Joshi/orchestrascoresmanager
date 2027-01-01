@@ -29,7 +29,8 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 	 * @throws { Error } if API call fails
 	 */
 	async function loadEntries(setlistId: number): Promise<void> {
-		const response = await apiClients.default.setlistApiGetSetlistEntries(setlistId)
+		const response =
+			await apiClients.default.setlistApiGetSetlistEntries(setlistId)
 		const loadedEntries = response.data.ocs.data || []
 		entries.value.set(setlistId, loadedEntries)
 	}
@@ -53,13 +54,16 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 		moderationDuration: number | null = null,
 		comment: string | null = null,
 	): Promise<SetlistEntry> {
-		const response = await apiClients.default.setlistApiPostSetlistEntry(setlistId, {
-			index,
-			scoreId,
-			breakDuration,
-			moderationDuration,
-			comment,
-		})
+		const response = await apiClients.default.setlistApiPostSetlistEntry(
+			setlistId,
+			{
+				index,
+				scoreId,
+				breakDuration,
+				moderationDuration,
+				comment,
+			},
+		)
 		const created = response.data.ocs.data as SetlistEntry
 		const setlistEntries = entries.value.get(setlistId) || []
 		setlistEntries.push(created)
@@ -78,7 +82,10 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 		entryId: number,
 		updates: Partial<Omit<SetlistEntry, 'id' | 'setlistId'>>,
 	): Promise<SetlistEntry> {
-		const response = await apiClients.default.setlistEntryApiPatchSetlistEntry(entryId, updates)
+		const response = await apiClients.default.setlistEntryApiPatchSetlistEntry(
+			entryId,
+			updates,
+		)
 		const updated = response.data.ocs.data as SetlistEntry
 
 		// Update in store
@@ -105,7 +112,10 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 		await apiClients.default.setlistEntryApiDeleteSetlistEntry(entryId)
 		const setlistEntries = entries.value.get(setlistId)
 		if (setlistEntries) {
-			entries.value.set(setlistId, setlistEntries.filter((e) => e.id !== entryId))
+			entries.value.set(
+				setlistId,
+				setlistEntries.filter((e) => e.id !== entryId),
+			)
 		}
 	}
 
@@ -115,17 +125,20 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 	 * @return The updated setlist entries
 	 * @throws { Error } if API call fails
 	 */
-	async function batchUpdateEntries(updates: Array<{
-		id: number
-		index?: number
-		comment?: string | null
-		moderationDuration?: number | null
-		breakDuration?: number | null
-		scoreId?: number | null
-	}>): Promise<SetlistEntry[]> {
-		const response = await apiClients.default.setlistEntryApiPostSetlistEntriesBatch({
-			entries: updates,
-		})
+	async function batchUpdateEntries(
+		updates: Array<{
+			id: number
+			index?: number
+			comment?: string | null
+			moderationDuration?: number | null
+			breakDuration?: number | null
+			scoreId?: number | null
+		}>,
+	): Promise<SetlistEntry[]> {
+		const response =
+			await apiClients.default.setlistEntryApiPostSetlistEntriesBatch({
+				entries: updates,
+			})
 		const updated = response.data.ocs.data as SetlistEntry[]
 
 		// Update in store
@@ -134,7 +147,9 @@ export const useSetlistEntriesStore = defineStore('setlistEntries', () => {
 			const currentEntries = entries.value.get(setlistId) || []
 			const updatedEntries = [...currentEntries]
 			updated.forEach((updatedEntry) => {
-				const index = updatedEntries.findIndex((e) => e.id === updatedEntry.id)
+				const index = updatedEntries.findIndex(
+					(e) => e.id === updatedEntry.id,
+				)
 				if (index !== -1) {
 					updatedEntries[index] = updatedEntry
 				}

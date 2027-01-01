@@ -11,7 +11,7 @@
 		</template>
 		<div class="summary">
 			<h4>
-				{{ n('This score is part of %n setlist', 'This score is part of %n setlists', total) }}
+				{{ setlistCountLabel }}
 			</h4>
 		</div>
 		<ul>
@@ -19,7 +19,11 @@
 				v-for="setlist in setlists"
 				:key="setlist.id"
 				:name="setlist.title"
-				:details="setlist.startDateTime ? formatDateTimeStr(setlist.startDateTime) : ''"
+				:details="
+					setlist.startDateTime
+						? formatDateTimeStr(setlist.startDateTime)
+						: ''
+				"
 				:to="{ name: 'setlist', params: { id: setlist.id } }">
 				<template v-if="setlist.isDraft" #indicator>
 					<PencilCircleIcon :size="20" :title="t('Draft')" />
@@ -37,6 +41,7 @@
 <script setup lang="ts">
 import type { Setlist } from '@/api/generated/openapi/data-contracts'
 
+import { computed } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
@@ -53,11 +58,15 @@ interface Props {
 	hasMore: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
 	loadMore: []
 }>()
+const setlistCountLabel = computed(() =>
+	// prettier-ignore
+	n('This score is part of %n setlist', 'This score is part of %n setlists', props.total),
+)
 </script>
 
 <style lang="scss" scoped>

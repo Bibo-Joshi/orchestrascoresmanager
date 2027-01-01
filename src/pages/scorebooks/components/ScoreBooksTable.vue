@@ -72,22 +72,19 @@ async function handleCellValueChanged(event: CellValueChangedEvent) {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			const handler = columnEditHandlers[field]
+	await tryShowError(async () => {
+		const handler = columnEditHandlers[field]
 
-			if (handler) {
-				// Use custom handler
-				await handler(id, event.newValue, event.oldValue)
-			} else {
-				// Use store method for default handler
-				await scoreBooksStore.updateScoreBookFieldApi(id, field, event.newValue)
-			}
+		if (handler) {
+			// Use custom handler
+			await handler(id, event.newValue, event.oldValue)
+		} else {
+			// Use store method for default handler
+			await scoreBooksStore.updateScoreBookFieldApi(id, field, event.newValue)
+		}
 
-			showSuccess(t('Changes saved'))
-		},
-		t('Saving changes failed: '),
-	)
+		showSuccess(t('Changes saved'))
+	}, t('Saving changes failed: '))
 }
 
 // Column definitions
@@ -105,7 +102,10 @@ const columnDefs = ref<ColDef[]>([
 				{
 					name: t('Open'),
 					icon: markRaw(OpenExternalIcon),
-					to: (data: ScoreBook) => ({ name: 'scorebook', params: { id: data.id } }),
+					to: (data: ScoreBook) => ({
+						name: 'scorebook',
+						params: { id: data.id },
+					}),
 				},
 			],
 		},
@@ -119,12 +119,26 @@ const columnDefs = ref<ColDef[]>([
 	{ field: 'arranger', headerName: t('Arranger') },
 	{ field: 'editor', headerName: t('Editor') },
 	{ field: 'publisher', headerName: t('Publisher') },
-	{ field: 'year', headerName: t('Year'), filter: 'agNumberColumnFilter', cellEditor: 'agNumberCellEditor' },
-	{ field: 'difficulty', headerName: t('Difficulty'), filter: 'agNumberColumnFilter', cellEditor: 'agNumberCellEditor' },
+	{
+		field: 'year',
+		headerName: t('Year'),
+		filter: 'agNumberColumnFilter',
+		cellEditor: 'agNumberCellEditor',
+	},
+	{
+		field: 'difficulty',
+		headerName: t('Difficulty'),
+		filter: 'agNumberColumnFilter',
+		cellEditor: 'agNumberCellEditor',
+	},
 	{ field: 'defects', headerName: t('Defects') },
 	{ field: 'physicalCopiesStatus', headerName: t('Physical Copies') },
 	// custom valueParser to enable editing of array-type data
-	{ field: 'tags', headerName: t('Tags'), valueParser: (params) => parseArrayValue(params.newValue) },
+	{
+		field: 'tags',
+		headerName: t('Tags'),
+		valueParser: (params) => parseArrayValue(params.newValue),
+	},
 ])
 
 // Expose tableRef for export functionality

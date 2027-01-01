@@ -27,7 +27,8 @@ export const usePdfTemplatesStore = defineStore('pdfTemplates', () => {
 
 		isLoading.value = true
 
-		initialization = apiClients.default.setlistTemplateApiGetTemplates()
+		initialization = apiClients.default
+			.setlistTemplateApiGetTemplates()
 			.then((response) => {
 				templates.value = response.data.ocs.data
 				isLoaded.value = true
@@ -44,8 +45,12 @@ export const usePdfTemplatesStore = defineStore('pdfTemplates', () => {
 		return templates.value.find((template) => template.id === id)
 	}
 
-	async function createTemplate(template: SetlistTemplateApiPostTemplatePayload['template']): Promise<SetlistTemplate> {
-		const response = await apiClients.default.setlistTemplateApiPostTemplate({ template })
+	async function createTemplate(
+		template: SetlistTemplateApiPostTemplatePayload['template'],
+	): Promise<SetlistTemplate> {
+		const response = await apiClients.default.setlistTemplateApiPostTemplate({
+			template,
+		})
 		const created = response.data.ocs.data
 		templates.value.push(created)
 		return created
@@ -55,7 +60,10 @@ export const usePdfTemplatesStore = defineStore('pdfTemplates', () => {
 		id: number,
 		template: SetlistTemplateApiPatchTemplatePayload['template'],
 	): Promise<SetlistTemplate> {
-		const response = await apiClients.default.setlistTemplateApiPatchTemplate(id, { template })
+		const response = await apiClients.default.setlistTemplateApiPatchTemplate(
+			id,
+			{ template },
+		)
 		const updated = response.data.ocs.data
 		const index = templates.value.findIndex((item) => item.id === id)
 

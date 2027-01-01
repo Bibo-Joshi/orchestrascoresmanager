@@ -51,7 +51,12 @@ const draftLabel = t('Draft').toUpperCase()
 	padding: 40px;
 	background: #fff;
 	color: #000;
-	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	font-family:
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		sans-serif;
 
 	h1 {
 		margin: 0 0 8px;
@@ -77,7 +82,8 @@ const draftLabel = t('Draft').toUpperCase()
 		border-bottom: 3px solid #000;
 	}
 
-	th, td {
+	th,
+	td {
 		padding: 8px 10px;
 		vertical-align: top;
 	}

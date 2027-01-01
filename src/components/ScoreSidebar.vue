@@ -15,17 +15,15 @@
 			</template>
 			<CommentsList :scoreId="scoreSidebarStore.selectedScore.id" />
 		</NcAppSidebarTab>
-		<NcAppSidebarTab
-			id="foldercollections"
-			:name="t('Folder Collections')">
+		<NcAppSidebarTab id="foldercollections" :name="t('Folder Collections')">
 			<template #icon>
 				<FolderCollectionIcon :size="20" />
 			</template>
-			<EntityFolderCollectionsList type="score" :entityId="scoreSidebarStore.selectedScore.id" />
+			<EntityFolderCollectionsList
+				type="score"
+				:entityId="scoreSidebarStore.selectedScore.id" />
 		</NcAppSidebarTab>
-		<NcAppSidebarTab
-			id="parts"
-			:name="t('Parts')">
+		<NcAppSidebarTab id="parts" :name="t('Parts')">
 			<template #icon>
 				<PartsIcon :size="20" />
 			</template>
@@ -33,17 +31,17 @@
 				:scoreId="scoreSidebarStore.selectedScore.id"
 				:editable="editable" />
 		</NcAppSidebarTab>
-		<NcAppSidebarTab
-			id="audioexamples"
-			:name="t('Audio Examples')"
-			:order="-1">
+		<NcAppSidebarTab id="audioexamples" :name="t('Audio Examples')" :order="-1">
 			<template #icon>
 				<AudioIcon :size="20" />
 			</template>
 			<AudioExamplesList :scoreId="scoreSidebarStore.selectedScore.id" />
 		</NcAppSidebarTab>
 		<NcAppSidebarTab
-			v-if="scoreSetlists.total.value > 0 || (!scoreSetlists.isLoading.value && !scoreSetlists.isLoaded.value)"
+			v-if="
+				scoreSetlists.total.value > 0
+				|| (!scoreSetlists.isLoading.value && !scoreSetlists.isLoaded.value)
+			"
 			id="setlists"
 			:name="t('Setlists')">
 			<template #icon>
@@ -56,7 +54,9 @@
 				:isLoaded="scoreSetlists.isLoaded.value"
 				:isLoadingMore="scoreSetlists.isLoadingMore.value"
 				:hasMore="scoreSetlists.nextCursor.value !== null"
-				@loadMore="scoreSetlists.loadMore(scoreSidebarStore.selectedScore.id)" />
+				@loadMore="
+					scoreSetlists.loadMore(scoreSidebarStore.selectedScore.id)
+				" />
 		</NcAppSidebarTab>
 		<NcAppSidebarTab
 			v-if="scoreSidebarStore.selectedScore.scoreBook !== null"
@@ -83,7 +83,14 @@ import CommentsList from '@/pages/scores/components/CommentsList.vue'
 import ScoreBookInfo from '@/pages/scores/components/ScoreBookInfo.vue'
 import ScoreSetlistsList from '@/pages/scores/components/ScoreSetlistsList.vue'
 import { useScoreSetlists } from '@/composables/useScoreSetlists'
-import { AudioIcon, CommentIcon, FolderCollectionIcon, PartsIcon, ScoreBookIcon, SetlistIcon } from '@/icons/vue-material'
+import {
+	AudioIcon,
+	CommentIcon,
+	FolderCollectionIcon,
+	PartsIcon,
+	ScoreBookIcon,
+	SetlistIcon,
+} from '@/icons/vue-material'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { t } from '@/utils/l10n.ts'
 

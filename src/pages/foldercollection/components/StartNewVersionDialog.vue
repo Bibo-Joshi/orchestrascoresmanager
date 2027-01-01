@@ -3,7 +3,9 @@
 		:name="t('Start new version')"
 		:open="props.open"
 		@update:open="handleClose">
-		<p>{{ t('This will create a new version starting on the selected date. The current active version will be marked as ended one day before. All scores and score books will be copied to the new version.') }}</p>
+		<p>
+			{{ newVersionDescription }}
+		</p>
 
 		<NcDateTimePickerNative
 			v-model="selectedDate"
@@ -47,7 +49,7 @@ interface Props {
 }
 
 interface Emits {
-	(e: 'close', result: { confirmed: boolean, validFrom?: string }): void
+	(e: 'close', result: { confirmed: boolean; validFrom?: string }): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -57,6 +59,10 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>()
 
+const newVersionDescription = computed(() =>
+	// prettier-ignore
+	t('This will create a new version starting on the selected date. The current active version will be marked as ended one day before. All scores and score books will be copied to the new version.'),
+)
 const selectedDate = ref<Date | null>(null)
 
 /**

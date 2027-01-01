@@ -1,4 +1,5 @@
 import { recommended } from '@nextcloud/eslint-config'
+import prettier from 'eslint-config-prettier/flat'
 
 export default [
 	...recommended,
@@ -38,6 +39,15 @@ export default [
 		files: ['scripts/**/*.mjs'],
 		rules: {
 			'no-console': 'off',
+		},
+	},
+
+	prettier,
+
+	{
+		name: 'app/disable-stylistic',
+		rules: {
+			'@stylistic/exp-list-style': 'off',
 		},
 	},
 ]

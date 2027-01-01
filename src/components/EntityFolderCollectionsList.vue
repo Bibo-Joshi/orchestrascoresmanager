@@ -52,7 +52,11 @@ const emptyDescription = computed(() => {
 })
 
 // Load folder collections when entityId changes
-watch(() => props.entityId, () => {
-	load(props.entityId)
-}, { immediate: true })
+watch(
+	() => props.entityId,
+	() => {
+		load(props.entityId)
+	},
+	{ immediate: true },
+)
 </script>

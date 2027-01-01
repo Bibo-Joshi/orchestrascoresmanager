@@ -6,7 +6,12 @@ declare global {
 	 */
 	const OC: {
 		t: (text: string, vars?: Record<string, unknown>) => string
-		n: (singular: string, plural: string, count: number, vars?: Record<string, unknown>) => string
+		n: (
+			singular: string,
+			plural: string,
+			count: number,
+			vars?: Record<string, unknown>,
+		) => string
 	}
 
 	/**
@@ -47,7 +52,12 @@ declare global {
 	 * @param count - Number to determine singular/plural
 	 * @param vars - Optional variables for interpolation
 	 */
-	function n(singular: string, plural: string, count: number, vars?: Record<string, unknown>): string
+	function n(
+		singular: string,
+		plural: string,
+		count: number,
+		vars?: Record<string, unknown>,
+	): string
 }
 
 export {}

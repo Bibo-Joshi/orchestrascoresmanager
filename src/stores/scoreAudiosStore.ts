@@ -1,4 +1,7 @@
-import type { ScoreAudio, ScoreAudioApiPostScoreAudioExamplePayload } from '@/api/generated/openapi/data-contracts'
+import type {
+	ScoreAudio,
+	ScoreAudioApiPostScoreAudioExamplePayload,
+} from '@/api/generated/openapi/data-contracts'
 
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
@@ -30,7 +33,8 @@ export const useScoreAudiosStore = defineStore('scoreAudios', () => {
 		loadError.value = false
 		isLoading.value = true
 		try {
-			const response = await apiClients.default.scoreAudioApiGetScoreAudioExamples(scoreId)
+			const response =
+				await apiClients.default.scoreAudioApiGetScoreAudioExamples(scoreId)
 			if (token === requestToken) {
 				audios.value = response.data.ocs.data.audioExamples
 			}
@@ -54,8 +58,14 @@ export const useScoreAudiosStore = defineStore('scoreAudios', () => {
 	 * @return The created audio example
 	 * @throws { Error } if the API call fails
 	 */
-	async function createAudio(scoreId: number, payload: ScoreAudioApiPostScoreAudioExamplePayload): Promise<ScoreAudio> {
-		const response = await apiClients.default.scoreAudioApiPostScoreAudioExample(scoreId, payload)
+	async function createAudio(
+		scoreId: number,
+		payload: ScoreAudioApiPostScoreAudioExamplePayload,
+	): Promise<ScoreAudio> {
+		const response = await apiClients.default.scoreAudioApiPostScoreAudioExample(
+			scoreId,
+			payload,
+		)
 		const created = response.data.ocs.data
 		if (created.scoreId === currentScoreId.value) {
 			audios.value.push(created)

@@ -23,11 +23,21 @@ export interface PdfRuleDraft {
 }
 
 function tagCondition(tag: string) {
-	return { fact: 'setlistentry', path: '$.tags', operator: 'contains', value: tag.trim().toLowerCase() }
+	return {
+		fact: 'setlistentry',
+		path: '$.tags',
+		operator: 'contains',
+		value: tag.trim().toLowerCase(),
+	}
 }
 
 function breakCondition() {
-	return { fact: 'setlistentry', path: '$.breakDuration', operator: 'greaterThan', value: 0 }
+	return {
+		fact: 'setlistentry',
+		path: '$.breakDuration',
+		operator: 'greaterThan',
+		value: 0,
+	}
 }
 
 /**
@@ -76,7 +86,9 @@ function readTag(value: unknown): string | null {
 }
 
 function readGroup(value: unknown, kind: 'all' | 'any'): unknown[] {
-	return isRecord(value) && Array.isArray(value[kind]) ? value[kind] as unknown[] : []
+	return isRecord(value) && Array.isArray(value[kind])
+		? (value[kind] as unknown[])
+		: []
 }
 
 /**
@@ -86,7 +98,9 @@ function readGroup(value: unknown, kind: 'all' | 'any'): unknown[] {
 function canonicalJson(value: unknown): string {
 	return JSON.stringify(value, (_key, item: unknown) => {
 		if (isRecord(item)) {
-			return Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+			return Object.fromEntries(
+				Object.entries(item).sort(([a], [b]) => a.localeCompare(b)),
+			)
 		}
 		return item
 	})
@@ -110,7 +124,8 @@ export function parsePdfTemplateRule(rule: PdfTemplateRule): PdfRuleDraft {
 	}
 
 	const expression = rule.expression
-	const matches = (draft: PdfRuleDraft) => canonicalJson(buildPdfRuleCondition(draft)) === canonicalJson(expression)
+	const matches = (draft: PdfRuleDraft) =>
+		canonicalJson(buildPdfRuleCondition(draft)) === canonicalJson(expression)
 
 	// Break duration condition.
 	const breakDraft: PdfRuleDraft = { ...base, kind: 'break' }
@@ -129,7 +144,10 @@ export function parsePdfTemplateRule(rule: PdfTemplateRule): PdfRuleDraft {
 	}
 
 	// AND and OR groups containing two tag conditions.
-	for (const [group, operator] of [['all', 'AND'], ['any', 'OR']] as const) {
+	for (const [group, operator] of [
+		['all', 'AND'],
+		['any', 'OR'],
+	] as const) {
 		const nodes = readGroup(expression, group)
 		const tag1 = readTag(nodes[0])
 		const tag2 = readTag(nodes[1])

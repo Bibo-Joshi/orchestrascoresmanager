@@ -21,6 +21,11 @@ export function t(text: string, vars?: Record<string, unknown>): string {
  * @param vars Optional variables for placeholders
  * @return Translated string in correct plural form
  */
-export function n(textSingular: string, textPlural: string, count: number, vars?: Record<string, unknown>): string {
+export function n(
+	textSingular: string,
+	textPlural: string,
+	count: number,
+	vars?: Record<string, unknown>,
+): string {
 	return nextcloudN(APP_NAME, textSingular, textPlural, count, vars)
 }

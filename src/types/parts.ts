@@ -1,4 +1,7 @@
-import type { ClefApiPostClefPayload, PartVariant } from '@/api/generated/openapi/data-contracts'
+import type {
+	ClefApiPostClefPayload,
+	PartVariant,
+} from '@/api/generated/openapi/data-contracts'
 import type { Transposition } from '@/utils/musicalTerms'
 
 export interface VariantDraft {
@@ -16,7 +19,11 @@ export function createVariantDraft(variant?: PartVariant): VariantDraft {
 		notationPresetId: variant?.notationPresetId ?? null,
 		clefId: variant?.clefId ?? null,
 		newClef: null,
-		transposition: variant?.transposition ?? { diatonic: 0, chromatic: 0, octave: 0 },
+		transposition: variant?.transposition ?? {
+			diatonic: 0,
+			chromatic: 0,
+			octave: 0,
+		},
 		description: variant?.description ?? '',
 	}
 }

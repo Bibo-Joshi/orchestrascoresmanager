@@ -11,12 +11,21 @@ import { formatDurationHHMMSS, parseDurationHHMMSS } from './timeFormatUtils.ts'
  * @param allowEmpty - Whether empty values are allowed when editable (default: true)
  * @return Column definition for ag-grid
  */
-export function createDurationColumn(field: string, headerName: string, editable = true, allowEmpty = true): ColDef {
+export function createDurationColumn(
+	field: string,
+	headerName: string,
+	editable = true,
+	allowEmpty = true,
+): ColDef {
 	const baseColumn: ColDef = {
 		field,
 		headerName,
 		valueFormatter: (params) => {
-			if (params.value === null || params.value === undefined || isNaN(params.value as number)) {
+			if (
+				params.value === null
+				|| params.value === undefined
+				|| isNaN(params.value as number)
+			) {
 				return undefined
 			}
 			return formatDurationHHMMSS(params.value as number)

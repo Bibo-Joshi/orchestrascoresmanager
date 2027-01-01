@@ -12,9 +12,7 @@
 			{{ audio.comment }}
 		</template>
 		<template #actions>
-			<NcActionButton
-				:disabled="isDeleting"
-				@click="handleDeleteClick">
+			<NcActionButton :disabled="isDeleting" @click="handleDeleteClick">
 				<template #icon>
 					<DeleteIcon :size="20" />
 				</template>
@@ -52,14 +50,12 @@ const title = computed(() => getAudioTitle(props.audio))
 const url = computed(() => getAudioUrl(props.audio))
 
 async function handleDeleteClick() {
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: t('Delete Audio Example'),
-			message: t('Are you sure you want to delete this audio example? This action cannot be undone.'),
-			countdown: null,
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: t('Delete Audio Example'),
+		// prettier-ignore
+		message: t('Are you sure you want to delete this audio example? This action cannot be undone.'),
+		countdown: null,
+	})
 
 	if (!result || isDeleting.value) {
 		return

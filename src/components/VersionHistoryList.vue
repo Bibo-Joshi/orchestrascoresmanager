@@ -14,7 +14,10 @@
 				<FolderCollectionIcon :size="20" />
 			</template>
 			<template #indicator>
-				<CheckCircleIcon v-if="group.hasActiveVersion" :size="20" :title="t('Active')" />
+				<CheckCircleIcon
+					v-if="group.hasActiveVersion"
+					:size="20"
+					:title="t('Active')" />
 				<HistoryIcon v-else :size="20" :title="t('History')" />
 			</template>
 			<template #subname>
@@ -30,9 +33,16 @@
 						:counterNumber="entry.index ?? undefined"
 						:bold="false"
 						:active="entry.lastVersion.validTo === null"
-						:to="{ name: 'foldercollection', params: { id: group.folderCollection.id }, query: { versionId: entry.lastVersion.id } }">
+						:to="{
+							name: 'foldercollection',
+							params: { id: group.folderCollection.id },
+							query: { versionId: entry.lastVersion.id },
+						}">
 						<template #indicator>
-							<CheckCircleIcon v-if="entry.lastVersion.validTo === null" :size="20" :title="t('Active')" />
+							<CheckCircleIcon
+								v-if="entry.lastVersion.validTo === null"
+								:size="20"
+								:title="t('Active')" />
 							<HistoryIcon v-else :size="20" />
 						</template>
 					</NcListItem>
@@ -44,12 +54,19 @@
 
 <script setup lang="ts">
 import type { FolderCollectionVersion } from '@/api/generated/openapi/data-contracts'
-import type { FolderCollectionGroup, VersionEntry } from '@/composables/useVersionHistory'
+import type {
+	FolderCollectionGroup,
+	VersionEntry,
+} from '@/composables/useVersionHistory'
 
 import NcListItem from '@nextcloud/vue/components/NcListItem'
 import ExpandableListItem from '@/components/ExpandableListItem.vue'
 import { formatCollapsedVersionDateRange } from '@/composables/useDateFormatting'
-import { CheckCircleIcon, FolderCollectionIcon, HistoryIcon } from '@/icons/vue-material'
+import {
+	CheckCircleIcon,
+	FolderCollectionIcon,
+	HistoryIcon,
+} from '@/icons/vue-material'
 import { t } from '@/utils/l10n'
 
 defineProps<{
@@ -71,10 +88,15 @@ function collapseVersions(versions: VersionEntry[]): CollapsedVersionEntry[] {
 	const collapsed: CollapsedVersionEntry[] = []
 
 	const DAY_MS = 24 * 60 * 60 * 1000
-	const toTime = (date: string | null): number | null => (date === null ? null : new Date(date).getTime())
+	const toTime = (date: string | null): number | null =>
+		date === null ? null : new Date(date).getTime()
 
 	// Work on a copy to avoid mutating reactive source data.
-	const sorted = [...versions].sort((a, b) => new Date(a.version.validFrom).getTime() - new Date(b.version.validFrom).getTime())
+	const sorted = [...versions].sort(
+		(a, b) =>
+			new Date(a.version.validFrom).getTime()
+			- new Date(b.version.validFrom).getTime(),
+	)
 
 	let currentGroup: CollapsedVersionEntry | null = null
 
@@ -94,10 +116,11 @@ function collapseVersions(versions: VersionEntry[]): CollapsedVersionEntry[] {
 		const currentLastValidTo = toTime(currentGroup.lastVersion.validTo)
 		const nextValidFrom = toTime(version.validFrom)
 
-		const isConsecutiveOrOverlapping
-			= currentLastValidTo === null
+		const isConsecutiveOrOverlapping =
+			currentLastValidTo === null
 				? true
-				: (nextValidFrom !== null && nextValidFrom <= currentLastValidTo + DAY_MS)
+				: nextValidFrom !== null
+					&& nextValidFrom <= currentLastValidTo + DAY_MS
 
 		if (sameIndex && isConsecutiveOrOverlapping) {
 			currentGroup.lastVersion = version
@@ -118,5 +141,4 @@ function collapseVersions(versions: VersionEntry[]): CollapsedVersionEntry[] {
 	// keep newest first in UI.
 	return collapsed.reverse()
 }
-
 </script>

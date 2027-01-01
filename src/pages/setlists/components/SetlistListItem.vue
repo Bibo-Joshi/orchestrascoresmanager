@@ -95,14 +95,11 @@ async function handleDeleteConfirmation(confirmed: boolean) {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			await setlistsStore.deleteSetlist(props.setlist.id)
-			showSuccess(t('Setlist deleted'))
-			emit('delete', props.setlist.id)
-		},
-		t('Deleting setlist failed: '),
-	)
+	await tryShowError(async () => {
+		await setlistsStore.deleteSetlist(props.setlist.id)
+		showSuccess(t('Setlist deleted'))
+		emit('delete', props.setlist.id)
+	}, t('Deleting setlist failed: '))
 }
 </script>
 

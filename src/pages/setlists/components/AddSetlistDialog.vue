@@ -22,15 +22,11 @@
 					:label="t('Start date and time')"
 					type="datetime-local" />
 
-				<NcCheckboxRadioSwitch
-					v-model="form.isDraft"
-					type="switch">
+				<NcCheckboxRadioSwitch v-model="form.isDraft" type="switch">
 					{{ t('Draft') }}
 				</NcCheckboxRadioSwitch>
 
-				<NcCheckboxRadioSwitch
-					v-model="form.isPublished"
-					type="switch">
+				<NcCheckboxRadioSwitch v-model="form.isPublished" type="switch">
 					{{ t('Published') }}
 				</NcCheckboxRadioSwitch>
 			</NcFormGroup>
@@ -121,21 +117,18 @@ async function handleSubmit() {
 		startDateTimeStr = form.startDateTime.toISOString()
 	}
 
-	await tryShowError(
-		async () => {
-			const created = await setlistsStore.createSetlist(
-				title,
-				form.description || null,
-				startDateTimeStr,
-				form.isDraft,
-				form.isPublished,
-			)
-			showSuccess(t('Setlist created'))
-			showCreateDialog.value = false
-			resetForm()
-			await router.push({ name: 'setlist', params: { id: created.id } })
-		},
-		t('Creating setlist failed: '),
-	)
+	await tryShowError(async () => {
+		const created = await setlistsStore.createSetlist(
+			title,
+			form.description || null,
+			startDateTimeStr,
+			form.isDraft,
+			form.isPublished,
+		)
+		showSuccess(t('Setlist created'))
+		showCreateDialog.value = false
+		resetForm()
+		await router.push({ name: 'setlist', params: { id: created.id } })
+	}, t('Creating setlist failed: '))
 }
 </script>

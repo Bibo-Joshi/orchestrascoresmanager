@@ -29,7 +29,11 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 
 		try {
 			// Try to load from initial state first
-			const initialData = loadState<FolderCollection[] | null>('orchestrascoresmanager', 'folderCollections', null)
+			const initialData = loadState<FolderCollection[] | null>(
+				'orchestrascoresmanager',
+				'folderCollections',
+				null,
+			)
 			if (initialData && initialData.length > 0) {
 				folderCollections.value = initialData
 				isLoaded.value = true
@@ -37,7 +41,8 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 			}
 
 			// Fallback to API if initial state is missing or empty
-			const response = await apiClients.default.folderCollectionApiGetFolderCollections()
+			const response =
+				await apiClients.default.folderCollectionApiGetFolderCollections()
 			folderCollections.value = response.data.ocs.data || []
 			isLoaded.value = true
 		} catch (error) {
@@ -52,7 +57,9 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 	 * Get folder collections sorted by title
 	 */
 	const folderCollectionsSorted = computed(() => {
-		return [...folderCollections.value].sort((a, b) => a.title.localeCompare(b.title))
+		return [...folderCollections.value].sort((a, b) =>
+			a.title.localeCompare(b.title),
+		)
 	})
 
 	/**
@@ -78,11 +85,12 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 		collectionType: 'alphabetical' | 'indexed',
 		description?: string | null,
 	): Promise<FolderCollection> {
-		const response = await apiClients.default.folderCollectionApiPostFolderCollection({
-			title,
-			collectionType,
-			description: description || null,
-		})
+		const response =
+			await apiClients.default.folderCollectionApiPostFolderCollection({
+				title,
+				collectionType,
+				description: description || null,
+			})
 		const created = response.data.ocs.data as FolderCollection
 		// Add scoreCount: 0 since new collections have no scores
 		const withCount = { ...created, scoreCount: 0 }
@@ -98,7 +106,9 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 	 */
 	async function deleteFolderCollection(id: number): Promise<void> {
 		await apiClients.default.folderCollectionApiDeleteFolderCollection(id)
-		folderCollections.value = folderCollections.value.filter((fc) => fc.id !== id)
+		folderCollections.value = folderCollections.value.filter(
+			(fc) => fc.id !== id,
+		)
 	}
 
 	/**
@@ -131,7 +141,10 @@ export const useFolderCollectionsStore = defineStore('folderCollections', () => 
 	 * @param id - The folder collection ID
 	 * @param activeVersionId - The new active version ID
 	 */
-	function updateFolderCollectionActiveVersion(id: number, activeVersionId: number | null): void {
+	function updateFolderCollectionActiveVersion(
+		id: number,
+		activeVersionId: number | null,
+	): void {
 		const fc = folderCollections.value.find((fc) => fc.id === id)
 		if (fc) {
 			fc.activeVersionId = activeVersionId

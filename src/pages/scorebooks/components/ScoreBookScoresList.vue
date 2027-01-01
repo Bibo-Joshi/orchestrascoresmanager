@@ -48,7 +48,10 @@ import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
 import { OpenExternalIcon, ScoreIcon } from '@/icons/vue-material'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { t } from '@/utils/l10n'
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 
 interface Props {
 	scoreBookId: number
@@ -58,7 +61,10 @@ const props = defineProps<Props>()
 
 const scoreBooksStore = useScoreBooksStore()
 
-const composerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'composer')
+const composerAvailable = isScoreFieldAvailable(
+	loadScoreFieldAvailability(),
+	'composer',
+)
 
 const loading = ref(false)
 const error = ref(false)
@@ -82,9 +88,12 @@ onMounted(() => {
 	loadScores()
 })
 
-watch(() => props.scoreBookId, () => {
-	loadScores()
-})
+watch(
+	() => props.scoreBookId,
+	() => {
+		loadScores()
+	},
+)
 </script>
 
 <style lang="scss" scoped>

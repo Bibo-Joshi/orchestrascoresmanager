@@ -7,8 +7,13 @@
 		<div class="share-dialog">
 			<NcLoadingIcon v-if="isGenerating" :size="48" />
 			<template v-else-if="imageUrl">
-				<p>{{ t('Review the image and press "Share" to send it to a messenger.') }}</p>
-				<img class="share-dialog__image" :src="imageUrl" :alt="t('Setlist image')">
+				<p>
+					{{ shareInstructions }}
+				</p>
+				<img
+					class="share-dialog__image"
+					:src="imageUrl"
+					:alt="t('Setlist image')" />
 			</template>
 		</div>
 		<template #actions>
@@ -34,9 +39,13 @@
 
 <script setup lang="ts">
 import type { SetlistShareModel } from '../utils/setlistShareModel.ts'
-import type { FolderCollection, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -61,6 +70,9 @@ const dialogOpen = defineModel<boolean>('open', { default: false })
 
 const props = defineProps<Props>()
 
+const shareInstructions = computed(() =>
+	t('Review the image and press "Share" to send it to a messenger.'),
+)
 const scoresStore = useScoresStore()
 const scoreBooksStore = useScoreBooksStore()
 const { isGenerating, generate, share } = useSetlistShare()

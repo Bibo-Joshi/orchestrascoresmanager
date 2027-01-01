@@ -2,7 +2,12 @@ import type { NavigationItem, NavigationRoute } from './types/navigation.ts'
 
 import { markRaw } from 'vue'
 import { t } from './utils/l10n.ts'
-import { FolderCollectionIcon, ScoreBookIcon, ScoreIcon, SetlistIcon } from '@/icons/vue-material'
+import {
+	FolderCollectionIcon,
+	ScoreBookIcon,
+	ScoreIcon,
+	SetlistIcon,
+} from '@/icons/vue-material'
 
 const APP_NAME = t('Orchestra Scores Manager')
 
@@ -93,9 +98,4 @@ function generateFullTitle(pageTitle: string | null | undefined): string {
 		: `${APP_NAME} - Nextcloud`
 }
 
-export {
-	APP_NAME,
-	generateFullTitle,
-	navigation,
-	routes,
-}
+export { APP_NAME, generateFullTitle, navigation, routes }

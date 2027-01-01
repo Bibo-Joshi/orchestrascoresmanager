@@ -1,6 +1,5 @@
 <template>
-	<NcAppNavigation
-		:aria-label="t('Main app navigation')">
+	<NcAppNavigation :aria-label="t('Main app navigation')">
 		<template #list>
 			<!-- Static navigation items -->
 			<NcAppNavigationItem
@@ -22,10 +21,14 @@
 				allowCollapse
 				:open="isFolderCollectionsOpen">
 				<template #icon>
-					<component :is="folderCollectionsNavigationItem.icon" v-if="folderCollectionsNavigationItem.icon" :size="20" />
+					<component
+						:is="folderCollectionsNavigationItem.icon"
+						v-if="folderCollectionsNavigationItem.icon"
+						:size="20" />
 				</template>
 				<template #counter>
-					<NcCounterBubble :count="folderCollectionsStore.folderCollections.length" />
+					<NcCounterBubble
+						:count="folderCollectionsStore.folderCollections.length" />
 				</template>
 				<ul>
 					<NcAppNavigationItem
@@ -34,7 +37,9 @@
 						:name="fc.title"
 						:to="{ name: 'foldercollection', params: { id: fc.id } }">
 						<template #counter>
-							<NcCounterBubble v-if="fc.scoreCount" :count="fc.scoreCount" />
+							<NcCounterBubble
+								v-if="fc.scoreCount"
+								:count="fc.scoreCount" />
 						</template>
 					</NcAppNavigationItem>
 					<NcAppNavigationItem

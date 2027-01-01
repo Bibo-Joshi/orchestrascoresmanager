@@ -14,7 +14,9 @@
 							<ContentStateWrapper
 								:isEmpty="setlistsStore.drafts.length === 0"
 								:emptyText="t('No drafts')"
-								:emptyDescription="t('Create your first setlist draft')">
+								:emptyDescription="
+									t('Create your first setlist draft')
+								">
 								<template #emptyIcon>
 									<SetlistIcon :size="64" />
 								</template>
@@ -26,8 +28,11 @@
 										:editable="editable" />
 								</ul>
 							</ContentStateWrapper>
-							<NcNoteCard v-if="setlistsStore.hasPastDrafts" type="info" class="drafts-hint">
-								{{ t('Drafts with a past date are included in the Past section below') }}
+							<NcNoteCard
+								v-if="setlistsStore.hasPastDrafts"
+								type="info"
+								class="drafts-hint">
+								{{ pastDraftsNotice }}
 							</NcNoteCard>
 						</template>
 					</ExpandableListItem>
@@ -65,12 +70,16 @@
 					:expanded="expandedSections.unscheduled"
 					:counterNumber="setlistsStore.unscheduledSetlists.length"
 					:bold="true"
-					@toggle="expandedSections.unscheduled = !expandedSections.unscheduled">
+					@toggle="
+						expandedSections.unscheduled = !expandedSections.unscheduled
+					">
 					<template #nested>
 						<ContentStateWrapper
 							:isEmpty="setlistsStore.unscheduledSetlists.length === 0"
 							:emptyText="t('No unscheduled setlists')"
-							:emptyDescription="t('Setlists without a start date will appear here')">
+							:emptyDescription="
+								t('Setlists without a start date will appear here')
+							">
 							<template #emptyIcon>
 								<SetlistIcon :size="64" />
 							</template>
@@ -96,7 +105,9 @@
 						<ContentStateWrapper
 							:isEmpty="setlistsStore.pastSetlists.length === 0"
 							:emptyText="t('No past setlists')"
-							:emptyDescription="t('Past performances will appear here')">
+							:emptyDescription="
+								t('Past performances will appear here')
+							">
 							<template #emptyIcon>
 								<SetlistIcon :size="64" />
 							</template>
@@ -132,7 +143,7 @@
 
 <script setup lang="ts">
 import { loadState } from '@nextcloud/initial-state'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import AddSetlistDialog from './components/AddSetlistDialog.vue'
@@ -145,6 +156,9 @@ import { AddIcon, SetlistIcon } from '@/icons/vue-material'
 import { useSetlistsStore } from '@/stores/setlistsStore'
 import { t } from '@/utils/l10n'
 
+const pastDraftsNotice = computed(() =>
+	t('Drafts with a past date are included in the Past section below'),
+)
 const setlistsStore = useSetlistsStore()
 
 // Load initial state from the server

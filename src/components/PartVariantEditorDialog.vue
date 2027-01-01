@@ -1,8 +1,14 @@
 <template>
-	<NcDialog v-model:open="open" :name="variant ? t('Edit part variant') : t('Add part variant')">
+	<NcDialog
+		v-model:open="open"
+		:name="variant ? t('Edit part variant') : t('Add part variant')">
 		<div class="variant-editor">
 			<NcSelect
-				:modelValue="presetOptions.find((option) => option.value === draft.notationPresetId) ?? null"
+				:modelValue="
+					presetOptions.find(
+						(option) => option.value === draft.notationPresetId,
+					) ?? null
+				"
 				:options="presetOptions"
 				:inputLabel="t('Notation preset (optional)')"
 				:clearable="true"
@@ -11,7 +17,10 @@
 			<div class="clef-selection">
 				<NcSelect
 					class="clef-select"
-					:modelValue="clefOptions.find((option) => option.value === selectedClef) ?? null"
+					:modelValue="
+						clefOptions.find((option) => option.value === selectedClef)
+						?? null
+					"
 					:options="clefOptions"
 					:inputLabel="t('Clef')"
 					:clearable="false"
@@ -21,11 +30,17 @@
 					{{ t('Add clef') }}
 				</NcButton>
 			</div>
-			<ClefPreview v-if="previewClef" class="clef-preview" :clef="previewClef" />
+			<ClefPreview
+				v-if="previewClef"
+				class="clef-preview"
+				:clef="previewClef" />
 			<NcButton @click="openTransposition">
-				{{ t('Edit transposition: {note}', { note: formatTransposition(draft.transposition) }) }}
+				{{ transpositionLabel }}
 			</NcButton>
-			<NcTextField v-model="draft.description" :label="t('Variant description (optional)')" maxlength="160" />
+			<NcTextField
+				v-model="draft.description"
+				:label="t('Variant description (optional)')"
+				maxlength="160" />
 		</div>
 		<template #actions>
 			<NcButton @click="open = false">
@@ -51,7 +66,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Clef, ClefApiPostClefPayload, PartVariant } from '@/api/generated/openapi/data-contracts'
+import type {
+	Clef,
+	ClefApiPostClefPayload,
+	PartVariant,
+} from '@/api/generated/openapi/data-contracts'
 import type { VariantDraft } from '@/types/parts'
 import type { Transposition } from '@/utils/musicalTerms'
 
@@ -83,30 +102,81 @@ const open = computed({
 	get: () => props.open,
 	set: (value: boolean) => emit('update:open', value),
 })
-const draft = ref<VariantDraft>({ ...props.draft, transposition: { ...props.draft.transposition } })
-const selectedClef = ref(props.draft.newClef ? 'draft' : props.draft.clefId === null ? '' : String(props.draft.clefId))
+const draft = ref<VariantDraft>({
+	...props.draft,
+	transposition: { ...props.draft.transposition },
+})
+const transpositionLabel = computed(() => {
+	const note = formatTransposition(draft.value.transposition)
+	return t('Edit transposition: {note}', { note })
+})
+const selectedClef = ref(
+	props.draft.newClef
+		? 'draft'
+		: props.draft.clefId === null
+			? ''
+			: String(props.draft.clefId),
+)
 const clefEditorOpen = ref(false)
 const transpositionOpen = ref(false)
 const transpositionDraft = ref<Transposition>({ ...props.draft.transposition })
-const hasNotation = computed(() => draft.value.notationPresetId !== null || draft.value.clefId !== null || draft.value.newClef !== null)
-const presetOptions = computed(() => store.notationPresets.map((preset) => ({ value: preset.id, label: preset.title })))
+const hasNotation = computed(
+	() =>
+		draft.value.notationPresetId !== null
+		|| draft.value.clefId !== null
+		|| draft.value.newClef !== null,
+)
+const presetOptions = computed(() =>
+	store.notationPresets.map((preset) => ({
+		value: preset.id,
+		label: preset.title,
+	})),
+)
 const clefOptions = computed(() => [
-	...store.clefs.map((clef) => ({ value: String(clef.id), label: clef.title || formatClef(clef) })),
-	...(draft.value.newClef ? [{ value: 'draft', label: draft.value.newClef.title || formatClef({ sign: draft.value.newClef.sign, line: draft.value.newClef.line ?? null, octave: draft.value.newClef.octave ?? 0 }) }] : []),
+	...store.clefs.map((clef) => ({
+		value: String(clef.id),
+		label: clef.title || formatClef(clef),
+	})),
+	...(draft.value.newClef
+		? [
+				{
+					value: 'draft',
+					label:
+						draft.value.newClef.title
+						|| formatClef({
+							sign: draft.value.newClef.sign,
+							line: draft.value.newClef.line ?? null,
+							octave: draft.value.newClef.octave ?? 0,
+						}),
+				},
+			]
+		: []),
 ])
 const previewClef = computed<Pick<Clef, 'sign' | 'line' | 'octave'> | null>(() => {
 	if (draft.value.newClef) {
-		return { sign: draft.value.newClef.sign, line: draft.value.newClef.line ?? null, octave: draft.value.newClef.octave ?? 0 }
+		return {
+			sign: draft.value.newClef.sign,
+			line: draft.value.newClef.line ?? null,
+			octave: draft.value.newClef.octave ?? 0,
+		}
 	}
 	return store.clefs.find((clef) => clef.id === draft.value.clefId) ?? null
 })
 
-watch(() => [props.open, props.draft] as const, ([isOpen, value]) => {
-	if (isOpen) {
-		draft.value = { ...value, transposition: { ...value.transposition } }
-		selectedClef.value = value.newClef ? 'draft' : value.clefId === null ? '' : String(value.clefId)
-	}
-}, { deep: true })
+watch(
+	() => [props.open, props.draft] as const,
+	([isOpen, value]) => {
+		if (isOpen) {
+			draft.value = { ...value, transposition: { ...value.transposition } }
+			selectedClef.value = value.newClef
+				? 'draft'
+				: value.clefId === null
+					? ''
+					: String(value.clefId)
+		}
+	},
+	{ deep: true },
+)
 
 function setPreset(id: number | null): void {
 	draft.value.notationPresetId = id
@@ -158,8 +228,21 @@ function save(): void {
 </script>
 
 <style scoped>
-.variant-editor { display: flex; flex-direction: column; gap: 12px; }
-.clef-selection { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.clef-select { width: 100%; }
-.clef-preview { align-self: center; }
+.variant-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.clef-selection {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+.clef-select {
+	width: 100%;
+}
+.clef-preview {
+	align-self: center;
+}
 </style>

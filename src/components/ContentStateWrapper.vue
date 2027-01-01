@@ -11,9 +11,7 @@
 
 		<!-- Error State -->
 		<div v-else-if="error" class="centered-state">
-			<NcEmptyContent
-				:name="errorText"
-				:description="errorDescription">
+			<NcEmptyContent :name="errorText" :description="errorDescription">
 				<template #icon>
 					<slot name="errorIcon">
 						<ErrorIcon :size="iconSize" />
@@ -27,12 +25,10 @@
 			<!-- Content above empty state (e.g., input forms) - only shown if showAboveContentOnEmpty is true -->
 			<template v-if="showAboveContentOnEmpty && $slots['aboveContent']">
 				<slot name="aboveContent" />
-				<hr class="content-separator" aria-hidden="true">
+				<hr class="content-separator" aria-hidden="true" />
 			</template>
 			<div class="centered-state">
-				<NcEmptyContent
-					:name="emptyText"
-					:description="emptyDescription">
+				<NcEmptyContent :name="emptyText" :description="emptyDescription">
 					<template #icon>
 						<slot name="emptyIcon">
 							<InfoIcon :size="iconSize" />
@@ -47,7 +43,7 @@
 			<!-- Content above main content (e.g., input forms) -->
 			<template v-if="$slots['aboveContent']">
 				<slot name="aboveContent" />
-				<hr class="content-separator" aria-hidden="true">
+				<hr class="content-separator" aria-hidden="true" />
 			</template>
 			<slot />
 		</template>

@@ -17,7 +17,10 @@ import type {
 import { Workbook } from 'exceljs'
 import { formatVersionDateRange } from '@/composables/useDateFormatting'
 import { t } from '@/utils/l10n'
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 
 /**
  * Entry type for collection items with their data
@@ -139,8 +142,14 @@ function splitForA4Layout(groups: ItemGroup[]): SplitLayoutData {
 	}
 
 	// distribute overLapGroup into two groups in left and right section
-	const overlapLeftGroup: ItemGroup = { groupLabel: overlapGroup.groupLabel, items: [overlapGroup.items[0]] }
-	const overlapRightGroup: ItemGroup = { groupLabel: overlapGroup.groupLabel, items: [...overlapGroup.items.slice(1)] }
+	const overlapLeftGroup: ItemGroup = {
+		groupLabel: overlapGroup.groupLabel,
+		items: [overlapGroup.items[0]],
+	}
+	const overlapRightGroup: ItemGroup = {
+		groupLabel: overlapGroup.groupLabel,
+		items: [...overlapGroup.items.slice(1)],
+	}
 	leftSection.push(overlapLeftGroup)
 	rightSection.unshift(overlapRightGroup)
 	leftRows = countGroupRows(leftSection)
@@ -226,24 +235,37 @@ function flattenEntries(
 		indexDisplay?: string
 	}[] = []
 
-	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
+	const shortTitlesAvailable = isScoreFieldAvailable(
+		loadScoreFieldAvailability(),
+		'titlesShort',
+	)
 
 	for (const entry of entries) {
 		if (entry.type === 'scorebook' && entry.scoreBook && entry.scores) {
 			// Scorebook: include all scores with composite index
 			for (const score of entry.scores) {
 				let indexDisplay: string | undefined
-				if (isIndexed && entry.index !== undefined && score.scoreBook?.index !== undefined) {
+				if (
+					isIndexed
+					&& entry.index !== undefined
+					&& score.scoreBook?.index !== undefined
+				) {
 					indexDisplay = `${entry.index}.${score.scoreBook.index}`
 				}
 				result.push({
 					title: score.title,
-					shortTitles: shortTitlesAvailable ? (score.titlesShort ?? []) : [],
+					shortTitles: shortTitlesAvailable
+						? (score.titlesShort ?? [])
+						: [],
 					index: entry.index,
 					indexDisplay,
 				})
 			}
-		} else if (entry.type === 'score' && entry.score && !entry.score.viaScoreBook) {
+		} else if (
+			entry.type === 'score'
+			&& entry.score
+			&& !entry.score.viaScoreBook
+		) {
 			// Direct score
 			let indexDisplay: string | undefined
 			const indexedScore = entry.score as ScoreIndexed
@@ -252,7 +274,9 @@ function flattenEntries(
 			}
 			result.push({
 				title: entry.score.title,
-				shortTitles: shortTitlesAvailable ? (entry.score.titlesShort ?? []) : [],
+				shortTitles: shortTitlesAvailable
+					? (entry.score.titlesShort ?? [])
+					: [],
 				index: (entry.score as ScoreIndexed).index,
 				indexDisplay,
 			})
@@ -289,10 +313,7 @@ function extractItemGroup(groups: Map<string, Item[]>) {
  * @param isIndexed - Whether the collection is indexed
  * @return Grouped items for the ToC
  */
-function createTocData(
-	entries: CollectionEntry[],
-	isIndexed: boolean,
-): ItemGroup[] {
+function createTocData(entries: CollectionEntry[], isIndexed: boolean): ItemGroup[] {
 	const flatItems = flattenEntries(entries, isIndexed)
 
 	if (isIndexed) {
@@ -316,10 +337,13 @@ function createTocData(
 		}
 
 		// Create a map of existing indices for quick lookup
-		const existingIndices = new Map<number, {
-			title: string
-			indexDisplay: string
-		}[]>()
+		const existingIndices = new Map<
+			number,
+			{
+				title: string
+				indexDisplay: string
+			}[]
+		>()
 		for (const item of flatItems) {
 			if (item.index === undefined) {
 				continue
@@ -461,7 +485,7 @@ function createIndexData(
 		return extractItemGroup(groups)
 	} else {
 		// For alphabetical: list short titles with the long title to look under
-		const indexItems: { shortTitle: string, longTitle: string }[] = []
+		const indexItems: { shortTitle: string; longTitle: string }[] = []
 
 		for (const item of flatItems) {
 			for (const shortTitle of item.shortTitles) {
@@ -547,13 +571,16 @@ function addA4LayoutContent(
 	const rightGroups = splitData.rightSection
 
 	// Collect all rows for both sides
-	const leftRows: Array<{ cells: string[], isBold?: boolean[] }> = []
-	const rightRows: Array<{ cells: string[], isBold?: boolean[] }> = []
+	const leftRows: Array<{ cells: string[]; isBold?: boolean[] }> = []
+	const rightRows: Array<{ cells: string[]; isBold?: boolean[] }> = []
 
-	function collectRows(source: ItemGroup[], target: Array<{
-		cells: string[]
-		isBold?: boolean[]
-	}>) {
+	function collectRows(
+		source: ItemGroup[],
+		target: Array<{
+			cells: string[]
+			isBold?: boolean[]
+		}>,
+	) {
 		// Collect left rows
 		for (let i = 0; i < source.length; i++) {
 			const group = source[i]
@@ -565,14 +592,30 @@ function addA4LayoutContent(
 				const item = group.items[j]
 				if (isIndexedToc) {
 					target.push({
-						cells: item.leftColumn && item.rightColumn ? [item.leftColumn.text, item.rightColumn.text] : [item.leftColumn.text],
-						isBold: item.leftColumn && item.leftColumn.bold ? [true, false] : undefined,
+						cells:
+							item.leftColumn && item.rightColumn
+								? [item.leftColumn.text, item.rightColumn.text]
+								: [item.leftColumn.text],
+						isBold:
+							item.leftColumn && item.leftColumn.bold
+								? [true, false]
+								: undefined,
 					})
 				} else {
 					const groupLabel = j === 0 ? group.groupLabel || '' : ''
 					target.push({
-						cells: item.leftColumn && item.rightColumn ? [groupLabel, item.leftColumn.text, item.rightColumn.text] : [groupLabel, item.leftColumn.text],
-						isBold: item.leftColumn && item.leftColumn.bold ? [true, false, false] : [true, false],
+						cells:
+							item.leftColumn && item.rightColumn
+								? [
+										groupLabel,
+										item.leftColumn.text,
+										item.rightColumn.text,
+									]
+								: [groupLabel, item.leftColumn.text],
+						isBold:
+							item.leftColumn && item.leftColumn.bold
+								? [true, false, false]
+								: [true, false],
 					})
 				}
 			}
@@ -588,13 +631,21 @@ function addA4LayoutContent(
 	const maxRows = Math.max(leftRows.length, rightRows.length)
 
 	// Determine column offsets
-	const leftColCount = Math.max(leftRows.reduce((max, row) => Math.max(max, row.cells.length), 0), 1)
-	const rightColCount = Math.max(rightRows.reduce((max, row) => Math.max(max, row.cells.length), 0), 1)
+	const leftColCount = Math.max(
+		leftRows.reduce((max, row) => Math.max(max, row.cells.length), 0),
+		1,
+	)
+	const rightColCount = Math.max(
+		rightRows.reduce((max, row) => Math.max(max, row.cells.length), 0),
+		1,
+	)
 	const gapCol = leftColCount + 1
 	const rightColStart = gapCol + 1
 
 	for (let i = 0; i < maxRows; i++) {
-		const rowData: Array<string | null> = new Array(rightColStart + rightColCount - 1)
+		const rowData: Array<string | null> = new Array(
+			rightColStart + rightColCount - 1,
+		)
 		rowData.fill(null)
 
 		// Add left section
@@ -666,17 +717,25 @@ function configureColumns(
 	twoColumnLayout: boolean,
 	isIndexedToc: boolean,
 ): void {
-	const colCountPerSection = (kind === 'toc') ? 2 : 3
+	const colCountPerSection = kind === 'toc' ? 2 : 3
 	const columns: Array<{ width: number }> = []
 
 	// Left Section
 	if (kind === 'toc') {
-		columns.push({ width: isIndexedToc ? config.columnWidths.indexColumn : config.columnWidths.groupColumn })
+		columns.push({
+			width: isIndexedToc
+				? config.columnWidths.indexColumn
+				: config.columnWidths.groupColumn,
+		})
 		columns.push({ width: config.columnWidths.contentColumn })
 	} else {
 		columns.push({ width: config.columnWidths.groupColumn })
 		columns.push({ width: config.columnWidths.contentColumn })
-		columns.push({ width: isIndexedToc ? config.columnWidths.indexColumn : config.columnWidths.contentColumn })
+		columns.push({
+			width: isIndexedToc
+				? config.columnWidths.indexColumn
+				: config.columnWidths.contentColumn,
+		})
 	}
 
 	if (twoColumnLayout) {
@@ -717,7 +776,13 @@ export async function exportFolderCollectionToXlsx(
 	const splitData = splitForA4Layout(tocData)
 	const tocColsToMerge = splitData.rightSection ? 5 : 2
 
-	configureColumns(contentsSheet, config, 'toc', splitData.rightSection !== null, isIndexed)
+	configureColumns(
+		contentsSheet,
+		config,
+		'toc',
+		splitData.rightSection !== null,
+		isIndexed,
+	)
 	addHeader(contentsSheet, title, subtitle, config, tocColsToMerge)
 	addA4LayoutContent(contentsSheet, splitData, config, isIndexed)
 
@@ -727,7 +792,13 @@ export async function exportFolderCollectionToXlsx(
 	const splitIndexData = splitForA4Layout(indexData)
 	const indexColsToMerge = splitIndexData.rightSection ? 7 : 3
 
-	configureColumns(indexSheet, config, 'index', splitIndexData.rightSection !== null, isIndexed)
+	configureColumns(
+		indexSheet,
+		config,
+		'index',
+		splitIndexData.rightSection !== null,
+		isIndexed,
+	)
 	addHeader(indexSheet, title, subtitle, config, indexColsToMerge)
 	addA4LayoutContent(indexSheet, splitIndexData, config, false)
 

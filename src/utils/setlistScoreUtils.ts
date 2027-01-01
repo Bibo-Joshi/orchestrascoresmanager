@@ -1,4 +1,8 @@
-import type { Score, ScoreBook, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	Score,
+	ScoreBook,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 
 /**
  * Shared utilities for resolving score-information display values from setlist entries.
@@ -12,7 +16,8 @@ import { t } from '@/utils/l10n'
  * Score-information fields that can be resolved from a setlist entry.
  * Matches the colId values used in SetlistEntriesTable and the PdfColumnId entries in pdfexport.
  */
-export type ScoreInfoField = 'title' | 'difficulty' | 'bookName' | 'bookIndex' | 'fcvIndex' | 'gemaIds'
+export type ScoreInfoField =
+	'title' | 'difficulty' | 'bookName' | 'bookIndex' | 'fcvIndex' | 'gemaIds'
 
 /**
  * Check if a setlist entry is a break entry.
@@ -77,7 +82,11 @@ export function resolveScoreField(
 				if (score.scoreBook?.id) {
 					const bookIndex = fcvScoreBookIndicesMap.get(score.scoreBook.id)
 					const bookItemIndex = score.scoreBook.index
-					if (bookIndex !== undefined && bookItemIndex !== null && bookItemIndex !== undefined) {
+					if (
+						bookIndex !== undefined
+						&& bookItemIndex !== null
+						&& bookItemIndex !== undefined
+					) {
 						return `${bookIndex}.${bookItemIndex}`
 					}
 				}

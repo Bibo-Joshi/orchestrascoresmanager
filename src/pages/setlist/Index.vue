@@ -2,9 +2,7 @@
 	<Layout :title="setlist?.title">
 		<template #headerActions>
 			<HeaderActions :inline="actionsInline">
-				<NcActionButton
-					closeAfterClick
-					@click="handleDetailsButtonClick()">
+				<NcActionButton closeAfterClick @click="handleDetailsButtonClick()">
 					<template #icon>
 						<InfoIcon :size="20" />
 					</template>
@@ -60,10 +58,7 @@
 				<template v-if="setlistEntries.length > 0">
 					<NcActionSeparator v-if="showViewModeSeparator" />
 					<NcActionCaption :name="t('View Mode')" />
-					<NcActionRadio
-						v-model="viewMode"
-						value="full"
-						name="view-mode">
+					<NcActionRadio v-model="viewMode" value="full" name="view-mode">
 						{{ t('Full View') }}
 					</NcActionRadio>
 					<NcActionRadio
@@ -137,7 +132,13 @@
 </template>
 
 <script setup lang="ts">
-import type { FolderCollection, Score, ScoreBookIndexed, ScoreIndexed, Setlist } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Score,
+	ScoreBookIndexed,
+	ScoreIndexed,
+	Setlist,
+} from '@/api/generated/openapi/data-contracts'
 import type { PdfColumnConfig } from '@/utils/pdfexport'
 
 import { loadState } from '@nextcloud/initial-state'
@@ -159,7 +160,16 @@ import Layout from '@/components/Layout.vue'
 import { useGemaExport } from './composables/useGemaExport.ts'
 import { apiClients } from '@/api/client'
 import { useBreakpoints } from '@/composables/useBreakpoints'
-import { AddIcon, CloneIcon, ExcelIcon, InfoIcon, LoadingIcon, PDFIcon, SetlistIcon, ShareIcon } from '@/icons/vue-material'
+import {
+	AddIcon,
+	CloneIcon,
+	ExcelIcon,
+	InfoIcon,
+	LoadingIcon,
+	PDFIcon,
+	SetlistIcon,
+	ShareIcon,
+} from '@/icons/vue-material'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { useScoresStore } from '@/stores/scoresStore'
@@ -226,7 +236,7 @@ const setlistEntries = computed(() => {
  * (taken from the buttons in order) are not part of the menu, so a separator is only
  * shown if the menu has entries on both of its sides.
  */
-const actionsInline = computed(() => editable.value ? 3 : 2)
+const actionsInline = computed(() => (editable.value ? 3 : 2))
 const headerGroupSizes = computed(() => {
 	const hasSetlist = !!setlist.value
 	const manage = hasSetlist && editable.value ? 4 : 2
@@ -236,14 +246,20 @@ const headerGroupSizes = computed(() => {
 })
 const showExportSeparator = computed(() => {
 	const { manage, exportSetlist } = headerGroupSizes.value
-	return manage - actionsInline.value > 0 && exportSetlist - Math.max(0, actionsInline.value - manage) > 0
+	return (
+		manage - actionsInline.value > 0
+		&& exportSetlist - Math.max(0, actionsInline.value - manage) > 0
+	)
 })
 const showViewModeSeparator = computed(() => {
 	const { manage, exportSetlist } = headerGroupSizes.value
 	return manage + exportSetlist - actionsInline.value > 0
 })
 
-const { gemaExporting, exportGema } = useGemaExport(() => setlist.value, () => setlistEntries.value)
+const { gemaExporting, exportGema } = useGemaExport(
+	() => setlist.value,
+	() => setlistEntries.value,
+)
 
 function handleDetailsButtonClick(): void {
 	if (scoreSidebarStore.isOpen) {
@@ -270,31 +286,45 @@ async function loadSetlistEntries(): Promise<void> {
 			if (setlist.value?.folderCollectionVersionId) {
 				try {
 					// First, get the folder collection version to find the folder collection ID
-					const versionResponse = await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(setlist.value.folderCollectionVersionId)
+					const versionResponse =
+						await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(
+							setlist.value.folderCollectionVersionId,
+						)
 					const version = versionResponse.data.ocs.data
 
 					// Load the folder collection to get its type (alphabetical vs indexed)
-					const fcResponse = await apiClients.default.folderCollectionApiGetFolderCollection(version.folderCollectionId)
+					const fcResponse =
+						await apiClients.default.folderCollectionApiGetFolderCollection(
+							version.folderCollectionId,
+						)
 					folderCollection.value = fcResponse.data.ocs.data
 
 					// Now load the scores for this folder collection version
-					const scoresResponse = await apiClients.default.folderCollectionApiGetFolderCollectionScores(
-						version.folderCollectionId,
-						{ versionId: setlist.value.folderCollectionVersionId },
-					)
-					const fcvScores = scoresResponse.data.ocs.data as (Score | ScoreIndexed)[]
+					const scoresResponse =
+						await apiClients.default.folderCollectionApiGetFolderCollectionScores(
+							version.folderCollectionId,
+							{ versionId: setlist.value.folderCollectionVersionId },
+						)
+					const fcvScores = scoresResponse.data.ocs.data as (
+						Score | ScoreIndexed
+					)[]
 
 					// Load score books to get their indices
-					const scoreBooksResponse = await apiClients.default.folderCollectionApiGetFolderCollectionScoreBooks(
-						version.folderCollectionId,
-						{ versionId: setlist.value.folderCollectionVersionId },
-					)
-					const fcvScoreBooks = scoreBooksResponse.data.ocs.data as ScoreBookIndexed[]
+					const scoreBooksResponse =
+						await apiClients.default.folderCollectionApiGetFolderCollectionScoreBooks(
+							version.folderCollectionId,
+							{ versionId: setlist.value.folderCollectionVersionId },
+						)
+					const fcvScoreBooks = scoreBooksResponse.data.ocs
+						.data as ScoreBookIndexed[]
 
 					// Build map of score book ID to FCV index
 					const scoreBookIndicesMap = new Map<number, number>()
 					for (const scoreBook of fcvScoreBooks) {
-						if (scoreBook.index !== undefined && scoreBook.index !== null) {
+						if (
+							scoreBook.index !== undefined
+							&& scoreBook.index !== null
+						) {
 							scoreBookIndicesMap.set(scoreBook.id, scoreBook.index)
 						}
 					}
@@ -306,7 +336,11 @@ async function loadSetlistEntries(): Promise<void> {
 					for (const score of fcvScores) {
 						// Only add direct scores, not those via score books
 						const indexedScore = score as ScoreIndexed
-						if (!indexedScore.viaScoreBook && indexedScore.index !== undefined && indexedScore.index !== null) {
+						if (
+							!indexedScore.viaScoreBook
+							&& indexedScore.index !== undefined
+							&& indexedScore.index !== null
+						) {
 							newMap.set(score.id, indexedScore.index)
 						}
 					}
@@ -350,7 +384,11 @@ watch(
 }
 
 @keyframes spin {
-	from { transform: rotate(0deg); }
-	to { transform: rotate(360deg); }
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
 }
 </style>

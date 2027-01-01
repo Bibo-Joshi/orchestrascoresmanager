@@ -1,4 +1,8 @@
-import type { Score, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	Score,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 
 import { generateUrl } from '@nextcloud/router'
 /**
@@ -6,7 +10,10 @@ import { generateUrl } from '@nextcloud/router'
  * Generates an XLSX file with the setlist entries for GEMA reporting.
  */
 import { Workbook } from 'exceljs'
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 import { isBreakEntry } from '@/utils/setlistScoreUtils'
 
 const TEMPLATE_URL = generateUrl('/apps/orchestrascoresmanager/assets/gema-template')
@@ -45,7 +52,10 @@ function splitPersonName(rawName: string | null | undefined): PersonNameParts {
  * @param rawComposer - The raw composer string which may contain multiple names separated by commas
  * @return An object containing the primary and secondary composer name parts
  */
-function splitComposers(rawComposer: string | null | undefined): { primary: PersonNameParts, secondary: PersonNameParts } {
+function splitComposers(rawComposer: string | null | undefined): {
+	primary: PersonNameParts
+	secondary: PersonNameParts
+} {
 	const composers = (rawComposer ?? '')
 		.split(',')
 		.map((value) => value.trim())
@@ -106,14 +116,28 @@ export async function exportSetlistToGemaXlsx(data: GemaReportData): Promise<voi
 			continue
 		}
 
-		const score = entry.scoreId !== null ? getScoreById(entry.scoreId) : undefined
+		const score =
+			entry.scoreId !== null ? getScoreById(entry.scoreId) : undefined
 		const currentRow = worksheet.getRow(targetRowNumber)
 
-		const gemaIds = isScoreFieldAvailable(availableScoreFields, 'gemaIds') ? (score?.gemaIds ?? []).join(', ') : ''
+		const gemaIds = isScoreFieldAvailable(availableScoreFields, 'gemaIds')
+			? (score?.gemaIds ?? []).join(', ')
+			: ''
 		const title = score?.title ?? ''
-		const publisher = isScoreFieldAvailable(availableScoreFields, 'publisher') ? (score?.publisher ?? '') : ''
-		const { primary: primaryComposer, secondary: secondaryComposer } = splitComposers(isScoreFieldAvailable(availableScoreFields, 'composer') ? score?.composer : undefined)
-		const arranger = splitPersonName(isScoreFieldAvailable(availableScoreFields, 'arranger') ? score?.arranger : undefined)
+		const publisher = isScoreFieldAvailable(availableScoreFields, 'publisher')
+			? (score?.publisher ?? '')
+			: ''
+		const { primary: primaryComposer, secondary: secondaryComposer } =
+			splitComposers(
+				isScoreFieldAvailable(availableScoreFields, 'composer')
+					? score?.composer
+					: undefined,
+			)
+		const arranger = splitPersonName(
+			isScoreFieldAvailable(availableScoreFields, 'arranger')
+				? score?.arranger
+				: undefined,
+		)
 
 		currentRow.getCell('B').value = gemaIds
 		currentRow.getCell('C').value = title

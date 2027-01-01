@@ -30,16 +30,13 @@ export function useGemaExport(
 			return
 		}
 		gemaExporting.value = true
-		await tryShowError(
-			async () => {
-				await exportSetlistToGemaXlsx({
-					setlist: currentSetlist,
-					entries: toValue(entries),
-					getScoreById: (id) => scoresStore.getScoreById(id),
-				})
-			},
-			t('Export failed: '),
-		)
+		await tryShowError(async () => {
+			await exportSetlistToGemaXlsx({
+				setlist: currentSetlist,
+				entries: toValue(entries),
+				getScoreById: (id) => scoresStore.getScoreById(id),
+			})
+		}, t('Export failed: '))
 		gemaExporting.value = false
 	}
 

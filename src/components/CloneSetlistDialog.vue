@@ -89,15 +89,15 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			const cloned = await setlistsStore.cloneSetlist(props.setlistId, trimmedTitle)
-			showSuccess(t('Setlist cloned'))
-			showDialog.value = false
-			handleReset()
-			await router.push({ name: 'setlist', params: { id: cloned.id } })
-		},
-		t('Cloning setlist failed: '),
-	)
+	await tryShowError(async () => {
+		const cloned = await setlistsStore.cloneSetlist(
+			props.setlistId,
+			trimmedTitle,
+		)
+		showSuccess(t('Setlist cloned'))
+		showDialog.value = false
+		handleReset()
+		await router.push({ name: 'setlist', params: { id: cloned.id } })
+	}, t('Cloning setlist failed: '))
 }
 </script>

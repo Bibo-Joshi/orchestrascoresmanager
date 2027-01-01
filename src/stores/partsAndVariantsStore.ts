@@ -50,7 +50,14 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 	}
 
 	function invalidate(scoreId?: number): void {
-		const ids = scoreId === undefined ? [...loadedByScore.value.keys(), ...partsByScore.value.keys(), ...requestByScore.keys()] : [scoreId]
+		const ids =
+			scoreId === undefined
+				? [
+						...loadedByScore.value.keys(),
+						...partsByScore.value.keys(),
+						...requestByScore.keys(),
+					]
+				: [scoreId]
 		for (const id of new Set(ids)) {
 			generationByScore.set(id, (generationByScore.get(id) ?? 0) + 1)
 			loadedByScore.value.delete(id)
@@ -68,7 +75,10 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 
 	async function loadForScore(scoreId: number, force = false): Promise<void> {
 		const cachedRevision = notationRevisionByScore.value.get(scoreId)
-		if (isLoaded(scoreId) && cachedRevision !== clefAndNotationStore.notationRevision) {
+		if (
+			isLoaded(scoreId)
+			&& cachedRevision !== clefAndNotationStore.notationRevision
+		) {
 			invalidate(scoreId)
 		}
 		if (isLoaded(scoreId) && !force) {
@@ -87,13 +97,19 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 		const request = Promise.resolve().then(async () => {
 			try {
 				await clefAndNotationStore.initialize()
-				const response = await apiClients.default.scoreApiGetScorePartsWithVariants(scoreId)
+				const response =
+					await apiClients.default.scoreApiGetScorePartsWithVariants(
+						scoreId,
+					)
 				if ((generationByScore.get(scoreId) ?? 0) !== generation) {
 					return
 				}
 				partsByScore.value.set(scoreId, response.data.ocs.data)
 				loadedByScore.value.set(scoreId, true)
-				notationRevisionByScore.value.set(scoreId, clefAndNotationStore.notationRevision)
+				notationRevisionByScore.value.set(
+					scoreId,
+					clefAndNotationStore.notationRevision,
+				)
 			} catch (error) {
 				if ((generationByScore.get(scoreId) ?? 0) === generation) {
 					errorByScore.value.set(scoreId, true)
@@ -111,12 +127,18 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 		return request
 	}
 
-	function applyMutation(scoreId: number, mutation: (parts: PartWithVariants[]) => PartWithVariants[]): void {
+	function applyMutation(
+		scoreId: number,
+		mutation: (parts: PartWithVariants[]) => PartWithVariants[],
+	): void {
 		generationByScore.set(scoreId, (generationByScore.get(scoreId) ?? 0) + 1)
 		const existing = partsByScore.value.get(scoreId)
 		if (isLoaded(scoreId) && existing) {
 			partsByScore.value.set(scoreId, mutation(existing))
-			notationRevisionByScore.value.set(scoreId, clefAndNotationStore.notationRevision)
+			notationRevisionByScore.value.set(
+				scoreId,
+				clefAndNotationStore.notationRevision,
+			)
 		} else {
 			loadedByScore.value.set(scoreId, false)
 		}
@@ -128,7 +150,9 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 			if (index < 0) {
 				return [...parts, { part, variants: [] }]
 			}
-			return parts.map((item, itemIndex) => itemIndex === index ? { ...item, part } : item)
+			return parts.map((item, itemIndex) =>
+				itemIndex === index ? { ...item, part } : item,
+			)
 		})
 	}
 
@@ -136,15 +160,24 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 		await clefAndNotationStore.ensureClef(variant.clefId)
 	}
 
-	async function createPart(scoreId: number, payload: ScoreApiPostPartPayload): Promise<Part> {
+	async function createPart(
+		scoreId: number,
+		payload: ScoreApiPostPartPayload,
+	): Promise<Part> {
 		const response = await apiClients.default.scoreApiPostPart(scoreId, payload)
 		const part = response.data.ocs.data
 		upsertPart(scoreId, part)
 		return part
 	}
 
-	async function createPartWithVariants(scoreId: number, payload: ScoreApiPostScorePartWithVariantsPayload): Promise<PartComposition> {
-		const response = await apiClients.default.scoreApiPostScorePartWithVariants(scoreId, payload)
+	async function createPartWithVariants(
+		scoreId: number,
+		payload: ScoreApiPostScorePartWithVariantsPayload,
+	): Promise<PartComposition> {
+		const response = await apiClients.default.scoreApiPostScorePartWithVariants(
+			scoreId,
+			payload,
+		)
 		const composition = response.data.ocs.data
 		applyMutation(scoreId, (parts) => [...parts, composition])
 		try {
@@ -155,7 +188,10 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 		return composition
 	}
 
-	async function updatePart(id: number, payload: { title?: string, description?: string | null }): Promise<Part> {
+	async function updatePart(
+		id: number,
+		payload: { title?: string; description?: string | null },
+	): Promise<Part> {
 		const response = await apiClients.default.partApiPatchPart(id, payload)
 		const part = response.data.ocs.data
 		upsertPart(part.scoreId, part)
@@ -163,20 +199,36 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 	}
 
 	async function deletePart(id: number): Promise<void> {
-		const owner = [...partsByScore.value.entries()].find(([, parts]) => parts.some(({ part }) => part.id === id))
+		const owner = [...partsByScore.value.entries()].find(([, parts]) =>
+			parts.some(({ part }) => part.id === id),
+		)
 		await apiClients.default.partApiDeletePart(id)
 		if (owner) {
 			const [scoreId] = owner
-			applyMutation(scoreId, (parts) => parts.filter(({ part }) => part.id !== id))
+			applyMutation(scoreId, (parts) =>
+				parts.filter(({ part }) => part.id !== id),
+			)
 		}
 	}
 
-	async function createVariant(partId: number, payload: PartApiPostPartVariantPayload): Promise<PartVariant> {
-		const response = await apiClients.default.partApiPostPartVariant(partId, payload)
+	async function createVariant(
+		partId: number,
+		payload: PartApiPostPartVariantPayload,
+	): Promise<PartVariant> {
+		const response = await apiClients.default.partApiPostPartVariant(
+			partId,
+			payload,
+		)
 		const variant = response.data.ocs.data
 		const scoreId = findScoreId(variant.partId)
 		if (scoreId !== undefined) {
-			applyMutation(scoreId, (parts) => parts.map((item) => item.part.id === variant.partId ? { ...item, variants: [...item.variants, variant] } : item))
+			applyMutation(scoreId, (parts) =>
+				parts.map((item) =>
+					item.part.id === variant.partId
+						? { ...item, variants: [...item.variants, variant] }
+						: item,
+				),
+			)
 		}
 		try {
 			await ensureVariantClef(variant)
@@ -186,14 +238,29 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 		return variant
 	}
 
-	async function updateVariant(id: number, payload: PartVariantApiPatchPartVariantPayload): Promise<PartVariant> {
-		const response = await apiClients.default.partVariantApiPatchPartVariant(id, payload)
+	async function updateVariant(
+		id: number,
+		payload: PartVariantApiPatchPartVariantPayload,
+	): Promise<PartVariant> {
+		const response = await apiClients.default.partVariantApiPatchPartVariant(
+			id,
+			payload,
+		)
 		const variant = response.data.ocs.data
 		const scoreId = findScoreId(variant.partId)
 		if (scoreId !== undefined) {
-			applyMutation(scoreId, (parts) => parts.map((item) => item.part.id === variant.partId
-				? { ...item, variants: item.variants.map((entry) => entry.id === id ? variant : entry) }
-				: item))
+			applyMutation(scoreId, (parts) =>
+				parts.map((item) =>
+					item.part.id === variant.partId
+						? {
+								...item,
+								variants: item.variants.map((entry) =>
+									entry.id === id ? variant : entry,
+								),
+							}
+						: item,
+				),
+			)
 		}
 		try {
 			await ensureVariantClef(variant)
@@ -204,14 +271,27 @@ export const usePartsAndVariantsStore = defineStore('partsAndVariants', () => {
 	}
 
 	async function deleteVariant(id: number): Promise<void> {
-		const owner = [...partsByScore.value.entries()].flatMap(([scoreId, parts]) => parts
-			.filter(({ variants }) => variants.some((variant) => variant.id === id))
-			.map(({ part }) => ({ scoreId, partId: part.id })))
+		const owner = [...partsByScore.value.entries()].flatMap(([scoreId, parts]) =>
+			parts
+				.filter(({ variants }) =>
+					variants.some((variant) => variant.id === id),
+				)
+				.map(({ part }) => ({ scoreId, partId: part.id })),
+		)
 		await apiClients.default.partVariantApiDeletePartVariant(id)
 		for (const { scoreId, partId } of owner) {
-			applyMutation(scoreId, (parts) => parts.map((item) => item.part.id === partId
-				? { ...item, variants: item.variants.filter((variant) => variant.id !== id) }
-				: item))
+			applyMutation(scoreId, (parts) =>
+				parts.map((item) =>
+					item.part.id === partId
+						? {
+								...item,
+								variants: item.variants.filter(
+									(variant) => variant.id !== id,
+								),
+							}
+						: item,
+				),
+			)
 		}
 	}
 

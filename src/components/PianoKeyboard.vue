@@ -2,7 +2,8 @@
 	<div class="keyboard" role="group" :aria-label="t('Sounding pitch')">
 		<svg viewBox="-1 -1 253 102" role="presentation">
 			<g v-for="(key, index) in whiteKeys" :key="key">
-				<path :d="keyPath(index * 36, 36, 100, 3)"
+				<path
+					:d="keyPath(index * 36, 36, 100, 3)"
 					:class="{ selected: modelValue === key }"
 					class="white-key"
 					tabindex="0"
@@ -14,7 +15,8 @@
 					@keydown.space.prevent="emit('update:modelValue', key)" />
 			</g>
 			<g v-for="key in blackKeys" :key="key.pitch">
-				<path :d="keyPath(key.x, 21.6, 62, 2)"
+				<path
+					:d="keyPath(key.x, 21.6, 62, 2)"
 					:class="{ selected: modelValue === key.pitch }"
 					class="black-key"
 					tabindex="0"
@@ -36,10 +38,19 @@ import { pitchClass, spellings } from '@/utils/musicalTerms'
 defineProps<{ modelValue: number }>()
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 const whiteKeys = [0, 2, 4, 5, 7, 9, 11]
-const blackKeys = [{ pitch: 1, x: 25.2 }, { pitch: 3, x: 61.2 }, { pitch: 6, x: 133.2 }, { pitch: 8, x: 169.2 }, { pitch: 10, x: 205.2 }]
+const blackKeys = [
+	{ pitch: 1, x: 25.2 },
+	{ pitch: 3, x: 61.2 },
+	{ pitch: 6, x: 133.2 },
+	{ pitch: 8, x: 169.2 },
+	{ pitch: 10, x: 205.2 },
+]
 
 function label(pitch: number): string {
-	return spellings().filter((item) => pitchClass(item.chromatic) === pitch).map((item) => item.label).join(' / ')
+	return spellings()
+		.filter((item) => pitchClass(item.chromatic) === pitch)
+		.map((item) => item.label)
+		.join(' / ')
 }
 
 function keyPath(x: number, width: number, height: number, radius: number): string {
@@ -49,11 +60,28 @@ function keyPath(x: number, width: number, height: number, radius: number): stri
 </script>
 
 <style scoped>
-.keyboard { width: min(100%, 315px); margin-inline: auto; }
-svg { width: 100%; }
-path { cursor: pointer; stroke: var(--color-main-text); stroke-width: 1; }
-.white-key { fill: var(--color-main-background); }
-.black-key { fill: var(--color-main-text); }
-.selected { fill: var(--color-primary-element); }
-path:focus { outline: none; }
+.keyboard {
+	width: min(100%, 315px);
+	margin-inline: auto;
+}
+svg {
+	width: 100%;
+}
+path {
+	cursor: pointer;
+	stroke: var(--color-main-text);
+	stroke-width: 1;
+}
+.white-key {
+	fill: var(--color-main-background);
+}
+.black-key {
+	fill: var(--color-main-text);
+}
+.selected {
+	fill: var(--color-primary-element);
+}
+path:focus {
+	outline: none;
+}
 </style>

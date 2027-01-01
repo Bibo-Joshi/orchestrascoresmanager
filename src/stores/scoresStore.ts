@@ -42,7 +42,11 @@ export const useScoresStore = defineStore('scores', () => {
 
 		try {
 			// Try to load from initial state first
-			const initialData = loadState<Score[] | null>('orchestrascoresmanager', 'scores', null)
+			const initialData = loadState<Score[] | null>(
+				'orchestrascoresmanager',
+				'scores',
+				null,
+			)
 			if (initialData && initialData.length > 0) {
 				scores.value = initialData
 				isLoaded.value = true
@@ -92,7 +96,11 @@ export const useScoresStore = defineStore('scores', () => {
 	 * @param value - The new value
 	 * @throws { Error } if API call fails (local state is reverted)
 	 */
-	async function updateScoreFieldApi(id: number, field: string, value: unknown): Promise<void> {
+	async function updateScoreFieldApi(
+		id: number,
+		field: string,
+		value: unknown,
+	): Promise<void> {
 		const index = scores.value.findIndex((s) => s.id === id)
 		if (index === -1) {
 			return
@@ -118,14 +126,21 @@ export const useScoresStore = defineStore('scores', () => {
 	 * @param id - The score ID
 	 * @param scoreBook - The new scoreBook object or null to remove
 	 */
-	function updateScoreBookAssignment(id: number, scoreBook: { id: number, index: number } | null): void {
+	function updateScoreBookAssignment(
+		id: number,
+		scoreBook: { id: number; index: number } | null,
+	): void {
 		const index = scores.value.findIndex((s) => s.id === id)
 		if (index !== -1) {
 			scores.value[index] = { ...scores.value[index], scoreBook }
 		}
 
 		if (scoreBook) {
-			scoreBooksStore.updateScoreBookScoreIndex(scoreBook.id, id, scoreBook.index)
+			scoreBooksStore.updateScoreBookScoreIndex(
+				scoreBook.id,
+				id,
+				scoreBook.index,
+			)
 		}
 	}
 
@@ -136,7 +151,10 @@ export const useScoresStore = defineStore('scores', () => {
 	 * @param scoreBook - The new scoreBook object or null to remove
 	 * @throws { Error } if API call fails
 	 */
-	async function updateScoreBookAssignmentApi(id: number, scoreBook: { id: number, index: number } | null): Promise<void> {
+	async function updateScoreBookAssignmentApi(
+		id: number,
+		scoreBook: { id: number; index: number } | null,
+	): Promise<void> {
 		await apiClients.default.scoreApiPatchScore(id, { scoreBook })
 		updateScoreBookAssignment(id, scoreBook)
 	}
@@ -152,7 +170,10 @@ export const useScoresStore = defineStore('scores', () => {
 		const response = await apiClients.default.scoreApiPatchScore(id, { tagIds })
 		const index = scores.value.findIndex((s) => s.id === id)
 		if (index !== -1) {
-			scores.value[index] = { ...scores.value[index], tags: response.data.ocs.data.tags }
+			scores.value[index] = {
+				...scores.value[index],
+				tags: response.data.ocs.data.tags,
+			}
 		}
 	}
 

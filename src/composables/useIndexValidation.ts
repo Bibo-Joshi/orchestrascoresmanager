@@ -36,7 +36,9 @@ export interface IndexValidationResult {
  * @param options - Validation options including index value and occupied indices
  * @return Validation result with error, isValid, isUnchanged, and helperText
  */
-export function useIndexValidation(options: IndexValidationOptions): IndexValidationResult {
+export function useIndexValidation(
+	options: IndexValidationOptions,
+): IndexValidationResult {
 	const {
 		index,
 		occupiedIndices,

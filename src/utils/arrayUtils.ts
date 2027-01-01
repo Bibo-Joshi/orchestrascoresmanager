@@ -23,7 +23,10 @@ export function parseArrayValue(value: unknown): string[] | null {
 
 	// If string, split by comma and filter
 	if (typeof value === 'string') {
-		const parts = value.split(',').map((s) => s.trim()).filter(Boolean)
+		const parts = value
+			.split(',')
+			.map((s) => s.trim())
+			.filter(Boolean)
 		return parts.length > 0 ? parts : null
 	}
 

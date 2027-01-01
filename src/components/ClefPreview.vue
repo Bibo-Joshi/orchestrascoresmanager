@@ -13,28 +13,41 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { HelpIcon } from '@/icons/vue-material'
 import { getClefRendering } from '@/utils/clefRendering'
 
-const props = withDefaults(defineProps<{ clef: Pick<Clef, 'sign' | 'line' | 'octave'>, compact?: boolean }>(), { compact: false })
+const props = withDefaults(
+	defineProps<{
+		clef: Pick<Clef, 'sign' | 'line' | 'octave'>
+		compact?: boolean
+	}>(),
+	{ compact: false },
+)
 const element = ref<HTMLDivElement>()
 const rendering = computed(() => getClefRendering(props.clef))
 const supported = computed(() => !!rendering.value)
 
-watch(() => [props.clef.sign, props.clef.line, props.clef.octave], async () => {
-	await nextTick()
-	if (!element.value) {
-		return
-	}
-	element.value.replaceChildren()
-	if (!rendering.value) {
-		return
-	}
-	const renderer = new Renderer(element.value, Renderer.Backends.SVG)
-	renderer.resize(86, 90)
-	const context = renderer.getContext()
-	context.setFillStyle('currentColor')
-	context.setStrokeStyle('currentColor')
-	// VexFlow positions the first staff line 40px below the stave's y coordinate.
-	new Stave(0, -16, 84).addClef(rendering.value.type, 'default', rendering.value.annotation).setContext(context).draw()
-}, { immediate: true })
+watch(
+	() => [props.clef.sign, props.clef.line, props.clef.octave],
+	async () => {
+		await nextTick()
+		if (!element.value) {
+			return
+		}
+		element.value.replaceChildren()
+		if (!rendering.value) {
+			return
+		}
+		const renderer = new Renderer(element.value, Renderer.Backends.SVG)
+		renderer.resize(86, 90)
+		const context = renderer.getContext()
+		context.setFillStyle('currentColor')
+		context.setStrokeStyle('currentColor')
+		// VexFlow positions the first staff line 40px below the stave's y coordinate.
+		new Stave(0, -16, 84)
+			.addClef(rendering.value.type, 'default', rendering.value.annotation)
+			.setContext(context)
+			.draw()
+	},
+	{ immediate: true },
+)
 </script>
 
 <style scoped>
@@ -63,7 +76,7 @@ watch(() => [props.clef.sign, props.clef.line, props.clef.octave], async () => {
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	transform: translate(-50%, -50%) scale(.35);
+	transform: translate(-50%, -50%) scale(0.35);
 	transform-origin: center;
 }
 

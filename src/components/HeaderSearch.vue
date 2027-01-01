@@ -1,5 +1,8 @@
 <template>
-	<div v-if="!isMobile" class="header-search" :style="{ width: isDesktop ? '60ex' : '40ex' }">
+	<div
+		v-if="!isMobile"
+		class="header-search"
+		:style="{ width: isDesktop ? '60ex' : '40ex' }">
 		<NcTextField
 			v-model="searchText"
 			trailingButtonIcon="close"

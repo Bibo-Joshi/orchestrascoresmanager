@@ -2,7 +2,7 @@
 	<NcSettingsSection :name="t('Group Permissions')">
 		<div class="group_selection">
 			<p class="admin-settings__description">
-				{{ t('Select the groups that are allowed to edit the orchestra scores table.') }}
+				{{ groupsDescription }}
 			</p>
 
 			<NcSettingsSelectGroup
@@ -16,13 +16,15 @@
 	</NcSettingsSection>
 
 	<NcSettingsSection :name="t('Available Score Fields')">
-		<NcFormGroup hideLabel :description="t('Select the score metadata fields available in this instance. Disabling fields does not delete any stored data.')">
+		<NcFormGroup hideLabel :description="scoreFieldsDescription">
 			<NcFormBox>
 				<NcFormBoxSwitch
 					v-for="field in configurableScoreFields"
 					:key="field.key"
 					:label="field.label"
-					:modelValue="isScoreFieldAvailable(availableScoreFields, field.key)"
+					:modelValue="
+						isScoreFieldAvailable(availableScoreFields, field.key)
+					"
 					@update:modelValue="onFieldChanged(field.key, $event)" />
 			</NcFormBox>
 		</NcFormGroup>
@@ -34,9 +36,13 @@ import type { ConfigurableScoreField } from '@/utils/scoreFieldAvailability'
 
 import { showSuccess } from '@nextcloud/dialogs'
 import { loadState } from '@nextcloud/initial-state'
-import { confirmPassword, isPasswordConfirmationRequired, PwdConfirmationMode } from '@nextcloud/password-confirmation'
+import {
+	confirmPassword,
+	isPasswordConfirmationRequired,
+	PwdConfirmationMode,
+} from '@nextcloud/password-confirmation'
 import debounce from 'lodash.debounce'
-import { onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import NcFormBox from '@nextcloud/vue/components/NcFormBox'
 import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
 import NcFormGroup from '@nextcloud/vue/components/NcFormGroup'
@@ -51,7 +57,16 @@ import {
 	loadScoreFieldAvailability,
 } from '@/utils/scoreFieldAvailability'
 
-const allowedGroups = ref<string[]>(loadState('orchestrascoresmanager', 'allowed_groups'))
+const groupsDescription = computed(() =>
+	t('Select the groups that are allowed to edit the orchestra scores table.'),
+)
+const scoreFieldsDescription = computed(() =>
+	// prettier-ignore
+	t('Select the score metadata fields available in this instance. Disabling fields does not delete any stored data.'),
+)
+const allowedGroups = ref<string[]>(
+	loadState('orchestrascoresmanager', 'allowed_groups'),
+)
 const loading = ref(false)
 
 const availableScoreFields = ref(loadScoreFieldAvailability())
@@ -69,16 +84,21 @@ async function onGroupsChanged(newGroups: string[]) {
 	loading.value = true
 
 	try {
-		await tryShowError(async () => {
-			if (isPasswordConfirmationRequired(PwdConfirmationMode.Lax)) {
-				await confirmPassword()
-			}
+		await tryShowError(
+			async () => {
+				if (isPasswordConfirmationRequired(PwdConfirmationMode.Lax)) {
+					await confirmPassword()
+				}
 
-			const response = await apiClients.admin.adminPostEditGroups({ editGroups: newGroups })
-			allowedGroups.value = response.data.ocs.data.editGroups
+				const response = await apiClients.admin.adminPostEditGroups({
+					editGroups: newGroups,
+				})
+				allowedGroups.value = response.data.ocs.data.editGroups
 
-			showSuccess(t('Settings updated successfully.'))
-		}, t('Failed to update settings.') + ' ')
+				showSuccess(t('Settings updated successfully.'))
+			},
+			t('Failed to update settings.') + ' ',
+		)
 	} finally {
 		loading.value = false
 	}
@@ -110,14 +130,19 @@ async function saveAvailableScoreFields() {
 
 	savingFields = true
 	try {
-		await tryShowError(async () => {
-			if (isPasswordConfirmationRequired(PwdConfirmationMode.Lax)) {
-				await confirmPassword()
-			}
+		await tryShowError(
+			async () => {
+				if (isPasswordConfirmationRequired(PwdConfirmationMode.Lax)) {
+					await confirmPassword()
+				}
 
-			await apiClients.admin.adminPostAvailableScoreFields({ fields: { ...availableScoreFields.value } })
-			showSuccess(t('Settings updated successfully.'))
-		}, t('Failed to update settings.') + ' ')
+				await apiClients.admin.adminPostAvailableScoreFields({
+					fields: { ...availableScoreFields.value },
+				})
+				showSuccess(t('Settings updated successfully.'))
+			},
+			t('Failed to update settings.') + ' ',
+		)
 	} finally {
 		savingFields = false
 	}
@@ -128,6 +153,6 @@ async function saveAvailableScoreFields() {
 .group_selection {
 	display: flex;
 	flex-direction: column;
-	gap: var(--default-grid-baseline)
+	gap: var(--default-grid-baseline);
 }
 </style>

@@ -65,7 +65,10 @@ function addText(
  * @param data Setlist and score metadata.
  * @param template Shared formatting template, if selected.
  */
-export async function exportSetlistToPdf(data: PdfSetlistData, template?: SetlistTemplate): Promise<void> {
+export async function exportSetlistToPdf(
+	data: PdfSetlistData,
+	template?: SetlistTemplate,
+): Promise<void> {
 	const { setlist, entries, getScoreById, folderCollection } = data
 	const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 	const pageWidth = doc.internal.pageSize.getWidth()
@@ -73,15 +76,18 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 	const margin = template?.margin ?? DEFAULT_PDF_TEMPLATE.margin
 	const contentWidth = pageWidth - 2 * margin
 	const fontSizes = { ...DEFAULT_PDF_TEMPLATE.fontSizes, ...template?.fontSizes }
-	const rules = [...(template?.rules ?? DEFAULT_PDF_TEMPLATE.rules)].sort((a, b) => a.order - b.order)
+	const rules = [...(template?.rules ?? DEFAULT_PDF_TEMPLATE.rules)].sort(
+		(a, b) => a.order - b.order,
+	)
 
 	let y = margin + 5
 
 	// --- Title ---
 	const draftSuffix = setlist.isDraft ? ` (${t('Draft')})` : ''
-	const titleText = headerInfo.layout === 'table'
-		? `${t('Setlist')}: ${setlist.title}${draftSuffix}`
-		: `${setlist.title}${draftSuffix}`
+	const titleText =
+		headerInfo.layout === 'table'
+			? `${t('Setlist')}: ${setlist.title}${draftSuffix}`
+			: `${setlist.title}${draftSuffix}`
 
 	doc.setFont('helvetica', 'bold')
 	doc.setFontSize(fontSizes.title)
@@ -93,14 +99,19 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 	if (headerInfo.layout === 'table' && setlist.description) {
 		doc.setFontSize(fontSizes.subtitle)
 		doc.setFont('helvetica', 'normal')
-		const lines = doc.splitTextToSize(setlist.description, contentWidth) as string[]
+		const lines = doc.splitTextToSize(
+			setlist.description,
+			contentWidth,
+		) as string[]
 		doc.text(lines, margin, y)
 		y += lines.length * (fontSizes.subtitle * 0.4 + 1) + 3
 	}
 
 	// --- Header information ---
 	const summary = computeSummary(setlist, entries, getScoreById)
-	const dateTime = setlist.startDateTime ? formatDateTime(setlist.startDateTime) : null
+	const dateTime = setlist.startDateTime
+		? formatDateTime(setlist.startDateTime)
+		: null
 
 	type HeaderEntry = SetlistTemplate['headerInfo']['entries'][number]
 
@@ -108,12 +119,25 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 		date: dateTime ? [t('Date'), dateTime.date] : null,
 		startTime: dateTime ? [t('Start Time'), dateTime.time] : null,
 		endTime: dateTime
-			? [t('End Time'), formatDurationHHMM(dateTime.startOfDaySecs + summary.totalDurationSecs)]
+			? [
+					t('End Time'),
+					formatDurationHHMM(
+						dateTime.startOfDaySecs + summary.totalDurationSecs,
+					),
+				]
 			: null,
 		playDuration: [t('Playtime'), formatDurationWithUnit(summary.playTimeSecs)],
-		breaksDuration: [t('Moderation & Breaks'), formatDurationWithUnit(summary.moderationAndBreakTimeSecs)],
-		overallDuration: [t('Overall Duration'), formatDurationWithUnit(summary.totalDurationSecs)],
-		folderCollection: folderCollection ? [t('Folder Collection'), folderCollection.title] : null,
+		breaksDuration: [
+			t('Moderation & Breaks'),
+			formatDurationWithUnit(summary.moderationAndBreakTimeSecs),
+		],
+		overallDuration: [
+			t('Overall Duration'),
+			formatDurationWithUnit(summary.totalDurationSecs),
+		],
+		folderCollection: folderCollection
+			? [t('Folder Collection'), folderCollection.title]
+			: null,
 	}
 
 	const infoRows = headerInfo.entries.flatMap((entry) => {
@@ -134,14 +158,23 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 				tableWidth: 'wrap',
 				styles: { fontSize: fontSizes.scoreRow, cellWidth: 'wrap' },
 				columnStyles: {
-					0: { fontStyle: 'bold', cellPadding: { left: 0, vertical: 1, right: 2 }, valign: 'middle' },
+					0: {
+						fontStyle: 'bold',
+						cellPadding: { left: 0, vertical: 1, right: 2 },
+						valign: 'middle',
+					},
 				},
 			})
 
 			const infoTable = (doc as JsPDFWithAutoTable).lastAutoTable
-			y = infoTable !== false && infoTable.finalY ? infoTable.finalY + 4 : y + 20
+			y =
+				infoTable !== false && infoTable.finalY
+					? infoTable.finalY + 4
+					: y + 20
 		} else {
-			const subtitle = infoRows.map(([label, value]) => `${label}: ${value}`).join('  |  ')
+			const subtitle = infoRows
+				.map(([label, value]) => `${label}: ${value}`)
+				.join('  |  ')
 
 			doc.setFont('helvetica', 'normal')
 			doc.setFontSize(fontSizes.subtitle)
@@ -162,8 +195,12 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 			if (!rule.label || !rule.backgroundColor) {
 				continue
 			}
-			const label = doc.splitTextToSize(rule.label, contentWidth - 9) as string[]
-			const itemWidth = Math.max(...label.map((line) => doc.getTextWidth(line))) + 9
+			const label = doc.splitTextToSize(
+				rule.label,
+				contentWidth - 9,
+			) as string[]
+			const itemWidth =
+				Math.max(...label.map((line) => doc.getTextWidth(line))) + 9
 			if (x + itemWidth > pageWidth - margin && x > margin) {
 				x = margin
 				y += lineHeight
@@ -186,7 +223,16 @@ export async function exportSetlistToPdf(data: PdfSetlistData, template?: Setlis
 		y += lineHeight
 	}
 
-	await renderEntriesTable(doc, y, margin, prepareEntries(data), setlist, fontSizes, template?.cellPadding ?? DEFAULT_PDF_TEMPLATE.cellPadding, rules)
+	await renderEntriesTable(
+		doc,
+		y,
+		margin,
+		prepareEntries(data),
+		setlist,
+		fontSizes,
+		template?.cellPadding ?? DEFAULT_PDF_TEMPLATE.cellPadding,
+		rules,
+	)
 
 	// Download the PDF
 	const sanitizedTitle = setlist.title.replace(/[<>:"/\\|?*]/g, '_')

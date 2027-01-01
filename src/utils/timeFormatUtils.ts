@@ -24,7 +24,9 @@ export function formatDurationHHMMSS(seconds: number): string {
  * @return The total duration in seconds or null if empty
  * @throws { Error } if the format is invalid
  */
-export function parseDurationHHMMSS(durationStr: string | undefined | null): number | null {
+export function parseDurationHHMMSS(
+	durationStr: string | undefined | null,
+): number | null {
 	if (!durationStr || durationStr.trim() === '') {
 		return null
 	}
@@ -75,7 +77,9 @@ export function formatDurationHHMM(seconds: number): string {
  * @return The total duration in seconds or null if empty
  * @throws { Error } if the format is invalid
  */
-export function parseDurationHHMM(durationStr: string | undefined | null): number | null {
+export function parseDurationHHMM(
+	durationStr: string | undefined | null,
+): number | null {
 	if (!durationStr || durationStr.trim() === '') {
 		return null
 	}
@@ -114,7 +118,8 @@ export function restrictToTimeFormat(event: Event): void {
 		const start = input.selectionStart || 0
 		const end = input.selectionEnd || 0
 		const currentValue = input.value
-		input.value = currentValue.substring(0, start) + filtered + currentValue.substring(end)
+		input.value =
+			currentValue.substring(0, start) + filtered + currentValue.substring(end)
 		const newPosition = start + filtered.length
 		input.setSelectionRange(newPosition, newPosition)
 		// Trigger input event to update v-model

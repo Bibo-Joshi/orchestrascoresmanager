@@ -72,7 +72,12 @@ type CustomAction = {
 	 * Can be an object or a function that returns a router location
 	 * Preferred over href for internal navigation
 	 */
-	to?: { name: string, params?: Record<string, string | number> } | ((data: Score | ScoreBook) => { name: string, params?: Record<string, string | number> })
+	to?:
+		| { name: string; params?: Record<string, string | number> }
+		| ((data: Score | ScoreBook) => {
+				name: string
+				params?: Record<string, string | number>
+		  })
 	/**
 	 * Optional href for link actions
 	 * Can be a string or a function that takes the row data and returns a string
@@ -157,7 +162,10 @@ function getActionHref(action: CustomAction): string | undefined {
 function handleCustomActionClick(action: CustomAction) {
 	// Handle router navigation if 'to' is specified
 	if (action.to) {
-		const to = typeof action.to === 'function' ? action.to(props.params.data) : action.to
+		const to =
+			typeof action.to === 'function'
+				? action.to(props.params.data)
+				: action.to
 		router.push(to)
 		return
 	}
@@ -187,22 +195,19 @@ async function handleDeleteButton() {
 
 	// If custom handler is provided, use it
 	if (p.customDeleteHandler) {
-		await tryShowError(
-			async () => {
-				await p.customDeleteHandler(p.data)
-			},
-			t('Operation failed: '),
-		)
+		await tryShowError(async () => {
+			await p.customDeleteHandler(p.data)
+		}, t('Operation failed: '))
 		return
 	}
 
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: itemType === 'scorebook' ? t('Delete Score Book') : t('Delete Score'),
-			message: itemType === 'scorebook' ? t('Are you sure you want to delete this score book? This action cannot be undone.') : t('Are you sure you want to delete this score? This action cannot be undone.'),
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: itemType === 'scorebook' ? t('Delete Score Book') : t('Delete Score'),
+		// prettier-ignore
+		message: itemType === 'scorebook'
+			? t('Are you sure you want to delete this score book? This action cannot be undone.')
+			: t('Are you sure you want to delete this score? This action cannot be undone.'),
+	})
 
 	if (!result) {
 		return
