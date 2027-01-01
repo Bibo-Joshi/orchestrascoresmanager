@@ -23,7 +23,7 @@
     "extends @nextcloud/browserslist-config"
   ],
   "dependencies": {
-    "@ag-grid-community/locale": "^36.2.0",
+    "@ag-grid-community/locale": "^37.0.0",
     "@mdi/svg": "^7.4.47",
     "@nextcloud/auth": "^2.6.0",
     "@nextcloud/axios": "^2.5.1",
@@ -34,7 +34,7 @@
     "@nextcloud/password-confirmation": "^6.2.1",
     "@nextcloud/router": "^3.0.1",
     "@nextcloud/vue": "^9.6.0",
-    "ag-grid-community": "^36.2.0",
+    "ag-grid-community": "^37.0.0",
     "ag-grid-vue3": "^37.0.0",
     "exceljs": "^4.4.0",
     "html-to-image": "^2.3.70",

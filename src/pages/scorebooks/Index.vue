@@ -45,6 +45,8 @@
 </template>
 
 <script setup lang="ts">
+import type { TableExportRef } from '@/composables/useCsvExport'
+
 import { loadState } from '@nextcloud/initial-state'
 import { onMounted, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -67,7 +69,7 @@ const tagsStore = useTagsStore()
 const editable = ref<boolean>(!!loadState('orchestrascoresmanager', 'editable'))
 
 // Ref to access ScoreBooksTable and its tableRef
-const scoreBooksTableRef = ref<{ tableRef: { exportAsCsv?: (fileName?: string) => boolean } | null } | null>(null)
+const scoreBooksTableRef = ref<{ tableRef: TableExportRef } | null>(null)
 
 const showAddDialog = ref(false)
 const { exportCsv } = useCsvExport(() => scoreBooksTableRef.value?.tableRef ?? null)

@@ -123,8 +123,14 @@ function onGridReady(params: GridReadyEvent) {
 	gridApi.value = params.api
 }
 
-// Export table as CSV. Only export columns that define a `field` (this excludes EditButton column).
-function exportAsCsv(fileName?: string): boolean {
+/**
+ * Export columns with a field as CSV.
+ * Only exports columns that define a `field` (this excludes the EditButton
+ * column).
+ *
+ * @param fileName - Name of the exported file
+ */
+async function exportAsCsv(fileName?: string): Promise<void> {
 	if (!gridApi.value) {
 		throw new Error('Grid API not initialized')
 	}
@@ -132,11 +138,10 @@ function exportAsCsv(fileName?: string): boolean {
 		.filter((c) => !!(c as ColDef).field)
 		.map((c) => String((c as ColDef).field))
 
-	gridApi.value.exportDataAsCsv({
+	await gridApi.value.exportDataAsCsv({
 		fileName: fileName || 'orchestrascores.csv',
 		columnKeys,
 	})
-	return true
 }
 
 /**

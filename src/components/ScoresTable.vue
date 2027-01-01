@@ -31,6 +31,7 @@ import type {
 	ScoreBook,
 	ScoreIndexed,
 } from '@/api/generated/openapi/data-contracts'
+import type { TableExportRef } from '@/composables/useCsvExport'
 
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
@@ -110,8 +111,7 @@ const unavailableScoreFields = new Set<string>(configurableScoreFields
 	.map((field) => field.key))
 
 // Ref to access FullPageTable exposed methods
-type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean }
-const tableRef = ref<TableExportRef | null>(null)
+const tableRef = ref<TableExportRef>(null)
 
 /**
  * Computed scores data - filtered by scoreBookId if provided, or use folderCollectionScores
