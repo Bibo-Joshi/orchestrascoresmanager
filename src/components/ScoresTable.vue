@@ -553,10 +553,8 @@ const columnDefs = computed<ColDef[]>(() => {
 						if (score.viaScoreBook) {
 							const scoreBook = getScoreBook(getScoreBookId(score))
 							if (scoreBook) {
-								return t(
-									'Included in folder collection via score book »{name}«',
-									{ name: scoreBook.title },
-								)
+								// prettier-ignore
+								return t('Included in folder collection via score book »{name}«', { name: scoreBook.title })
 							}
 						}
 						return null

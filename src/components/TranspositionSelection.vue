@@ -1,11 +1,7 @@
 <template>
 	<div class="transposition-selection">
 		<NcNoteCard v-if="unsupported && !changed" type="warning">
-			{{
-				t(
-					'This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement.',
-				)
-			}}
+			{{ unsupportedTranspositionNotice }}
 			{{ formatTransposition(modelValue, 'verbose') }}
 		</NcNoteCard>
 		<PianoKeyboard :modelValue="pitch" @update:modelValue="setPitch" />
@@ -32,11 +28,7 @@
 			</NcRadioGroup>
 		</div>
 		<NcNoteCard type="info">
-			{{
-				t('A written C sounds as {note}.', {
-					note: formatTransposition(displayTransposition, 'verbose'),
-				})
-			}}
+			{{ writtenCDescription }}
 		</NcNoteCard>
 	</div>
 </template>
@@ -63,6 +55,10 @@ const emit = defineEmits<{
 	change: []
 }>()
 
+const unsupportedTranspositionNotice = computed(() =>
+	// prettier-ignore
+	t('This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement.'),
+)
 const pitch = ref(0)
 const spellingKey = ref('0:0')
 const octave = ref(0)
@@ -87,6 +83,10 @@ const displayTransposition = computed(() =>
 		? props.modelValue
 		: currentTransposition.value,
 )
+const writtenCDescription = computed(() => {
+	const note = formatTransposition(displayTransposition.value, 'verbose')
+	return t('A written C sounds as {note}.', { note })
+})
 
 function keyOf(item: Spelling): string {
 	return `${item.diatonic}:${item.chromatic}`

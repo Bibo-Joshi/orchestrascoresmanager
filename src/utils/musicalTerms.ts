@@ -69,10 +69,8 @@ export function formatTransposition(
 ): string {
 	const spelling = findSpelling(value)
 	if (!spelling) {
-		return t(
-			'Diatonic: {diatonic}, chromatic: {chromatic}, octave: {octave}',
-			value,
-		)
+		// prettier-ignore
+		return t('Diatonic: {diatonic}, chromatic: {chromatic}, octave: {octave}', value)
 	}
 	if (value.octave === 0) {
 		return spelling.label
@@ -93,11 +91,8 @@ export function formatTransposition(
 		}
 	}
 	const count = Math.abs(value.octave)
+	// prettier-ignore
 	return value.octave > 0
-		? n('{note}, %n octave higher', '{note}, %n octaves higher', count, {
-				note: spelling.label,
-			})
-		: n('{note}, %n octave lower', '{note}, %n octaves lower', count, {
-				note: spelling.label,
-			})
+		? n('{note}, %n octave higher', '{note}, %n octaves higher', count, { note: spelling.label })
+		: n('{note}, %n octave lower', '{note}, %n octaves lower', count, { note: spelling.label })
 }

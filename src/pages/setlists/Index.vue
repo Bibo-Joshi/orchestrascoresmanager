@@ -32,11 +32,7 @@
 								v-if="setlistsStore.hasPastDrafts"
 								type="info"
 								class="drafts-hint">
-								{{
-									t(
-										'Drafts with a past date are included in the Past section below',
-									)
-								}}
+								{{ pastDraftsNotice }}
 							</NcNoteCard>
 						</template>
 					</ExpandableListItem>
@@ -147,7 +143,7 @@
 
 <script setup lang="ts">
 import { loadState } from '@nextcloud/initial-state'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import AddSetlistDialog from './components/AddSetlistDialog.vue'
@@ -160,6 +156,9 @@ import { AddIcon, SetlistIcon } from '@/icons/vue-material'
 import { useSetlistsStore } from '@/stores/setlistsStore'
 import { t } from '@/utils/l10n'
 
+const pastDraftsNotice = computed(() =>
+	t('Drafts with a past date are included in the Past section below'),
+)
 const setlistsStore = useSetlistsStore()
 
 // Load initial state from the server

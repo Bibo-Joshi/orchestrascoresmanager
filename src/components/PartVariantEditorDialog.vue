@@ -35,11 +35,7 @@
 				class="clef-preview"
 				:clef="previewClef" />
 			<NcButton @click="openTransposition">
-				{{
-					t('Edit transposition: {note}', {
-						note: formatTransposition(draft.transposition),
-					})
-				}}
+				{{ transpositionLabel }}
 			</NcButton>
 			<NcTextField
 				v-model="draft.description"
@@ -109,6 +105,10 @@ const open = computed({
 const draft = ref<VariantDraft>({
 	...props.draft,
 	transposition: { ...props.draft.transposition },
+})
+const transpositionLabel = computed(() => {
+	const note = formatTransposition(draft.value.transposition)
+	return t('Edit transposition: {note}', { note })
 })
 const selectedClef = ref(
 	props.draft.newClef

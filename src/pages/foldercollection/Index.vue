@@ -10,11 +10,7 @@
 					t('Please check if the folder collection exists and try again.')
 				"
 				:emptyText="t('No entries in this collection')"
-				:emptyDescription="
-					t(
-						'Add scores or score books to this folder collection to see them here.',
-					)
-				">
+				:emptyDescription="emptyCollectionDescription">
 				<template #emptyIcon>
 					<ScoreIcon :size="64" />
 				</template>
@@ -26,11 +22,7 @@
 
 					<!-- Inactive Version Warning -->
 					<NcNoteCard v-if="!isSelectedVersionActive" type="warning">
-						{{
-							t(
-								'You are viewing an inactive version. Scores and score books cannot be added or removed.',
-							)
-						}}
+						{{ inactiveVersionNotice }}
 					</NcNoteCard>
 
 					<!-- Scores Table -->
@@ -174,6 +166,13 @@ interface VersionOption {
 	isActive: boolean
 }
 
+const emptyCollectionDescription = computed(() =>
+	t('Add scores or score books to this folder collection to see them here.'),
+)
+const inactiveVersionNotice = computed(() =>
+	// prettier-ignore
+	t('You are viewing an inactive version. Scores and score books cannot be added or removed.'),
+)
 const route = useRoute()
 const router = useRouter()
 const folderCollectionsStore = useFolderCollectionsStore()
@@ -595,13 +594,8 @@ async function handleDeleteScore(
 			const bookScores = scoreBookScoresMap.value.get(scoreBookId) || []
 			const result = await spawnDialog(ConfirmationDialog, {
 				title: t('Remove score book from collection'),
-				message: t(
-					'This score is part of score book "{title}". Removing it will remove the entire score book and all {count} of its scores from the collection. Do you want to continue?',
-					{
-						title: scoreBook.title,
-						count: bookScores.length,
-					},
-				),
+				// prettier-ignore
+				message: t('This score is part of score book "{title}". Removing it will remove the entire score book and all {count} of its scores from the collection. Do you want to continue?', { title: scoreBook.title, count: bookScores.length }),
 				countdown: null,
 			})
 
@@ -615,9 +609,8 @@ async function handleDeleteScore(
 		if (score) {
 			const result = await spawnDialog(ConfirmationDialog, {
 				title: t('Remove score from collection'),
-				message: t(
-					'Are you sure you want to remove this score from the collection?',
-				),
+				// prettier-ignore
+				message: t('Are you sure you want to remove this score from the collection?'),
 				countdown: null,
 			})
 

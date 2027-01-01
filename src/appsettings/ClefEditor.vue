@@ -149,9 +149,8 @@ async function save(): Promise<void> {
 		try {
 			const confirmed = await spawnDialog(ConfirmationDialog, {
 				title: t('Edit clef'),
-				message: t(
-					'Changes affect every preset and part variant using this clef.',
-				),
+				// prettier-ignore
+				message: t('Changes affect every preset and part variant using this clef.'),
 				countdown: null,
 			})
 			if (!confirmed) {

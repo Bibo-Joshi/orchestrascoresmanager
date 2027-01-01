@@ -67,7 +67,7 @@ scoresStore.addScore(created) // Manually updating store
 ```typescript
 export const useExampleStore = defineStore('example', () => {
   const items = ref<Item[]>([])
-  
+
   // Create with API + local state update
   async function createItem(data: CreateData): Promise<Item> {
     const response = await apiClients.default.itemApiPostItem(data)
@@ -75,15 +75,15 @@ export const useExampleStore = defineStore('example', () => {
     items.value.unshift(created)
     return created
   }
-  
+
   // Update with optimistic local update + rollback on error
   async function updateItemFieldApi(id: number, field: string, value: unknown): Promise<void> {
     const index = items.value.findIndex(i => i.id === id)
     if (index === -1) return
-    
+
     const oldValue = items.value[index][field]
     items.value[index] = { ...items.value[index], [field]: value }
-    
+
     try {
       await apiClients.default.itemApiPatchItem(id, { [field]: value })
     } catch (error) {
@@ -136,6 +136,8 @@ const greeting = t('Hello, {name}!', { name: userName })
 const itemCount = n('%n item', '%n items', count)
 const filesMsg = n('Delete %n file?', 'Delete %n files?', count)
 ```
+In Vue templates, keep each `t()` / `n()` call on a single line. A multi-line template call is not extracted: move it into a computed property.
+In TypeScript modules, keep each `t()` / `n()` call on a single line. A multi-line call is not extracted: move long strings into a variable or use template literals.
 
 ### Adding Translations
 **WHENEVER** you add a new `t()` or `n()` call, add the translation to the `.po` file first:

@@ -94,9 +94,8 @@ onMounted(() => {
 async function handleDeleteClick(fc: FolderCollection) {
 	const result = await spawnDialog(ConfirmationDialog, {
 		title: t('Delete Folder Collection'),
-		message: t(
-			'Are you sure you want to delete this folder collection? This action cannot be undone.',
-		),
+		// prettier-ignore
+		message: t('Are you sure you want to delete this folder collection? This action cannot be undone.'),
 	})
 
 	if (result) {

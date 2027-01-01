@@ -71,9 +71,8 @@ const isDeleting = ref(false)
 async function handleDeleteClick() {
 	const result = await spawnDialog(ConfirmationDialog, {
 		title: t('Delete Comment'),
-		message: t(
-			'Are you sure you want to delete this comment? This action cannot be undone.',
-		),
+		// prettier-ignore
+		message: t('Are you sure you want to delete this comment? This action cannot be undone.'),
 		countdown: 'short',
 	})
 

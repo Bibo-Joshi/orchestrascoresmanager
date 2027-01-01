@@ -203,14 +203,10 @@ async function handleDeleteButton() {
 
 	const result = await spawnDialog(ConfirmationDialog, {
 		title: itemType === 'scorebook' ? t('Delete Score Book') : t('Delete Score'),
-		message:
-			itemType === 'scorebook'
-				? t(
-						'Are you sure you want to delete this score book? This action cannot be undone.',
-					)
-				: t(
-						'Are you sure you want to delete this score? This action cannot be undone.',
-					),
+		// prettier-ignore
+		message: itemType === 'scorebook'
+			? t('Are you sure you want to delete this score book? This action cannot be undone.')
+			: t('Are you sure you want to delete this score? This action cannot be undone.'),
 	})
 
 	if (!result) {

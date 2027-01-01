@@ -2,11 +2,7 @@
 	<NcSettingsSection :name="t('Group Permissions')">
 		<div class="group_selection">
 			<p class="admin-settings__description">
-				{{
-					t(
-						'Select the groups that are allowed to edit the orchestra scores table.',
-					)
-				}}
+				{{ groupsDescription }}
 			</p>
 
 			<NcSettingsSelectGroup
@@ -20,13 +16,7 @@
 	</NcSettingsSection>
 
 	<NcSettingsSection :name="t('Available Score Fields')">
-		<NcFormGroup
-			hideLabel
-			:description="
-				t(
-					'Select the score metadata fields available in this instance. Disabling fields does not delete any stored data.',
-				)
-			">
+		<NcFormGroup hideLabel :description="scoreFieldsDescription">
 			<NcFormBox>
 				<NcFormBoxSwitch
 					v-for="field in configurableScoreFields"
@@ -52,7 +42,7 @@ import {
 	PwdConfirmationMode,
 } from '@nextcloud/password-confirmation'
 import debounce from 'lodash.debounce'
-import { onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import NcFormBox from '@nextcloud/vue/components/NcFormBox'
 import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
 import NcFormGroup from '@nextcloud/vue/components/NcFormGroup'
@@ -67,6 +57,13 @@ import {
 	loadScoreFieldAvailability,
 } from '@/utils/scoreFieldAvailability'
 
+const groupsDescription = computed(() =>
+	t('Select the groups that are allowed to edit the orchestra scores table.'),
+)
+const scoreFieldsDescription = computed(() =>
+	// prettier-ignore
+	t('Select the score metadata fields available in this instance. Disabling fields does not delete any stored data.'),
+)
 const allowedGroups = ref<string[]>(
 	loadState('orchestrascoresmanager', 'allowed_groups'),
 )

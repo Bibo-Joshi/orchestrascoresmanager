@@ -145,18 +145,18 @@ function variantLabel(draft: VariantDraft): string {
 	}
 	const clef =
 		draft.newClef ?? clefStore.clefs.find((item) => item.id === draft.clefId)
-	return clef
-		? t('in {clef}, {note}', {
-				clef:
-					clef.title
-					|| formatClef({
-						sign: clef.sign,
-						line: clef.line ?? null,
-						octave: clef.octave ?? 0,
-					}),
-				note: formatTransposition(draft.transposition),
-			})
-		: t('New variant')
+	if (!clef) {
+		return t('New variant')
+	}
+	const clefLabel =
+		clef.title
+		|| formatClef({
+			sign: clef.sign,
+			line: clef.line ?? null,
+			octave: clef.octave ?? 0,
+		})
+	const note = formatTransposition(draft.transposition)
+	return t('in {clef}, {note}', { clef: clefLabel, note })
 }
 
 function addDraft(): void {
@@ -227,9 +227,8 @@ async function save(): Promise<void> {
 				open.value = false
 				emit('saved')
 				showError(
-					t(
-						'The part was saved, but its clef could not be loaded. Refresh the Parts tab before retrying.',
-					),
+					// prettier-ignore
+					t('The part was saved, but its clef could not be loaded. Refresh the Parts tab before retrying.'),
 				)
 			}
 		}, t('Could not save part.'))

@@ -47,9 +47,10 @@ export function formatClef(clef: Pick<Clef, 'sign' | 'line' | 'octave'>): string
 			: clef.sign === 'TAB'
 				? t('Tablature')
 				: clef.sign
-	return t('Sign: {sign}, line: {line}, octave: {octave}', {
+	const values = {
 		sign,
 		line: clef.line ?? '–',
 		octave: clef.octave,
-	})
+	}
+	return t('Sign: {sign}, line: {line}, octave: {octave}', values)
 }

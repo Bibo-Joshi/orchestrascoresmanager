@@ -1,11 +1,7 @@
 <template>
 	<div class="clef-settings">
 		<NcNoteCard type="info">
-			{{
-				t(
-					'Clefs linked to notation presets or part variants cannot be deleted.',
-				)
-			}}
+			{{ linkedClefsNotice }}
 		</NcNoteCard>
 		<ContentStateWrapper
 			:loading="store.isLoading"
@@ -69,7 +65,7 @@ import type {
 } from '@/api/generated/openapi/data-contracts'
 
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
@@ -84,6 +80,9 @@ import { formatClef } from '@/utils/clefRendering'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
 
+const linkedClefsNotice = computed(() =>
+	t('Clefs linked to notation presets or part variants cannot be deleted.'),
+)
 const store = useClefAndNotationStore()
 const saving = ref(false)
 const editorOpen = ref(false)
@@ -123,9 +122,8 @@ async function remove(clef: Clef): Promise<void> {
 	try {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete clef'),
-			message: t('Delete clef "{name}"?', {
-				name: clef.title || formatClef(clef),
-			}),
+			// prettier-ignore
+			message: t('Delete clef "{name}"?', { name: clef.title || formatClef(clef) }),
 			countdown: null,
 		})
 		if (confirmed) {

@@ -11,13 +11,7 @@
 		</template>
 		<div class="summary">
 			<h4>
-				{{
-					n(
-						'This score is part of %n setlist',
-						'This score is part of %n setlists',
-						total,
-					)
-				}}
+				{{ setlistCountLabel }}
 			</h4>
 		</div>
 		<ul>
@@ -47,6 +41,7 @@
 <script setup lang="ts">
 import type { Setlist } from '@/api/generated/openapi/data-contracts'
 
+import { computed } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
@@ -63,11 +58,15 @@ interface Props {
 	hasMore: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
 	loadMore: []
 }>()
+const setlistCountLabel = computed(() =>
+	// prettier-ignore
+	n('This score is part of %n setlist', 'This score is part of %n setlists', props.total),
+)
 </script>
 
 <style lang="scss" scoped>

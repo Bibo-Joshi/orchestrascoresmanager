@@ -1,4 +1,4 @@
-name: Lint stylelint
+name: prettier
 
 on:
   pull_request:

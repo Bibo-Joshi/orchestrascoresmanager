@@ -15,11 +15,7 @@
 					forceDisplayActions>
 					<template #subname>
 						{{ preset.description ? `${preset.description} · ` : ''
-						}}{{
-							t('in {note}', {
-								note: formatTransposition(preset.transposition),
-							})
-						}}
+						}}{{ presetTranspositionLabel(preset) }}
 					</template>
 					<template #actions>
 						<NcActionButton :disabled="saving" @click="edit(preset)">
@@ -134,6 +130,16 @@ const clefDraft = ref<ClefApiPostClefPayload | null>(null)
 const transposition = ref<Transposition>({ diatonic: 0, chromatic: 0, octave: 0 })
 const transpositionChanged = ref(false)
 
+/**
+ * Format a preset's transposition label.
+ * @param preset - The preset to display
+ * @return The translated transposition label
+ */
+function presetTranspositionLabel(preset: NotationPreset): string {
+	const note = formatTransposition(preset.transposition)
+	return t('in {note}', { note })
+}
+
 const clefOptions = computed(() => [
 	...store.clefs.map((clef) => ({
 		value: String(clef.id),
@@ -206,9 +212,8 @@ async function save(): Promise<void> {
 		) {
 			const confirmed = await spawnDialog(ConfirmationDialog, {
 				title: t('Edit notation preset'),
-				message: t(
-					'Changing the clef or transposition unlinks mismatching part variants from this preset.',
-				),
+				// prettier-ignore
+				message: t('Changing the clef or transposition unlinks mismatching part variants from this preset.'),
 				countdown: null,
 			})
 			if (!confirmed) {
@@ -242,9 +247,8 @@ async function save(): Promise<void> {
 				}
 				editorOpen.value = false
 				showError(
-					t(
-						'The preset was saved, but its clef could not be loaded. Please retry loading.',
-					),
+					// prettier-ignore
+					t('The preset was saved, but its clef could not be loaded. Please retry loading.'),
 				)
 			}
 		}, t('Could not save notation preset.'))
@@ -258,10 +262,8 @@ async function remove(preset: NotationPreset): Promise<void> {
 	try {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete notation preset'),
-			message: t(
-				'Delete "{name}"? Part variants will keep their clef and transposition but will be unlinked from this preset.',
-				{ name: preset.title },
-			),
+			// prettier-ignore
+			message: t('Delete "{name}"? Part variants will keep their clef and transposition but will be unlinked from this preset.', { name: preset.title }),
 			countdown: null,
 		})
 		if (confirmed) {

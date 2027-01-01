@@ -1,11 +1,7 @@
 <template>
 	<div class="pdf-templates">
 		<p>
-			{{
-				t(
-					'Shared templates for PDF setlist exports. The built-in standard template is always available.',
-				)
-			}}
+			{{ sharedTemplatesDescription }}
 		</p>
 		<ContentStateWrapper
 			:loading="loading"
@@ -184,11 +180,7 @@
 				<fieldset>
 					<legend>{{ t('Row formatting rules') }}</legend>
 					<p class="hint">
-						{{
-							t(
-								'Rules are evaluated from top to bottom. The first matching rule wins.',
-							)
-						}}
+						{{ ruleOrderDescription }}
 					</p>
 					<div
 						v-for="(rule, index) in form.rules"
@@ -252,9 +244,7 @@
 									:error="!rule.tag1.trim()"
 									:helperText="
 										!rule.tag1.trim()
-											? t(
-													'Each tag rule must have the required tag names.',
-												)
+											? missingTagNamesMessage
 											: ''
 									"
 									required />
@@ -280,9 +270,7 @@
 									:error="!rule.tag2.trim()"
 									:helperText="
 										!rule.tag2.trim()
-											? t(
-													'Each tag rule must have the required tag names.',
-												)
+											? missingTagNamesMessage
 											: ''
 									"
 									required />
@@ -435,6 +423,16 @@ function emptyForm(): EditorForm {
 	}
 }
 
+const sharedTemplatesDescription = computed(() =>
+	// prettier-ignore
+	t('Shared templates for PDF setlist exports. The built-in standard template is always available.'),
+)
+const ruleOrderDescription = computed(() =>
+	t('Rules are evaluated from top to bottom. The first matching rule wins.'),
+)
+const missingTagNamesMessage = computed(() =>
+	t('Each tag rule must have the required tag names.'),
+)
 const pdfTemplatesStore = usePdfTemplatesStore()
 const templates = computed(() => pdfTemplatesStore.templates)
 const loading = computed(() => pdfTemplatesStore.isLoading)
@@ -663,10 +661,8 @@ async function removeTemplate(item: SetlistTemplate): Promise<void> {
 	try {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete'),
-			message: t(
-				'Delete template "{name}"? Setlists using it will revert to the standard template.',
-				{ name: item.name },
-			),
+			// prettier-ignore
+			message: t('Delete template "{name}"? Setlists using it will revert to the standard template.', { name: item.name }),
 		})
 		if (!confirmed) {
 			return

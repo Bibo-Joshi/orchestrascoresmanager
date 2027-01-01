@@ -372,9 +372,8 @@ function editConductor(score: ConductorsScore | null): void {
 async function removeConductor(score: ConductorsScore): Promise<void> {
 	const confirmed = await spawnDialog(ConfirmationDialog, {
 		title: t('Delete conductor’s score'),
-		message: t('Delete the {type} conductor’s score?', {
-			type: conductorTypeLabel(score.type),
-		}),
+		// prettier-ignore
+		message: t('Delete the {type} conductor’s score?', { type: conductorTypeLabel(score.type) }),
 		countdown: null,
 	})
 	if (confirmed) {
@@ -395,12 +394,10 @@ async function removePart(part: Part): Promise<void> {
 		.getParts(props.scoreId)
 		.find((item) => item.part.id === part.id)
 	const count = entry?.variants.length ?? 0
+	// prettier-ignore
 	const message =
 		count > 0
-			? t('Delete "{name}" and its {count} variants?', {
-					name: part.title,
-					count,
-				})
+			? t('Delete "{name}" and its {count} variants?', { name: part.title, count })
 			: t('Delete "{name}"?', { name: part.title })
 	const confirmed = await spawnDialog(ConfirmationDialog, {
 		title: t('Delete part'),
@@ -459,9 +456,8 @@ async function saveVariant(draft: VariantDraft): Promise<void> {
 					throw error
 				}
 				showError(
-					t(
-						'The variant was saved, but its clef could not be loaded. Refresh the Parts tab before retrying.',
-					),
+					// prettier-ignore
+					t('The variant was saved, but its clef could not be loaded. Refresh the Parts tab before retrying.'),
 				)
 			}
 		}, t('Could not save part variant.'))

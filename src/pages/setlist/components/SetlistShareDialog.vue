@@ -8,11 +8,7 @@
 			<NcLoadingIcon v-if="isGenerating" :size="48" />
 			<template v-else-if="imageUrl">
 				<p>
-					{{
-						t(
-							'Review the image and press "Share" to send it to a messenger.',
-						)
-					}}
+					{{ shareInstructions }}
 				</p>
 				<img
 					class="share-dialog__image"
@@ -49,7 +45,7 @@ import type {
 	SetlistEntry,
 } from '@/api/generated/openapi/data-contracts'
 
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -74,6 +70,9 @@ const dialogOpen = defineModel<boolean>('open', { default: false })
 
 const props = defineProps<Props>()
 
+const shareInstructions = computed(() =>
+	t('Review the image and press "Share" to send it to a messenger.'),
+)
 const scoresStore = useScoresStore()
 const scoreBooksStore = useScoreBooksStore()
 const { isGenerating, generate, share } = useSetlistShare()
