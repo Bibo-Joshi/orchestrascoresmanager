@@ -60,7 +60,7 @@
     "ag-mcp": "^1.0.0",
     "esbuild": "^0.25.12",
     "eslint": "^10.12.0",
-    "glob": "^13.0.0",
+    "glob": "^15.0.18",
     "rimraf": "^6.1.3",
     "swagger-typescript-api": "^13.12.3",
     "typescript": "^5.9.3",
