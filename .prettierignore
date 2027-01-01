@@ -8,6 +8,9 @@
 **/vendor
 **/vendor-bin
 
+# auto-generated files
+src/api/generated/**
+
 # Compiled JS output
 js/
 
