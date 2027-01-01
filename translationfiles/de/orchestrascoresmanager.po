@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-27 21:01+0000\n"
+"POT-Creation-Date: 2027-01-01 14:46+0000\n"
 "PO-Revision-Date: 2025-11-28 22:37+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -373,6 +373,9 @@ msgstr "Abbrechen"
 msgid "Save"
 msgstr "Speichern"
 
+msgid "Clefs linked to notation presets or part variants cannot be deleted."
+msgstr "Mit Notationsvorlagen oder Stimmen-Varianten verknüpfte Notenschlüssel können nicht gelöscht werden."
+
 msgid "Could not load clefs and notation presets."
 msgstr "Notenschlüssel und Notationsvorlagen konnten nicht geladen werden."
 
@@ -388,9 +391,6 @@ msgstr "Notenschlüssel „{name}“ löschen?"
 msgid "Could not delete clef."
 msgstr "Notenschlüssel konnte nicht gelöscht werden."
 
-msgid "Clefs linked to notation presets or part variants cannot be deleted."
-msgstr "Mit Notationsvorlagen oder Stimmen-Varianten verknüpfte Notenschlüssel können nicht gelöscht werden."
-
 msgid "Loading clefs…"
 msgstr "Notenschlüssel werden geladen…"
 
@@ -405,6 +405,9 @@ msgstr "Löschen"
 
 msgid "Retry"
 msgstr "Erneut versuchen"
+
+msgid "in {note}"
+msgstr "in {note}"
 
 msgid "Edit notation preset"
 msgstr "Notationsvorlage bearbeiten"
@@ -433,9 +436,6 @@ msgstr "Notationsvorlagen werden geladen…"
 msgid "No notation presets have been created yet."
 msgstr "Es wurden noch keine Notationsvorlagen erstellt."
 
-msgid "in {note}"
-msgstr "in {note}"
-
 msgid "Add notation preset"
 msgstr "Notationsvorlage hinzufügen"
 
@@ -447,6 +447,15 @@ msgstr "Beschreibung (optional)"
 
 msgid "Clef"
 msgstr "Notenschlüssel"
+
+msgid "Shared templates for PDF setlist exports. The built-in standard template is always available."
+msgstr "Gemeinsame Vorlagen für den PDF-Export von Setlisten. Die integrierte Standardvorlage ist immer verfügbar."
+
+msgid "Rules are evaluated from top to bottom. The first matching rule wins."
+msgstr "Die Regeln werden von oben nach unten ausgewertet. Die erste zutreffende Regel wird angewendet."
+
+msgid "Each tag rule must have the required tag names."
+msgstr "Für jede Schlagwortregel müssen die erforderlichen Schlagwörter angegeben werden."
 
 msgid "Score tags"
 msgstr "Schlagwörter der Partitur"
@@ -483,9 +492,6 @@ msgstr "Vorlage „{name}“ löschen? Setlisten, die diese Vorlage verwenden, w
 
 msgid "Could not delete PDF template."
 msgstr "PDF-Vorlage konnte nicht gelöscht werden."
-
-msgid "Shared templates for PDF setlist exports. The built-in standard template is always available."
-msgstr "Gemeinsame Vorlagen für den PDF-Export von Setlisten. Die integrierte Standardvorlage ist immer verfügbar."
 
 msgid "Loading templates…"
 msgstr "Vorlagen werden geladen…"
@@ -541,9 +547,6 @@ msgstr "Standard-Zellinnenabstand"
 msgid "Row formatting rules"
 msgstr "Regeln zur Zeilenformatierung"
 
-msgid "Rules are evaluated from top to bottom. The first matching rule wins."
-msgstr "Die Regeln werden von oben nach unten ausgewertet. Die erste zutreffende Regel wird angewendet."
-
 msgid "Rule"
 msgstr "Regel"
 
@@ -567,9 +570,6 @@ msgstr "Schlagwort"
 
 msgid "First tag"
 msgstr "Erstes Schlagwort"
-
-msgid "Each tag rule must have the required tag names."
-msgstr "Für jede Schlagwortregel müssen die erforderlichen Schlagwörter angegeben werden."
 
 msgid "Combine"
 msgstr "Verknüpfung"
@@ -619,6 +619,12 @@ msgstr "Wird gespeichert …"
 msgid "Create"
 msgstr "Erstellen"
 
+msgid "Select the groups that are allowed to edit the orchestra scores table."
+msgstr "Wählen Sie die Gruppen aus, die die Orchester-Noten-Tabelle bearbeiten dürfen."
+
+msgid "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data."
+msgstr "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten."
+
 msgid "Settings updated successfully."
 msgstr "Einstellungen erfolgreich aktualisiert."
 
@@ -628,9 +634,6 @@ msgstr "Einstellungen konnten nicht aktualisiert werden."
 msgid "Group Permissions"
 msgstr "Gruppenberechtigungen"
 
-msgid "Select the groups that are allowed to edit the orchestra scores table."
-msgstr "Wählen Sie die Gruppen aus, die die Orchester-Noten-Tabelle bearbeiten dürfen."
-
 msgid "Allowed Groups"
 msgstr "Erlaubte Gruppen"
 
@@ -639,9 +642,6 @@ msgstr "Gruppen auswählen…"
 
 msgid "Available Score Fields"
 msgstr "Verfügbare Partiturfelder"
-
-msgid "Select the score metadata fields available in this instance. Disabling fields does not delete any stored data."
-msgstr "Wählen Sie die Partiturfelder aus, die in dieser Instanz verfügbar sein sollen. Das Deaktivieren von Feldern löscht keine gespeicherten Daten."
 
 msgid "Score book assignment updated"
 msgstr "Notenbuch-Zuweisung aktualisiert"
@@ -739,11 +739,11 @@ msgstr "Noch keine Ordnersammlungen"
 msgid "Notation preset"
 msgstr "Notationsvorlage"
 
-msgid "in {clef}, {note}"
-msgstr "in {clef}, {note}"
-
 msgid "New variant"
 msgstr "Neue Stimmen-Variante"
+
+msgid "in {clef}, {note}"
+msgstr "in {clef}, {note}"
 
 msgid "The part was saved, but its clef could not be loaded. Refresh the Parts tab before retrying."
 msgstr "Die Stimme wurde gespeichert, aber der Notenschlüssel konnte nicht geladen werden. Aktualisieren Sie den Stimmen-Bereich, bevor Sie es erneut versuchen."
@@ -778,6 +778,9 @@ msgstr "Stimmen-Variante entfernen"
 msgid "Add variant"
 msgstr "Stimmen-Variante hinzufügen"
 
+msgid "Edit transposition: {note}"
+msgstr "Transposition bearbeiten: {note}"
+
 msgid "Edit part variant"
 msgstr "Stimmen-Variante bearbeiten"
 
@@ -786,9 +789,6 @@ msgstr "Stimmen-Variante hinzufügen"
 
 msgid "Notation preset (optional)"
 msgstr "Notationsvorlage (optional)"
-
-msgid "Edit transposition: {note}"
-msgstr "Transposition bearbeiten: {note}"
 
 msgid "Variant description (optional)"
 msgstr "Beschreibung der Stimmen-Variante (optional)"
@@ -970,6 +970,9 @@ msgstr "Tags"
 msgid "This transposition cannot be edited with the keyboard. Its exact values will be preserved unless you select a replacement."
 msgstr "Diese Transposition kann nicht mit der Klaviatur bearbeitet werden. Ihre genauen Werte bleiben erhalten, bis eine andere Transposition ausgewählt wird."
 
+msgid "A written C sounds as {note}."
+msgstr "Ein notiertes C klingt als {note}."
+
 msgid "Note spelling"
 msgstr "Notenbezeichnung"
 
@@ -978,6 +981,12 @@ msgstr "Aktiv"
 
 msgid "History"
 msgstr "Verlauf"
+
+msgid "Add scores or score books to this folder collection to see them here."
+msgstr "Fügen Sie Partituren oder Notenbücher zu dieser Ordnersammlung hinzu, um sie hier zu sehen."
+
+msgid "You are viewing an inactive version. Scores and score books cannot be added or removed."
+msgstr "Sie betrachten eine inaktive Version. Partituren und Notenbücher können nicht hinzugefügt oder entfernt werden."
 
 msgid "Remove score book from collection"
 msgstr "Notenbuch aus Sammlung entfernen"
@@ -1005,12 +1014,6 @@ msgstr "Bitte überprüfen Sie, ob die Ordnersammlung existiert und versuchen Si
 
 msgid "No entries in this collection"
 msgstr "Keine Einträge in dieser Sammlung"
-
-msgid "Add scores or score books to this folder collection to see them here."
-msgstr "Fügen Sie Partituren oder Notenbücher zu dieser Ordnersammlung hinzu, um sie hier zu sehen."
-
-msgid "You are viewing an inactive version. Scores and score books cannot be added or removed."
-msgstr "Sie betrachten eine inaktive Version. Partituren und Notenbücher können nicht hinzugefügt oder entfernt werden."
 
 msgid "Add"
 msgstr "Hinzufügen"
@@ -1285,6 +1288,11 @@ msgstr "Kommentar senden"
 msgid "Scores in this book"
 msgstr "Partituren in diesem Notenbuch"
 
+msgid "This score is part of %n setlist"
+msgid_plural "This score is part of %n setlists"
+msgstr[0] "Diese Partitur ist Teil von %n Setlist"
+msgstr[1] "Diese Partitur ist Teil von %n Setlisten"
+
 msgid "Failed to fetch setlists. Please reload the page."
 msgstr "Setlisten konnten nicht geladen werden. Bitte laden Sie die Seite neu."
 
@@ -1299,11 +1307,6 @@ msgstr "Entwurf"
 
 msgid "Load more"
 msgstr "Mehr laden"
-
-msgid "This score is part of %n setlist"
-msgid_plural "This score is part of %n setlists"
-msgstr[0] "Diese Partitur ist Teil von %n Setlist"
-msgstr[1] "Diese Partitur ist Teil von %n Setlisten"
 
 msgid "Share"
 msgstr "Teilen"
@@ -1398,14 +1401,14 @@ msgstr "Moderation"
 msgid "Comment"
 msgstr "Kommentar"
 
+msgid "Review the image and press \"Share\" to send it to a messenger."
+msgstr "Prüfe das Bild und drücke „Teilen“, um es an einen Messenger zu senden."
+
 msgid "Sharing failed: "
 msgstr "Teilen fehlgeschlagen: "
 
 msgid "Share setlist"
 msgstr "Setlist teilen"
-
-msgid "Review the image and press \"Share\" to send it to a messenger."
-msgstr "Prüfe das Bild und drücke „Teilen“, um es an einen Messenger zu senden."
 
 msgid "Setlist image"
 msgstr "Setlist-Bild"
@@ -1446,6 +1449,9 @@ msgstr "Ist veröffentlicht"
 msgid "Saved"
 msgstr "Gespeichert"
 
+msgid "Drafts with a past date are included in the Past section below"
+msgstr "Entwürfe mit einem vergangenen Datum sind im Abschnitt „Vergangen“ unten enthalten"
+
 msgid "Drafts"
 msgstr "Entwürfe"
 
@@ -1454,9 +1460,6 @@ msgstr "Keine Entwürfe"
 
 msgid "Create your first setlist draft"
 msgstr "Erstellen Sie Ihre erste Setlist"
-
-msgid "Drafts with a past date are included in the Past section below"
-msgstr "Entwürfe mit einem vergangenen Datum sind im Abschnitt „Vergangen“ unten enthalten"
 
 msgid "Future"
 msgstr "Zukünftig"
@@ -1514,9 +1517,6 @@ msgstr "Setliste löschen"
 
 msgid "Are you sure you want to delete this setlist?"
 msgstr "Sind Sie sicher, dass Sie diese Setliste löschen möchten?"
-
-msgid "A written C sounds as {note}."
-msgstr "Ein notiertes C klingt als {note}."
 
 msgid "Starting"
 msgstr "Ab"
