@@ -1,7 +1,11 @@
 <template>
 	<div class="pdf-templates">
 		<p>
-			{{ t('Shared templates for PDF setlist exports. The built-in standard template is always available.') }}
+			{{
+				t(
+					'Shared templates for PDF setlist exports. The built-in standard template is always available.',
+				)
+			}}
 		</p>
 		<ContentStateWrapper
 			:loading="loading"
@@ -61,7 +65,9 @@
 					:label="t('Template name')"
 					maxlength="160"
 					:error="!form.name.trim()"
-					:helperText="!form.name.trim() ? t('Please enter a template name.') : ''"
+					:helperText="
+						!form.name.trim() ? t('Please enter a template name.') : ''
+					"
 					required />
 				<NcTextArea
 					v-model="form.description"
@@ -69,12 +75,18 @@
 					:rows="2"
 					resize="vertical" />
 				<NcSelect
-					:modelValue="headerPresetOptions.find((option) => option.value === headerPreset)"
+					:modelValue="
+						headerPresetOptions.find(
+							(option) => option.value === headerPreset,
+						)
+					"
 					:options="headerPresetOptions"
 					:inputLabel="t('Header layout')"
 					:clearable="false"
 					:searchable="false"
-					@update:modelValue="headerPreset = $event?.value ?? headerPreset" />
+					@update:modelValue="
+						headerPreset = $event?.value ?? headerPreset
+					" />
 				<fieldset>
 					<legend>{{ t('Font sizes (pt)') }}</legend>
 					<div class="field-grid">
@@ -106,7 +118,9 @@
 							max="64"
 							step="0.5"
 							:error="!!rangeError(form.fontSizes.colorLegend, 5, 64)"
-							:helperText="rangeError(form.fontSizes.colorLegend, 5, 64)"
+							:helperText="
+								rangeError(form.fontSizes.colorLegend, 5, 64)
+							"
 							required />
 						<NcTextField
 							v-model.number="form.fontSizes.columnTitle"
@@ -116,7 +130,9 @@
 							max="64"
 							step="0.5"
 							:error="!!rangeError(form.fontSizes.columnTitle, 5, 64)"
-							:helperText="rangeError(form.fontSizes.columnTitle, 5, 64)"
+							:helperText="
+								rangeError(form.fontSizes.columnTitle, 5, 64)
+							"
 							required />
 						<NcTextField
 							v-model.number="form.fontSizes.scoreRow"
@@ -168,7 +184,11 @@
 				<fieldset>
 					<legend>{{ t('Row formatting rules') }}</legend>
 					<p class="hint">
-						{{ t('Rules are evaluated from top to bottom. The first matching rule wins.') }}
+						{{
+							t(
+								'Rules are evaluated from top to bottom. The first matching rule wins.',
+							)
+						}}
 					</p>
 					<div
 						v-for="(rule, index) in form.rules"
@@ -211,12 +231,18 @@
 							v-model="rule.label"
 							:label="t('Legend label (optional)')" />
 						<NcSelect
-							:modelValue="ruleKindOptions.find((option) => option.value === rule.kind)"
+							:modelValue="
+								ruleKindOptions.find(
+									(option) => option.value === rule.kind,
+								)
+							"
 							:options="ruleKindOptions"
 							:inputLabel="t('Match rows')"
 							:clearable="false"
 							:searchable="false"
-							@update:modelValue="rule.kind = $event?.value ?? rule.kind" />
+							@update:modelValue="
+								rule.kind = $event?.value ?? rule.kind
+							" />
 						<template v-if="rule.kind === 'tags'">
 							<div class="rule-condition">
 								<NcTextField
@@ -224,22 +250,41 @@
 									:label="t('Tag')"
 									:placeholder="t('First tag')"
 									:error="!rule.tag1.trim()"
-									:helperText="!rule.tag1.trim() ? t('Each tag rule must have the required tag names.') : ''"
+									:helperText="
+										!rule.tag1.trim()
+											? t(
+													'Each tag rule must have the required tag names.',
+												)
+											: ''
+									"
 									required />
 								<NcSelect
-									:modelValue="ruleOperatorOptions.find((option) => option.value === rule.operator)"
+									:modelValue="
+										ruleOperatorOptions.find(
+											(option) =>
+												option.value === rule.operator,
+										)
+									"
 									:options="ruleOperatorOptions"
 									:inputLabel="t('Combine')"
 									:clearable="false"
 									:searchable="false"
-									@update:modelValue="rule.operator = $event?.value ?? ''" />
+									@update:modelValue="
+										rule.operator = $event?.value ?? ''
+									" />
 								<NcTextField
 									v-if="rule.operator"
 									v-model="rule.tag2"
 									:label="t('Second tag')"
 									:placeholder="t('Second tag')"
 									:error="!rule.tag2.trim()"
-									:helperText="!rule.tag2.trim() ? t('Each tag rule must have the required tag names.') : ''"
+									:helperText="
+										!rule.tag2.trim()
+											? t(
+													'Each tag rule must have the required tag names.',
+												)
+											: ''
+									"
 									required />
 							</div>
 						</template>
@@ -254,12 +299,17 @@
 								v-if="rule.backgroundColor !== null"
 								:modelValue="rule.backgroundColor"
 								:advancedFields="true"
-								@update:modelValue="rule.backgroundColor = $event ?? null">
+								@update:modelValue="
+									rule.backgroundColor = $event ?? null
+								">
 								<NcButton variant="secondary">
 									<template #icon>
 										<span
 											class="color-swatch"
-											:style="{ backgroundColor: rule.backgroundColor }" />
+											:style="{
+												backgroundColor:
+													rule.backgroundColor,
+											}" />
 									</template>
 									{{ rule.backgroundColor }}
 								</NcButton>
@@ -272,14 +322,20 @@
 								max="20"
 								step="0.5"
 								:placeholder="t('Default')"
-								:error="rule.cellPadding !== null && !numberInRange(rule.cellPadding, 0, 20)"
-								:helperText="rule.cellPadding !== null && !numberInRange(rule.cellPadding, 0, 20) ? t('Invalid rule cell padding.') + ' (0–20)' : ''"
+								:error="
+									rule.cellPadding !== null
+									&& !numberInRange(rule.cellPadding, 0, 20)
+								"
+								:helperText="
+									rule.cellPadding !== null
+									&& !numberInRange(rule.cellPadding, 0, 20)
+										? t('Invalid rule cell padding.') + ' (0–20)'
+										: ''
+								"
 								@update:modelValue="setRulePadding(rule, $event)" />
 						</div>
 					</div>
-					<NcButton
-						variant="tertiary"
-						@click="addRule">
+					<NcButton variant="tertiary" @click="addRule">
 						<template #icon>
 							<AddIcon :size="20" />
 						</template>
@@ -288,9 +344,7 @@
 				</fieldset>
 			</div>
 			<template #actions>
-				<NcButton
-					:disabled="saving"
-					@click="editorOpen = false">
+				<NcButton :disabled="saving" @click="editorOpen = false">
 					{{ t('Cancel') }}
 				</NcButton>
 				<NcButton
@@ -298,12 +352,8 @@
 					:disabled="saving || !isFormValid"
 					@click="saveTemplate">
 					<template #icon>
-						<NcLoadingIcon
-							v-if="saving"
-							:size="20" />
-						<ConfirmIcon
-							v-else
-							:size="20" />
+						<NcLoadingIcon v-if="saving" :size="20" />
+						<ConfirmIcon v-else :size="20" />
 					</template>
 					{{ saving ? t('Saving…') : t('Save') }}
 				</NcButton>
@@ -313,7 +363,10 @@
 </template>
 
 <script setup lang="ts">
-import type { SetlistTemplate, SetlistTemplateApiPostTemplatePayload } from '@/api/generated/openapi/data-contracts'
+import type {
+	SetlistTemplate,
+	SetlistTemplateApiPostTemplatePayload,
+} from '@/api/generated/openapi/data-contracts'
 import type { PdfRuleDraft } from '@/utils/pdfexport/ruleEditor'
 
 import { showError } from '@nextcloud/dialogs'
@@ -331,12 +384,27 @@ import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
-import { AddIcon, ArrowDownIcon, ArrowUpIcon, ConfirmIcon, DeleteIcon, EditIcon } from '@/icons/vue-material'
+import {
+	AddIcon,
+	ArrowDownIcon,
+	ArrowUpIcon,
+	ConfirmIcon,
+	DeleteIcon,
+	EditIcon,
+} from '@/icons/vue-material'
 import { usePdfTemplatesStore } from '@/stores/pdfTemplatesStore'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
-import { COMPACT_PDF_HEADER_INFO, DEFAULT_PDF_TEMPLATE, FULL_PDF_HEADER_INFO } from '@/utils/pdfexport/defaults'
-import { newPdfRule, parsePdfTemplateRule, serializePdfRules } from '@/utils/pdfexport/ruleEditor'
+import {
+	COMPACT_PDF_HEADER_INFO,
+	DEFAULT_PDF_TEMPLATE,
+	FULL_PDF_HEADER_INFO,
+} from '@/utils/pdfexport/defaults'
+import {
+	newPdfRule,
+	parsePdfTemplateRule,
+	serializePdfRules,
+} from '@/utils/pdfexport/ruleEditor'
 
 type TemplateInput = SetlistTemplateApiPostTemplatePayload['template']
 
@@ -354,7 +422,10 @@ interface EditorForm {
 function emptyForm(): EditorForm {
 	return {
 		id: null,
-		headerInfo: { ...FULL_PDF_HEADER_INFO, entries: [...FULL_PDF_HEADER_INFO.entries] },
+		headerInfo: {
+			...FULL_PDF_HEADER_INFO,
+			entries: [...FULL_PDF_HEADER_INFO.entries],
+		},
 		name: '',
 		description: '',
 		fontSizes: { ...DEFAULT_PDF_TEMPLATE.fontSizes },
@@ -374,14 +445,22 @@ const form = ref<EditorForm>(emptyForm())
 
 const isFormValid = computed(() => {
 	const current = form.value
-	return !!current.name.trim()
-		&& Object.values(current.fontSizes).every((size) => numberInRange(size, 5, 64))
+	return (
+		!!current.name.trim()
+		&& Object.values(current.fontSizes).every((size) =>
+			numberInRange(size, 5, 64),
+		)
 		&& numberInRange(current.margin, 0, 50)
 		&& numberInRange(current.cellPadding, 0, 20)
-		&& current.rules.every((rule) => (
-			(rule.kind !== 'tags' || (!!rule.tag1.trim() && (!rule.operator || !!rule.tag2.trim())))
-			&& (rule.cellPadding === null || numberInRange(rule.cellPadding, 0, 20))
-		))
+		&& current.rules.every(
+			(rule) =>
+				(rule.kind !== 'tags'
+					|| (!!rule.tag1.trim()
+						&& (!rule.operator || !!rule.tag2.trim())))
+				&& (rule.cellPadding === null
+					|| numberInRange(rule.cellPadding, 0, 20)),
+		)
+	)
 })
 
 const ruleKindOptions = [
@@ -399,7 +478,9 @@ const ruleOperatorOptions = [
 const headerPreset = computed({
 	get(): 'full' | 'compact' | 'custom' {
 		const { layout, entries } = form.value.headerInfo
-		const matches = (preset: SetlistTemplate['headerInfo']) => layout === preset.layout && JSON.stringify(entries) === JSON.stringify(preset.entries)
+		const matches = (preset: SetlistTemplate['headerInfo']) =>
+			layout === preset.layout
+			&& JSON.stringify(entries) === JSON.stringify(preset.entries)
 
 		if (matches(FULL_PDF_HEADER_INFO)) {
 			return 'full'
@@ -413,7 +494,8 @@ const headerPreset = computed({
 		if (value === 'custom') {
 			return
 		}
-		const preset = value === 'compact' ? COMPACT_PDF_HEADER_INFO : FULL_PDF_HEADER_INFO
+		const preset =
+			value === 'compact' ? COMPACT_PDF_HEADER_INFO : FULL_PDF_HEADER_INFO
 		form.value.headerInfo = { ...preset, entries: [...preset.entries] }
 	},
 })
@@ -422,14 +504,18 @@ onMounted(async () => {
 	await tryShowError(
 		() => pdfTemplatesStore.initialize(),
 		t('Could not load shared PDF templates.'),
-		() => { loadError.value = true },
+		() => {
+			loadError.value = true
+		},
 	)
 })
 
 const headerPresetOptions = computed(() => [
 	{ value: 'full', label: t('Full') },
 	{ value: 'compact', label: t('Compact') },
-	...(headerPreset.value === 'custom' ? [{ value: 'custom', label: t('Custom') }] : []),
+	...(headerPreset.value === 'custom'
+		? [{ value: 'custom', label: t('Custom') }]
+		: []),
 ])
 
 function newTemplate(): void {
@@ -440,14 +526,19 @@ function newTemplate(): void {
 function editTemplate(template: SetlistTemplate): void {
 	let rules: PdfRuleDraft[]
 	try {
-		rules = [...template.rules].sort((a, b) => a.order - b.order).map(parsePdfTemplateRule)
+		rules = [...template.rules]
+			.sort((a, b) => a.order - b.order)
+			.map(parsePdfTemplateRule)
 	} catch {
 		showError(t('Could not read PDF template rules.'))
 		return
 	}
 	form.value = {
 		id: template.id,
-		headerInfo: { ...template.headerInfo, entries: [...template.headerInfo.entries] },
+		headerInfo: {
+			...template.headerInfo,
+			entries: [...template.headerInfo.entries],
+		},
 		name: template.name,
 		description: template.description ?? '',
 		fontSizes: { ...DEFAULT_PDF_TEMPLATE.fontSizes, ...template.fontSizes },
@@ -468,7 +559,11 @@ function addRule(): void {
 	form.value.rules.push(newPdfRule())
 }
 
-async function moveRule(index: number, delta: number, event: MouseEvent): Promise<void> {
+async function moveRule(
+	index: number,
+	delta: number,
+	event: MouseEvent,
+): Promise<void> {
 	const target = index + delta
 	if (target < 0 || target >= form.value.rules.length) {
 		return
@@ -483,7 +578,9 @@ async function moveRule(index: number, delta: number, event: MouseEvent): Promis
 		await nextTick()
 
 		const focusTarget = button.disabled
-			? ruleElement?.querySelector<HTMLButtonElement>('button[data-rule-move]:not(:disabled)')
+			? ruleElement?.querySelector<HTMLButtonElement>(
+					'button[data-rule-move]:not(:disabled)',
+				)
 			: button
 
 		focusTarget?.focus()
@@ -495,13 +592,19 @@ function toggleRuleColor(rule: PdfRuleDraft): void {
 }
 
 function setRulePadding(rule: PdfRuleDraft, value: unknown): void {
-	rule.cellPadding = value === null || value === undefined || String(value).trim() === ''
-		? null
-		: Number(value)
+	rule.cellPadding =
+		value === null || value === undefined || String(value).trim() === ''
+			? null
+			: Number(value)
 }
 
 function numberInRange(value: unknown, min: number, max: number): boolean {
-	return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+	return (
+		typeof value === 'number'
+		&& Number.isFinite(value)
+		&& value >= min
+		&& value <= max
+	)
 }
 
 /**
@@ -511,7 +614,9 @@ function numberInRange(value: unknown, min: number, max: number): boolean {
  * @param max Maximum inclusive value.
  */
 function rangeError(value: unknown, min: number, max: number): string {
-	return numberInRange(value, min, max) ? '' : `${t('Please check the font sizes and spacing values.')} (${min}–${max})`
+	return numberInRange(value, min, max)
+		? ''
+		: `${t('Please check the font sizes and spacing values.')} (${min}–${max})`
 }
 
 function makePayload(): TemplateInput {
@@ -558,7 +663,10 @@ async function removeTemplate(item: SetlistTemplate): Promise<void> {
 	try {
 		const confirmed = await spawnDialog(ConfirmationDialog, {
 			title: t('Delete'),
-			message: t('Delete template "{name}"? Setlists using it will revert to the standard template.', { name: item.name }),
+			message: t(
+				'Delete template "{name}"? Setlists using it will revert to the standard template.',
+				{ name: item.name },
+			),
 		})
 		if (!confirmed) {
 			return

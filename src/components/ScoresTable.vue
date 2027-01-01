@@ -1,5 +1,5 @@
 <template>
-	<div style="height: 100%;">
+	<div style="height: 100%">
 		<FullPageTable
 			ref="tableRef"
 			:data="scores"
@@ -36,16 +36,13 @@ import type { TableExportRef } from '@/composables/useCsvExport'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import { QuickFilterModule } from 'ag-grid-community'
-import {
-	TooltipModule,
-} from 'ag-grid-community'
+import { TooltipModule } from 'ag-grid-community'
 import { computed, markRaw, ref } from 'vue'
 import AssignScoreBookDialog from '@/components/AssignScoreBookDialog.vue'
 import ConfirmationDialog from '@/components/ConfirmationDialog.vue'
 import FullPageTable from '@/components/FullPageTable.vue'
 import RowActionButton from '@/components/RowActionButton.vue'
-import ScoreOrScoreBookTitleRenderer
-	from '@/components/ScoreOrScoreBookTitleRenderer.vue'
+import ScoreOrScoreBookTitleRenderer from '@/components/ScoreOrScoreBookTitleRenderer.vue'
 import { useBreakpoints } from '@/composables/useBreakpoints.ts'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
@@ -91,7 +88,11 @@ interface Props {
 	/**
 	 * Custom delete handler for folder collection mode
 	 */
-	onDeleteScore?: (scoreId: number, scoreBookId: number | null, viaScoreBook: boolean) => Promise<void>
+	onDeleteScore?: (
+		scoreId: number,
+		scoreBookId: number | null,
+		viaScoreBook: boolean,
+	) => Promise<void>
 	/**
 	 * Search to search for using ag-grids quick filter
 	 */
@@ -106,9 +107,11 @@ const { columnPin } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreFields = new Set<string>(configurableScoreFields
-	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field.key))
-	.map((field) => field.key))
+const unavailableScoreFields = new Set<string>(
+	configurableScoreFields
+		.filter((field) => !isScoreFieldAvailable(availableScoreFields, field.key))
+		.map((field) => field.key),
+)
 
 // Ref to access FullPageTable exposed methods
 const tableRef = ref<TableExportRef>(null)
@@ -137,7 +140,7 @@ const hasScoreBooks = computed(() => {
  * Grid context for cell renderers
  */
 const gridContext = computed(() => ({
-	hasScoreBooks: (props.folderCollectionScores && hasScoreBooks.value),
+	hasScoreBooks: props.folderCollectionScores && hasScoreBooks.value,
 }))
 
 // Score book dialog state
@@ -330,7 +333,8 @@ const columnEditHandlers: Record<string, ColumnEditHandler> = {
 function handleCellDoubleClicked(event: CellDoubleClickedEvent) {
 	// Check if the column is a score book column by headerName since field uses valueGetter
 	const headerName = event.colDef?.headerName
-	const isScoreBookColumn = headerName === t('Score Book') || headerName === t('Book Index')
+	const isScoreBookColumn =
+		headerName === t('Score Book') || headerName === t('Book Index')
 	if (isScoreBookColumn && props.editable) {
 		const score = event.data as Score
 		editingScoreId.value = score.id
@@ -345,11 +349,18 @@ function handleCellDoubleClicked(event: CellDoubleClickedEvent) {
  * @param scoreBookId - The new score book ID, or null if removed
  * @param index - The new index in the score book, or null if removed
  */
-async function handleScoreBookUpdated(scoreBookId: number | null, index: number | null) {
+async function handleScoreBookUpdated(
+	scoreBookId: number | null,
+	index: number | null,
+) {
 	const oldScoreBookId = editingScoreBookId.value
 
 	// If removing from a scorebook when viewing that scorebook's page
-	if (scoreBookId === null && props.scoreBookId && oldScoreBookId === props.scoreBookId) {
+	if (
+		scoreBookId === null
+		&& props.scoreBookId
+		&& oldScoreBookId === props.scoreBookId
+	) {
 		await handleRemoveFromScoreBook(editingScoreId.value)
 		return
 	}
@@ -358,7 +369,10 @@ async function handleScoreBookUpdated(scoreBookId: number | null, index: number 
 	if (scoreBookId === null) {
 		scoresStore.updateScoreBookAssignment(editingScoreId.value, null)
 	} else {
-		scoresStore.updateScoreBookAssignment(editingScoreId.value, { id: scoreBookId, index: index! })
+		scoresStore.updateScoreBookAssignment(editingScoreId.value, {
+			id: scoreBookId,
+			index: index!,
+		})
 	}
 }
 
@@ -371,36 +385,30 @@ async function handleRemoveFromScoreBook(scoreId: number) {
 		return
 	}
 
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: t('Remove score from book'),
-			message: t('Are you sure you want to remove this score from the book?'),
-			countdown: null,
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: t('Remove score from book'),
+		message: t('Are you sure you want to remove this score from the book?'),
+		countdown: null,
+	})
 
 	if (!result) {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			// Remove from the score book via API and update stores
-			await scoreBooksStore.removeScoreFromBook(props.scoreBookId, scoreId)
+	await tryShowError(async () => {
+		// Remove from the score book via API and update stores
+		await scoreBooksStore.removeScoreFromBook(props.scoreBookId, scoreId)
 
-			// Update the score's scoreBook assignment in scoresStore
-			scoresStore.updateScoreBookAssignment(scoreId, null)
+		// Update the score's scoreBook assignment in scoresStore
+		scoresStore.updateScoreBookAssignment(scoreId, null)
 
-			// Close sidebar if it's open for this score
-			if (scoreSidebarStore.selectedScore?.id === scoreId) {
-				scoreSidebarStore.closeSidebar()
-			}
+		// Close sidebar if it's open for this score
+		if (scoreSidebarStore.selectedScore?.id === scoreId) {
+			scoreSidebarStore.closeSidebar()
+		}
 
-			showSuccess(t('Score removed from book'))
-		},
-		t('Failed to remove score from book: '),
-	)
+		showSuccess(t('Score removed from book'))
+	}, t('Failed to remove score from book: '))
 }
 
 // Wrapper function that handles try-catch and table updates
@@ -417,21 +425,18 @@ async function handleCellValueChanged(event: CellValueChangedEvent) {
 
 	const score = event.data as Score
 
-	await tryShowError(
-		async () => {
-			const handler = columnEditHandlers[field]
-			if (handler) {
-				// Use custom handler (includes inheritable field handlers from factory)
-				await handler(id, event.newValue, event.oldValue, score)
-			} else {
-				// Use default handler for fields without custom handler
-				await scoresStore.updateScoreFieldApi(id, field, event.newValue)
-			}
+	await tryShowError(async () => {
+		const handler = columnEditHandlers[field]
+		if (handler) {
+			// Use custom handler (includes inheritable field handlers from factory)
+			await handler(id, event.newValue, event.oldValue, score)
+		} else {
+			// Use default handler for fields without custom handler
+			await scoresStore.updateScoreFieldApi(id, field, event.newValue)
+		}
 
-			showSuccess(t('Changes saved'))
-		},
-		t('Saving changes failed: '),
-	)
+		showSuccess(t('Changes saved'))
+	}, t('Saving changes failed: '))
 }
 
 // Column definitions
@@ -494,7 +499,8 @@ const columnDefs = computed<ColDef[]>(() => {
 				if (score.viaScoreBook) {
 					// Inherited score - format as "bookIndex.scoreIndex"
 					const scoreInBookIndex = score.scoreBook!.index
-					const bookIndex = props.scoreBookIndexMap?.get(getScoreBookId(score)!) ?? null
+					const bookIndex =
+						props.scoreBookIndexMap?.get(getScoreBookId(score)!) ?? null
 					if (bookIndex !== null && scoreInBookIndex !== null) {
 						return `${bookIndex}.${scoreInBookIndex}`
 					}
@@ -512,7 +518,10 @@ const columnDefs = computed<ColDef[]>(() => {
 					const str = String(value)
 					if (str.includes('.')) {
 						const parts = str.split('.')
-						return [parseFloat(parts[0]) || Infinity, parseFloat(parts[1]) || Infinity]
+						return [
+							parseFloat(parts[0]) || Infinity,
+							parseFloat(parts[1]) || Infinity,
+						]
 					}
 					return [parseFloat(str) || Infinity, 0]
 				}
@@ -544,7 +553,10 @@ const columnDefs = computed<ColDef[]>(() => {
 						if (score.viaScoreBook) {
 							const scoreBook = getScoreBook(getScoreBookId(score))
 							if (scoreBook) {
-								return t('Included in folder collection via score book »{name}«', { name: scoreBook.title })
+								return t(
+									'Included in folder collection via score book »{name}«',
+									{ name: scoreBook.title },
+								)
 							}
 						}
 						return null
@@ -569,7 +581,11 @@ const columnDefs = computed<ColDef[]>(() => {
 			editable: false,
 			valueGetter: scoreBookIndexValueGetter,
 		},
-		{ field: 'titlesShort', headerName: t('Short Titles'), valueParser: (params) => parseArrayValue(params.newValue) },
+		{
+			field: 'titlesShort',
+			headerName: t('Short Titles'),
+			valueParser: (params) => parseArrayValue(params.newValue),
+		},
 		{
 			field: 'composer',
 			headerName: t('Composer'),
@@ -600,8 +616,16 @@ const columnDefs = computed<ColDef[]>(() => {
 			valueGetter: createInheritableValueGetter('difficulty'),
 		},
 		createDurationColumn('duration', t('Duration')),
-		{ field: 'medleyContents', headerName: t('Medley Contents'), valueParser: (params) => parseArrayValue(params.newValue) },
-		{ field: 'gemaIds', headerName: t('GEMA IDs'), valueParser: (params) => parseArrayValue(params.newValue) },
+		{
+			field: 'medleyContents',
+			headerName: t('Medley Contents'),
+			valueParser: (params) => parseArrayValue(params.newValue),
+		},
+		{
+			field: 'gemaIds',
+			headerName: t('GEMA IDs'),
+			valueParser: (params) => parseArrayValue(params.newValue),
+		},
 		{
 			field: 'defects',
 			headerName: t('Defects'),
@@ -614,10 +638,16 @@ const columnDefs = computed<ColDef[]>(() => {
 			valueGetter: createInheritableValueGetter('physicalCopiesStatus'),
 		},
 		// custom valueParser to enable editing of array-type data
-		{ field: 'tags', headerName: t('Tags'), valueParser: (params) => parseArrayValue(params.newValue) },
+		{
+			field: 'tags',
+			headerName: t('Tags'),
+			valueParser: (params) => parseArrayValue(params.newValue),
+		},
 	)
 
-	return cols.filter((column) => !column.field || !unavailableScoreFields.has(column.field))
+	return cols.filter(
+		(column) => !column.field || !unavailableScoreFields.has(column.field),
+	)
 })
 
 // Expose tableRef for export functionality

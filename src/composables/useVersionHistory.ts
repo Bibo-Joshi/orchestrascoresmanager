@@ -65,11 +65,15 @@ export function useVersionHistory(type: 'score' | 'scorebook') {
 
 		// Sort versions within each group (newest first)
 		for (const group of groups.values()) {
-			group.versions.sort((a, b) => b.version.validFrom.localeCompare(a.version.validFrom))
+			group.versions.sort((a, b) =>
+				b.version.validFrom.localeCompare(a.version.validFrom),
+			)
 		}
 
 		// Convert to array and sort groups by folder collection title
-		return Array.from(groups.values()).sort((a, b) => a.folderCollection.title.localeCompare(b.folderCollection.title))
+		return Array.from(groups.values()).sort((a, b) =>
+			a.folderCollection.title.localeCompare(b.folderCollection.title),
+		)
 	})
 
 	/**
@@ -87,10 +91,14 @@ export function useVersionHistory(type: 'score' | 'scorebook') {
 
 		try {
 			if (type === 'score') {
-				const response = await apiClients.default.scoreApiGetScoreFolderCollections(id)
+				const response =
+					await apiClients.default.scoreApiGetScoreFolderCollections(id)
 				rawData.value = response.data.ocs.data || []
 			} else {
-				const response = await apiClients.default.scoreBookApiGetScoreBookFolderCollections(id)
+				const response =
+					await apiClients.default.scoreBookApiGetScoreBookFolderCollections(
+						id,
+					)
 				rawData.value = response.data.ocs.data || []
 			}
 		} catch (error) {

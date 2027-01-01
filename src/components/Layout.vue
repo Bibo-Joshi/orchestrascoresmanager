@@ -5,7 +5,9 @@
 		<NcAppContent>
 			<div class="app-content-wrapper">
 				<div class="app-content-header">
-					<h1 class="app-content-header__title" :style="{fontSize: fontSize}">
+					<h1
+						class="app-content-header__title"
+						:style="{ fontSize: fontSize }">
 						{{ displayTitle }}
 					</h1>
 					<!-- Slot for right-aligned header actions (e.g. export button) -->
@@ -59,9 +61,13 @@ const fontSize = computed(() => {
 })
 
 // Update document title when title prop changes
-watch(() => props.title, (newTitle) => {
-	document.title = generateFullTitle(newTitle)
-}, { immediate: true })
+watch(
+	() => props.title,
+	(newTitle) => {
+		document.title = generateFullTitle(newTitle)
+	},
+	{ immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>
@@ -79,7 +85,11 @@ watch(() => props.title, (newTitle) => {
 	row-gap: 4px;
 	column-gap: 16px;
 	padding-block: var(--app-navigation-padding, 4px);
-	padding-inline: calc(var(--default-clickable-area, 44px) + 2 * var(--app-navigation-padding, 4px)) var(--app-navigation-padding, 4px);
+	padding-inline: calc(
+			var(--default-clickable-area, 44px) + 2 *
+				var(--app-navigation-padding, 4px)
+		)
+		var(--app-navigation-padding, 4px);
 	border-bottom: 1px solid var(--color-border);
 	background-color: var(--color-main-background);
 	position: sticky;

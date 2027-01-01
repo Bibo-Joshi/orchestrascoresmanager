@@ -1,15 +1,24 @@
 <template>
-	<NcAppSettingsDialog v-model:open="open" :name="t('Settings')" :showNavigation="true">
+	<NcAppSettingsDialog
+		v-model:open="open"
+		:name="t('Settings')"
+		:showNavigation="true">
 		<NcAppSettingsSection id="setlists" :name="t('Setlists')">
 			<SetlistDefaultSettings />
 		</NcAppSettingsSection>
-		<NcAppSettingsSection v-if="editable" id="pdf-templates" :name="t('Setlist PDF-Export Templates')">
+		<NcAppSettingsSection
+			v-if="editable"
+			id="pdf-templates"
+			:name="t('Setlist PDF-Export Templates')">
 			<PdfTemplatesSettings />
 		</NcAppSettingsSection>
 		<NcAppSettingsSection v-if="editable" id="clefs" :name="t('Clefs')">
 			<ClefSettings />
 		</NcAppSettingsSection>
-		<NcAppSettingsSection v-if="editable" id="notation-presets" :name="t('Notation presets')">
+		<NcAppSettingsSection
+			v-if="editable"
+			id="notation-presets"
+			:name="t('Notation presets')">
 			<NotationPresetSettings />
 		</NcAppSettingsSection>
 	</NcAppSettingsDialog>

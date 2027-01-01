@@ -17,10 +17,7 @@
 			trackBy="value" />
 
 		<div class="save-button-container">
-			<NcButton
-				variant="secondary"
-				:disabled="isSaving"
-				@click="handleSave">
+			<NcButton variant="secondary" :disabled="isSaving" @click="handleSave">
 				<template #icon>
 					<NcLoadingIcon v-if="isSaving" :size="20" />
 					<ConfirmIcon v-else :size="20" />
@@ -55,17 +52,19 @@ const folderCollectionsStore = useFolderCollectionsStore()
 
 const isSaving = ref(false)
 
-const activeFolderCollectionOptions = computed((): Array<{ label: string, value: number }> => {
-	return folderCollectionsStore.folderCollectionsSorted
-		.filter((collection) => collection.activeVersionId !== null)
-		.map((collection) => ({
-			label: collection.title,
-			value: collection.id,
-		}))
-})
+const activeFolderCollectionOptions = computed(
+	(): Array<{ label: string; value: number }> => {
+		return folderCollectionsStore.folderCollectionsSorted
+			.filter((collection) => collection.activeVersionId !== null)
+			.map((collection) => ({
+				label: collection.title,
+				value: collection.id,
+			}))
+	},
+)
 
 const selectedDefaultModerationTimeString = ref<string>('')
-const selectedFolderCollection = ref<{ label: string, value: number } | null>(null)
+const selectedFolderCollection = ref<{ label: string; value: number } | null>(null)
 
 onMounted(async () => {
 	await Promise.all([
@@ -73,15 +72,19 @@ onMounted(async () => {
 		appSettingsStore.initialize(),
 	])
 
-	selectedDefaultModerationTimeString.value = appSettingsStore.defaultModerationTime !== null
-		? formatDurationHHMMSS(appSettingsStore.defaultModerationTime)
-		: ''
+	selectedDefaultModerationTimeString.value =
+		appSettingsStore.defaultModerationTime !== null
+			? formatDurationHHMMSS(appSettingsStore.defaultModerationTime)
+			: ''
 	selectedFolderCollection.value = (() => {
 		const id = appSettingsStore.defaultFolderCollectionId
 		if (id === null) {
 			return null
 		}
-		return activeFolderCollectionOptions.value.find((option) => option.value === id) ?? null
+		return (
+			activeFolderCollectionOptions.value.find((option) => option.value === id)
+			?? null
+		)
 	})()
 })
 
@@ -102,7 +105,9 @@ async function handleSave() {
 
 	try {
 		if (selectedDefaultModerationTimeString.value.trim()) {
-			defaultModerationDuration = parseDurationHHMMSS(selectedDefaultModerationTimeString.value)
+			defaultModerationDuration = parseDurationHHMMSS(
+				selectedDefaultModerationTimeString.value,
+			)
 		}
 	} catch {
 		showError(t('Invalid default moderation time format. Use (HH:)MM:SS'))
@@ -113,7 +118,9 @@ async function handleSave() {
 		isSaving.value = true
 		await appSettingsStore.updateSettingsPlaceholder(
 			defaultModerationDuration,
-			selectedFolderCollection.value ? selectedFolderCollection.value.value : null,
+			selectedFolderCollection.value
+				? selectedFolderCollection.value.value
+				: null,
 		)
 	}, t('Failed to save settings'))
 	isSaving.value = false

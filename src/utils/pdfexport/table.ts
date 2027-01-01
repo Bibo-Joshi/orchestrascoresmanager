@@ -5,7 +5,10 @@
 import type { jsPDF } from 'jspdf'
 import type { Styles } from 'jspdf-autotable'
 import type { prepareEntries } from './data.ts'
-import type { Setlist, SetlistTemplate } from '@/api/generated/openapi/data-contracts'
+import type {
+	Setlist,
+	SetlistTemplate,
+} from '@/api/generated/openapi/data-contracts'
 
 import { autoTable } from 'jspdf-autotable'
 import { createRuleMatcher } from './rules.ts'
@@ -37,15 +40,22 @@ export async function renderEntriesTable(
 	const columnStyles: Record<number, Partial<Styles>> = {}
 	doc.setFontSize(fontSizes.columnTitle)
 	headers.forEach((header, index) => {
-		columnStyles[index] = { minCellWidth: doc.getTextWidth(header) + 2 * cellPadding }
+		columnStyles[index] = {
+			minCellWidth: doc.getTextWidth(header) + 2 * cellPadding,
+		}
 	})
 
 	const rowRules: Array<PdfTemplateRule | undefined> = []
 	if (rules.length) {
 		const matchRule = createRuleMatcher(rules)
-		const setlistFacts = { ...setlist, tags: [...new Set(rows.flatMap(({ facts }) => facts.tags))] }
+		const setlistFacts = {
+			...setlist,
+			tags: [...new Set(rows.flatMap(({ facts }) => facts.tags))],
+		}
 		for (const row of rows) {
-			rowRules.push(await matchRule({ setlist: setlistFacts, setlistentry: row.facts }))
+			rowRules.push(
+				await matchRule({ setlist: setlistFacts, setlistentry: row.facts }),
+			)
 		}
 	}
 

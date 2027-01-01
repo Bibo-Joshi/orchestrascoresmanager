@@ -28,9 +28,7 @@
 					</template>
 					{{ t('Add') }}
 				</NcActionButton>
-				<NcActionButton
-					closeAfterClick
-					@click="exportCsv">
+				<NcActionButton closeAfterClick @click="exportCsv">
 					<template #icon>
 						<DownloadIcon :size="20" />
 					</template>

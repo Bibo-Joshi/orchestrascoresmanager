@@ -1,10 +1,6 @@
 <template>
 	<div :style="containerStyle">
-		<component
-			:is="icon"
-			v-if="showIcon"
-			:size="16"
-			:style="iconStyle" />
+		<component :is="icon" v-if="showIcon" :size="16" :style="iconStyle" />
 		<span :style="textStyle">{{ title }}</span>
 	</div>
 </template>

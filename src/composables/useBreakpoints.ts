@@ -36,12 +36,18 @@ export function useBreakpoints() {
 	const isMobile = computed(() => isMdOrDown.value)
 	const isTablet = computed(() => isLgOrDown.value && !isMobile.value)
 	const isDesktop = computed(() => isLgOrUp.value)
-	const screenSizeCategory = computed(() => isMobile.value ? 'mobile' : isTablet.value ? 'tablet' : 'desktop')
+	const screenSizeCategory = computed(() =>
+		isMobile.value ? 'mobile' : isTablet.value ? 'tablet' : 'desktop',
+	)
 
 	// Component helpers
-	const columnPin: ComputedRef<false | 'left'> = computed((): false | 'left' => isMobile.value ? false : 'left')
-	const buttonSize = computed(() => isDesktop.value ? 'normal' : 'small')
-	const actionsInline = computed(() => isDesktop.value ? 3 : isTablet.value ? 2 : 0)
+	const columnPin: ComputedRef<false | 'left'> = computed((): false | 'left' =>
+		isMobile.value ? false : 'left',
+	)
+	const buttonSize = computed(() => (isDesktop.value ? 'normal' : 'small'))
+	const actionsInline = computed(() =>
+		isDesktop.value ? 3 : isTablet.value ? 2 : 0,
+	)
 	function buttonText(text: string) {
 		return isMobile.value ? undefined : text
 	}

@@ -2,7 +2,13 @@
  * Prepare setlist entries, column values and summary data for PDF export.
  */
 
-import type { FolderCollection, Score, ScoreBook, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Score,
+	ScoreBook,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 import type { ScoreInfoField } from '@/utils/setlistScoreUtils'
 
 import { t } from '@/utils/l10n'
@@ -12,18 +18,18 @@ import { formatDurationHHMM, formatDurationHHMMSS } from '@/utils/timeFormatUtil
 /**
  * Identifies a column in the entries table by a stable string key.
  */
-export type PdfColumnId
-	= | 'startTime'
-		| 'endTime'
-		| 'moderation'
-		| 'duration'
-		| 'fcvIndex'
-		| 'title'
-		| 'difficulty'
-		| 'bookName'
-		| 'bookIndex'
-		| 'comment'
-		| 'gemaIds'
+export type PdfColumnId =
+	| 'startTime'
+	| 'endTime'
+	| 'moderation'
+	| 'duration'
+	| 'fcvIndex'
+	| 'title'
+	| 'difficulty'
+	| 'bookName'
+	| 'bookIndex'
+	| 'comment'
+	| 'gemaIds'
 
 /**
  * Describes a single column in the PDF entries table.
@@ -70,12 +76,21 @@ export interface PdfSetlistData {
  * @param dateTimeStr - ISO 8601 datetime string
  * @return Object with formatted date, time string, and startOfDaySecs (elapsed seconds since midnight)
  */
-export function formatDateTime(dateTimeStr: string): { date: string, time: string, startOfDaySecs: number } {
+export function formatDateTime(dateTimeStr: string): {
+	date: string
+	time: string
+	startOfDaySecs: number
+} {
 	const date = new Date(dateTimeStr)
 	// Elapsed seconds since midnight, used to compute end time and format start time
-	const startOfDaySecs = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()
+	const startOfDaySecs =
+		date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()
 	return {
-		date: date.toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' }),
+		date: date.toLocaleDateString(undefined, {
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+		}),
 		time: formatDurationHHMM(startOfDaySecs),
 		startOfDaySecs,
 	}
@@ -102,7 +117,8 @@ export function computeSummary(
 	let moderationAndBreakTimeSecs = 0
 
 	for (const entry of entries) {
-		const effectiveMod = entry.moderationDuration ?? setlist.defaultModerationDuration ?? 0
+		const effectiveMod =
+			entry.moderationDuration ?? setlist.defaultModerationDuration ?? 0
 		moderationAndBreakTimeSecs += effectiveMod
 
 		if (isBreakEntry(entry)) {
@@ -153,7 +169,14 @@ function buildDefaultColumnConfigs(
  * These are forwarded to the shared utility; all other PdfColumnId values
  * are time-based or entry-level and are handled locally.
  */
-const SCORE_INFO_FIELDS = new Set<PdfColumnId>(['title', 'difficulty', 'fcvIndex', 'bookName', 'bookIndex', 'gemaIds'])
+const SCORE_INFO_FIELDS = new Set<PdfColumnId>([
+	'title',
+	'difficulty',
+	'fcvIndex',
+	'bookName',
+	'bookIndex',
+	'gemaIds',
+])
 
 /**
  * Return the string cell value for a given column and entry.
@@ -207,7 +230,9 @@ function getEntryCellValue(
 		case 'moderation':
 			return effectiveMod > 0 ? formatDurationHHMMSS(effectiveMod) : '-'
 		case 'duration':
-			return effectiveDuration > 0 ? formatDurationHHMMSS(effectiveDuration) : '-'
+			return effectiveDuration > 0
+				? formatDurationHHMMSS(effectiveDuration)
+				: '-'
 		case 'comment':
 			return entry.comment ?? ''
 		default:
@@ -216,22 +241,51 @@ function getEntryCellValue(
 }
 
 export function prepareEntries(data: PdfSetlistData) {
-	const { setlist, entries, folderCollection, getScoreById, getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap } = data
-	const columns = data.columnConfigs ?? buildDefaultColumnConfigs(
-		setlist.folderCollectionVersionId !== null,
-		folderCollection?.collectionType === 'indexed',
-	)
-	let cumulativeTime = setlist.startDateTime ? formatDateTime(setlist.startDateTime).startOfDaySecs : 0
+	const {
+		setlist,
+		entries,
+		folderCollection,
+		getScoreById,
+		getScoreBookById,
+		fcvScoresMap,
+		fcvScoreBookIndicesMap,
+	} = data
+	const columns =
+		data.columnConfigs
+		?? buildDefaultColumnConfigs(
+			setlist.folderCollectionVersionId !== null,
+			folderCollection?.collectionType === 'indexed',
+		)
+	let cumulativeTime = setlist.startDateTime
+		? formatDateTime(setlist.startDateTime).startOfDaySecs
+		: 0
 	const rows = entries.map((entry) => {
-		const score = entry.scoreId === null ? undefined : getScoreById(entry.scoreId)
+		const score =
+			entry.scoreId === null ? undefined : getScoreById(entry.scoreId)
 		const duration = entry.breakDuration ?? score?.duration ?? 0
-		const moderation = entry.moderationDuration ?? setlist.defaultModerationDuration ?? 0
+		const moderation =
+			entry.moderationDuration ?? setlist.defaultModerationDuration ?? 0
 		const startTime = cumulativeTime
 		cumulativeTime += duration + moderation
 		return {
-			cells: columns.map(({ id }) => getEntryCellValue(id, entry, startTime, duration, moderation, score, getScoreBookById, fcvScoresMap, fcvScoreBookIndicesMap)),
+			cells: columns.map(({ id }) =>
+				getEntryCellValue(
+					id,
+					entry,
+					startTime,
+					duration,
+					moderation,
+					score,
+					getScoreBookById,
+					fcvScoresMap,
+					fcvScoreBookIndicesMap,
+				),
+			),
 			isBreak: isBreakEntry(entry),
-			facts: { ...entry, tags: (score?.tags ?? []).map((tag) => tag.trim().toLowerCase()) },
+			facts: {
+				...entry,
+				tags: (score?.tags ?? []).map((tag) => tag.trim().toLowerCase()),
+			},
 		}
 	})
 	return { columns, rows }

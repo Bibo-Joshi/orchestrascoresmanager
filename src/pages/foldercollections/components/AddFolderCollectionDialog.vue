@@ -54,7 +54,9 @@ const inputDescription = ref('')
 const inputCollectionType = ref<CollectionTypeOption | null>(null)
 
 const isNameValid = computed(() => inputTitle.value.trim().length > 0)
-const isFormValid = computed(() => isNameValid.value && inputCollectionType.value !== null)
+const isFormValid = computed(
+	() => isNameValid.value && inputCollectionType.value !== null,
+)
 
 const collectionTypeOptions: CollectionTypeOption[] = [
 	{ label: t('Alphabetical'), value: 'alphabetical' },
@@ -78,18 +80,15 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			await folderCollectionsStore.createFolderCollection(
-				title,
-				inputCollectionType.value.value,
-				inputDescription.value.trim() || null,
-			)
-			showSuccess(t('Folder collection created'))
-			showCreateDialog.value = false
-			resetForm()
-		},
-		t('Creating folder collection failed: '),
-	)
+	await tryShowError(async () => {
+		await folderCollectionsStore.createFolderCollection(
+			title,
+			inputCollectionType.value.value,
+			inputDescription.value.trim() || null,
+		)
+		showSuccess(t('Folder collection created'))
+		showCreateDialog.value = false
+		resetForm()
+	}, t('Creating folder collection failed: '))
 }
 </script>

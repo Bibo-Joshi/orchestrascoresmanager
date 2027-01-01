@@ -1,5 +1,5 @@
 <template>
-	<div style="height: 100%;">
+	<div style="height: 100%">
 		<FullPageTable
 			ref="tableRef"
 			:data="tableData"
@@ -14,17 +14,24 @@
 </template>
 
 <script setup lang="ts">
-import type { CellValueChangedEvent, ColDef, GridApi, RowDragEndEvent } from 'ag-grid-community'
-import type { FolderCollection, Score, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	CellValueChangedEvent,
+	ColDef,
+	GridApi,
+	RowDragEndEvent,
+} from 'ag-grid-community'
+import type {
+	FolderCollection,
+	Score,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 import type { TableExportRef } from '@/composables/useCsvExport'
 import type { PdfColumnConfig, PdfColumnId } from '@/utils/pdfexport'
 import type { ScoreInfoField } from '@/utils/setlistScoreUtils'
 
 import { showError } from '@nextcloud/dialogs'
-import {
-	ClientSideRowModelModule,
-	RowDragModule,
-} from 'ag-grid-community'
+import { ClientSideRowModelModule, RowDragModule } from 'ag-grid-community'
 import { computed, markRaw, ref } from 'vue'
 import RowActionButton from './RowActionButton.vue'
 import FullPageTable from '@/components/FullPageTable.vue'
@@ -45,10 +52,7 @@ import { parseDurationHHMMSS } from '@/utils/timeFormatUtils'
 
 const props = defineProps<Props>()
 
-const gridModules = [
-	ClientSideRowModelModule,
-	RowDragModule,
-]
+const gridModules = [ClientSideRowModelModule, RowDragModule]
 
 interface Props {
 	setlist: Setlist
@@ -77,11 +81,16 @@ const { columnPin, isMobile } = useBreakpoints()
 
 const availableScoreFields = loadScoreFieldAvailability()
 
-const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as const)
-	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
+const unavailableScoreColumns = new Set<string>(
+	(['difficulty', 'gemaIds'] as const).filter(
+		(field) => !isScoreFieldAvailable(availableScoreFields, field),
+	),
+)
 
 // Ref to access FullPageTable exposed methods
-type SetlistTableRef = NonNullable<TableExportRef> & { getGridApi?: () => GridApi | null }
+type SetlistTableRef = NonNullable<TableExportRef> & {
+	getGridApi?: () => GridApi | null
+}
 const tableRef = ref<SetlistTableRef | null>(null)
 
 /**
@@ -113,7 +122,11 @@ const setlistStartTimeSeconds = computed<number>(() => {
 	if (props.setlist.startDateTime) {
 		const startDate = new Date(props.setlist.startDateTime)
 		// Calculate seconds from start of day
-		return startDate.getHours() * 3600 + startDate.getMinutes() * 60 + startDate.getSeconds()
+		return (
+			startDate.getHours() * 3600
+			+ startDate.getMinutes() * 60
+			+ startDate.getSeconds()
+		)
 	}
 	return 0
 })
@@ -131,7 +144,8 @@ const cumulativeTimes = computed<number[]>(() => {
 
 	props.entries.forEach((entry) => {
 		times.push(cumulativeTime)
-		const modDuration = entry.moderationDuration ?? props.setlist.defaultModerationDuration ?? 0
+		const modDuration =
+			entry.moderationDuration ?? props.setlist.defaultModerationDuration ?? 0
 		const score = getScoreForEntry(entry)
 		const duration = entry.breakDuration ?? score?.duration ?? 0
 		cumulativeTime += modDuration + duration
@@ -147,12 +161,15 @@ const cumulativeTimes = computed<number[]>(() => {
  * Table data with computed start/end times
  */
 const tableData = computed<TableEntry[]>(() => {
-	const setlistEndTime = props.setlist.duration ? props.setlist.duration + setlistStartTimeSeconds.value : null
+	const setlistEndTime = props.setlist.duration
+		? props.setlist.duration + setlistStartTimeSeconds.value
+		: null
 
 	return props.entries.map((entry, index) => {
 		const startTime = cumulativeTimes.value[index]
 		const endTime = cumulativeTimes.value[index + 1]
-		const modDuration = entry.moderationDuration ?? props.setlist.defaultModerationDuration ?? 0
+		const modDuration =
+			entry.moderationDuration ?? props.setlist.defaultModerationDuration ?? 0
 
 		const score = getScoreForEntry(entry)
 		const duration = entry.breakDuration ?? score?.duration ?? 0
@@ -172,7 +189,9 @@ const tableData = computed<TableEntry[]>(() => {
  * indicator if any of the pieces in the setlist has a comment
  */
 const hasAnyComment = computed<boolean>(() => {
-	return props.entries.some((entry) => entry.comment && entry.comment.trim() !== '')
+	return props.entries.some(
+		(entry) => entry.comment && entry.comment.trim() !== '',
+	)
 })
 
 /**
@@ -241,7 +260,7 @@ async function handleRowDragEnd(event: RowDragEndEvent): Promise<void> {
 
 	// Build updates for entries that need reordering
 	// Only update entries whose positions have changed
-	const updates: Array<{ id: number, index: number }> = []
+	const updates: Array<{ id: number; index: number }> = []
 
 	allNodes.forEach((entry, newIndex) => {
 		// New index should be the position in the list (0-based, but we'll use entry indices)
@@ -286,7 +305,9 @@ const columnEditHandlers: Record<string, ColumnEditHandler> = {
 			showError(t('Invalid duration format. Use (HH:)MM:SS'))
 			return
 		}
-		await setlistEntriesStore.updateEntry(id, { moderationDuration: parsedDuration })
+		await setlistEntriesStore.updateEntry(id, {
+			moderationDuration: parsedDuration,
+		})
 	},
 	breakDuration: async (id, newValue) => {
 		let parsedDuration: number | null
@@ -380,18 +401,31 @@ const columnDefs = computed<ColDef[]>(() => {
 			hide: fullModeColumnIsHidden.value,
 		},
 		{
-			...createDurationColumn('moderationDuration', t('Moderation'), props.editable),
+			...createDurationColumn(
+				'moderationDuration',
+				t('Moderation'),
+				props.editable,
+			),
 			colId: 'moderation' satisfies PdfColumnId,
 			// Show effective value (entry value or default)
 			valueGetter: (params) => {
 				const entry = params.data as TableEntry
-				return entry?.moderationDuration ?? props.setlist.defaultModerationDuration ?? null
+				return (
+					entry?.moderationDuration
+					?? props.setlist.defaultModerationDuration
+					?? null
+				)
 			},
 			editable: props.editable,
 			hide: fullModeColumnIsHidden.value,
 		},
 		{
-			...createDurationColumn('breakDuration', t('Duration'), props.editable, false),
+			...createDurationColumn(
+				'breakDuration',
+				t('Duration'),
+				props.editable,
+				false,
+			),
 			colId: 'duration' satisfies PdfColumnId,
 			// Show effective duration (break duration for breaks, score duration for scores)
 			valueGetter: (params) => {
@@ -461,7 +495,8 @@ const columnDefs = computed<ColDef[]>(() => {
 		colId: 'comment' satisfies PdfColumnId,
 		headerName: t('Comment'),
 		editable: props.editable,
-		hide: fullModeColumnIsHidden.value && !props.editable && !hasAnyComment.value,
+		hide:
+			fullModeColumnIsHidden.value && !props.editable && !hasAnyComment.value,
 	})
 
 	// gema ids
@@ -473,7 +508,9 @@ const columnDefs = computed<ColDef[]>(() => {
 		hide: fullModeColumnIsHidden.value,
 	})
 
-	return cols.filter((column) => !column.colId || !unavailableScoreColumns.has(column.colId))
+	return cols.filter(
+		(column) => !column.colId || !unavailableScoreColumns.has(column.colId),
+	)
 })
 
 /**

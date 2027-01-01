@@ -15,7 +15,7 @@ export const configurableScoreFields = [
 	{ key: 'physicalCopiesStatus', label: t('Physical Copies') },
 ] as const
 
-export type ConfigurableScoreField = typeof configurableScoreFields[number]['key']
+export type ConfigurableScoreField = (typeof configurableScoreFields)[number]['key']
 
 export type ScoreFieldAvailability = Partial<Record<ConfigurableScoreField, boolean>>
 

@@ -25,7 +25,9 @@ export function formatDateStr(dateStr: string): string {
  */
 export function formatDateTimeStr(dateTimeStr: string): string {
 	const date = new Date(dateTimeStr)
-	return toValue(useFormatTime(date, { format: { dateStyle: 'medium', timeStyle: 'short' } }))
+	return toValue(
+		useFormatTime(date, { format: { dateStyle: 'medium', timeStyle: 'short' } }),
+	)
 }
 
 /**
@@ -52,7 +54,9 @@ interface CollapsedVersionEntry {
  * @param version - The collapsed Version
  * @return Formatted date range string
  */
-export function formatCollapsedVersionDateRange(version: CollapsedVersionEntry): string {
+export function formatCollapsedVersionDateRange(
+	version: CollapsedVersionEntry,
+): string {
 	if (version.lastVersion.validTo === null) {
 		return `${formatDateStr(version.firstVersion.validFrom)} - ${t('Present')}`
 	}

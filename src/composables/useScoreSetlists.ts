@@ -36,7 +36,8 @@ export function useScoreSetlists() {
 		isLoading.value = true
 
 		try {
-			const response = await apiClients.default.scoreApiGetScoreSetlists(scoreId)
+			const response =
+				await apiClients.default.scoreApiGetScoreSetlists(scoreId)
 			if (token !== requestToken) {
 				return
 			}
@@ -72,7 +73,10 @@ export function useScoreSetlists() {
 		isLoadedMore.value = false
 
 		try {
-			const response = await apiClients.default.scoreApiGetScoreSetlists(scoreId, { cursor })
+			const response = await apiClients.default.scoreApiGetScoreSetlists(
+				scoreId,
+				{ cursor },
+			)
 			if (token !== requestToken) {
 				return
 			}

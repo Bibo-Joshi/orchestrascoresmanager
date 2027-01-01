@@ -3,7 +3,11 @@
  */
 
 import type { TopLevelCondition } from 'json-rules-engine'
-import type { Setlist, SetlistEntry, SetlistTemplate } from '@/api/generated/openapi/data-contracts'
+import type {
+	Setlist,
+	SetlistEntry,
+	SetlistTemplate,
+} from '@/api/generated/openapi/data-contracts'
 
 import { Engine } from 'json-rules-engine'
 
@@ -21,10 +25,12 @@ interface RuleFacts {
 export function createRuleMatcher(rules: PdfTemplateRule[]) {
 	const compiled = rules.map((rule) => ({
 		rule,
-		engine: new Engine([{
-			conditions: rule.expression as unknown as TopLevelCondition,
-			event: { type: 'format-row' },
-		}]),
+		engine: new Engine([
+			{
+				conditions: rule.expression as unknown as TopLevelCondition,
+				event: { type: 'format-row' },
+			},
+		]),
 	}))
 
 	return async (facts: RuleFacts): Promise<PdfTemplateRule | undefined> => {

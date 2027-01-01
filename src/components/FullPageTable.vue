@@ -1,5 +1,8 @@
 <template>
-	<div ref="tableContainer" class="full-page-table ag-theme-mode" :data-ag-theme-mode="themeMode">
+	<div
+		ref="tableContainer"
+		class="full-page-table ag-theme-mode"
+		:data-ag-theme-mode="themeMode">
 		<AgGridVue
 			:modules="resolvedModules"
 			:rowData="props.data"
@@ -26,7 +29,11 @@ import { nextcloudTheme } from '../utils/agGridTheme.ts'
 import { useBreakpoints } from '@/composables/useBreakpoints'
 
 const props = defineProps<Props>()
-const emit = defineEmits(['cellValueChanged', 'cellDoubleClicked', 'rowDragEnd'] as const)
+const emit = defineEmits([
+	'cellValueChanged',
+	'cellDoubleClicked',
+	'rowDragEnd',
+] as const)
 const themeMode = ref<string>(isDarkTheme ? 'dark' : 'light')
 const { isMobile } = useBreakpoints()
 
@@ -155,19 +162,30 @@ function getGridApi(): GridApi | null {
 defineExpose({ exportAsCsv, getGridApi })
 
 // Watch for data changes and update grid
-watch(() => props.data, () => {
-	// Grid will automatically update when rowData changes
-}, { deep: true })
+watch(
+	() => props.data,
+	() => {
+		// Grid will automatically update when rowData changes
+	},
+	{ deep: true },
+)
 
 // Watch for column definition changes
-watch(() => props.columnDefs, () => {
-	// Grid will automatically update when columnDefs changes
-}, { deep: true })
+watch(
+	() => props.columnDefs,
+	() => {
+		// Grid will automatically update when columnDefs changes
+	},
+	{ deep: true },
+)
 
 // Watch for text search changes
-watch(() => props.searchText, () => {
-	gridApi.value?.setGridOption('quickFilterText', props.searchText)
-})
+watch(
+	() => props.searchText,
+	() => {
+		gridApi.value?.setGridOption('quickFilterText', props.searchText)
+	},
+)
 
 const defaultModules: Module[] = [AllCommunityModule, LocaleModule]
 

@@ -22,7 +22,10 @@
 				<div class="comment-actions">
 					<p class="markdown-hint">
 						{{ t('GitHub flavored markdown is supported.') }}
-						<a href="https://github.github.com/gfm/" target="_blank" rel="noopener noreferrer">
+						<a
+							href="https://github.github.com/gfm/"
+							target="_blank"
+							rel="noopener noreferrer">
 							{{ t('Learn more') }}
 							<OpenExternalIcon :size="12" />
 						</a>
@@ -89,7 +92,9 @@ async function fetchComments() {
 	loading.value = true
 	loadError.value = false
 	try {
-		const response = await apiClients.default.scoreApiGetScoreComments(props.scoreId)
+		const response = await apiClients.default.scoreApiGetScoreComments(
+			props.scoreId,
+		)
 		comments.value = response.data.ocs.data
 	} catch (error) {
 		console.error('Failed to fetch comments:', error)
@@ -113,25 +118,22 @@ async function submitComment() {
 
 	submitting.value = true
 
-	await tryShowError(
-		async () => {
-			const response = await apiClients.default.scoreApiPostScoreComment(
-				String(props.scoreId),
-				{
-					content: newCommentContent.value.trim(),
-					userId: currentUser.uid,
-					creationDate: Date.now(),
-				},
-			)
+	await tryShowError(async () => {
+		const response = await apiClients.default.scoreApiPostScoreComment(
+			String(props.scoreId),
+			{
+				content: newCommentContent.value.trim(),
+				userId: currentUser.uid,
+				creationDate: Date.now(),
+			},
+		)
 
-			// Add the new comment to the list at first position
-			comments.value.unshift(response.data.ocs.data)
+		// Add the new comment to the list at first position
+		comments.value.unshift(response.data.ocs.data)
 
-			// Clear the input
-			newCommentContent.value = ''
-		},
-		t('Failed to submit comment: '),
-	)
+		// Clear the input
+		newCommentContent.value = ''
+	}, t('Failed to submit comment: '))
 
 	submitting.value = false
 }
@@ -141,11 +143,15 @@ function handleCommentDeleted(commentId: number) {
 }
 
 // Watch for scoreId changes and fetch comments
-watch(() => props.scoreId, () => {
-	// Clear the input when switching to a different score
-	newCommentContent.value = ''
-	fetchComments()
-}, { immediate: true })
+watch(
+	() => props.scoreId,
+	() => {
+		// Clear the input when switching to a different score
+		newCommentContent.value = ''
+		fetchComments()
+	},
+	{ immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>

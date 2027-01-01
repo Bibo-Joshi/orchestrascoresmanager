@@ -5,7 +5,9 @@
 				:loading="folderCollectionsStore.isLoading"
 				:isEmpty="folderCollections.length === 0"
 				:emptyText="t('No folder collections yet')"
-				:emptyDescription="t('Create your first folder collection to organize your scores')">
+				:emptyDescription="
+					t('Create your first folder collection to organize your scores')
+				">
 				<template #emptyIcon>
 					<FolderCollectionIcon :size="64" />
 				</template>
@@ -15,7 +17,11 @@
 						:key="fc.id"
 						:name="fc.title"
 						:counterNumber="fc.scoreCount || 0"
-						:details="fc.collectionType === 'indexed' ? t('Indexed') : t('Alphabetical')"
+						:details="
+							fc.collectionType === 'indexed'
+								? t('Indexed')
+								: t('Alphabetical')
+						"
 						:to="{ name: 'foldercollection', params: { id: fc.id } }"
 						:bold="false">
 						<template #subname>
@@ -86,13 +92,12 @@ onMounted(() => {
 })
 
 async function handleDeleteClick(fc: FolderCollection) {
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: t('Delete Folder Collection'),
-			message: t('Are you sure you want to delete this folder collection? This action cannot be undone.'),
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: t('Delete Folder Collection'),
+		message: t(
+			'Are you sure you want to delete this folder collection? This action cannot be undone.',
+		),
+	})
 
 	if (result) {
 		await tryShowError(

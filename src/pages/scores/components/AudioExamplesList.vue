@@ -18,9 +18,7 @@
 					:error="newUrl.trim() !== '' && !isUrlValid"
 					:helperText="urlHelperText"
 					type="url" />
-				<NcTextField
-					v-model="newComment"
-					:label="t('Comment (optional)')" />
+				<NcTextField v-model="newComment" :label="t('Comment (optional)')" />
 				<div class="new-audio-actions">
 					<NcButton
 						:disabled="submitting || !isUrlValid"
@@ -55,7 +53,11 @@ import AudioExampleItem from './AudioExampleItem.vue'
 import ContentStateWrapper from '@/components/ContentStateWrapper.vue'
 import { AudioIcon, ConfirmIcon } from '@/icons/vue-material'
 import { useScoreAudiosStore } from '@/stores/scoreAudiosStore'
-import { getAudioProvider, isValidHttpUrl, parseAudioUrl } from '@/utils/audioProviders'
+import {
+	getAudioProvider,
+	isValidHttpUrl,
+	parseAudioUrl,
+} from '@/utils/audioProviders'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n.ts'
 
@@ -77,7 +79,9 @@ const urlHelperText = computed(() => {
 		return t('Please enter a valid http(s) URL')
 	}
 	const provider = getAudioProvider(detectedSource.value?.provider ?? null)
-	return provider !== null ? t('Detected provider: {provider}', { provider: provider.name }) : ''
+	return provider !== null
+		? t('Detected provider: {provider}', { provider: provider.name })
+		: ''
 })
 
 async function submitAudio() {
@@ -88,30 +92,29 @@ async function submitAudio() {
 	submitting.value = true
 	const source = detectedSource.value
 	const comment = newComment.value.trim() || null
-	await tryShowError(
-		async () => {
-			await scoreAudiosStore.createAudio(
-				props.scoreId,
-				{
-					audioExample: source !== null
-						? { provider: source.provider, providerId: source.providerId }
-						: { link: newUrl.value.trim() },
-					comment,
-				},
-			)
-			newUrl.value = ''
-			newComment.value = ''
-		},
-		t('Failed to add audio example: '),
-	)
+	await tryShowError(async () => {
+		await scoreAudiosStore.createAudio(props.scoreId, {
+			audioExample:
+				source !== null
+					? { provider: source.provider, providerId: source.providerId }
+					: { link: newUrl.value.trim() },
+			comment,
+		})
+		newUrl.value = ''
+		newComment.value = ''
+	}, t('Failed to add audio example: '))
 	submitting.value = false
 }
 
-watch(() => props.scoreId, (scoreId) => {
-	newUrl.value = ''
-	newComment.value = ''
-	scoreAudiosStore.loadForScore(scoreId)
-}, { immediate: true })
+watch(
+	() => props.scoreId,
+	(scoreId) => {
+		newUrl.value = ''
+		newComment.value = ''
+		scoreAudiosStore.loadForScore(scoreId)
+	},
+	{ immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>

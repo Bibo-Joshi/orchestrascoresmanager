@@ -16,7 +16,8 @@ export const useAppSettingsStore = defineStore('appSettings', () => {
 	async function fetchSettingsPlaceholder() {
 		isLoading.value = true
 		try {
-			const response = await apiClients.default.userSettingsGetSetlistSettings()
+			const response =
+				await apiClients.default.userSettingsGetSetlistSettings()
 			const payload = response.data.ocs.data
 			defaultModerationTime.value = payload.defaultModerationTime
 			defaultFolderCollectionId.value = payload.defaultFolderCollectionId
@@ -30,7 +31,10 @@ export const useAppSettingsStore = defineStore('appSettings', () => {
 	 * @param moderationTime - New default moderation time in minutes, or null to unset.
 	 * @param folderCollectionId - New default folder collection ID, or null to unset.
 	 */
-	async function updateSettingsPlaceholder(moderationTime: number | null, folderCollectionId: number | null) {
+	async function updateSettingsPlaceholder(
+		moderationTime: number | null,
+		folderCollectionId: number | null,
+	) {
 		await apiClients.default.userSettingsPutSetlistSettings({
 			defaultModerationTime: moderationTime,
 			defaultFolderCollectionId: folderCollectionId,

@@ -29,7 +29,11 @@ export const useSetlistsStore = defineStore('setlists', () => {
 
 		try {
 			// Try to load from initial state first
-			const initialData = loadState<Setlist[] | null>('orchestrascoresmanager', 'setlists', null)
+			const initialData = loadState<Setlist[] | null>(
+				'orchestrascoresmanager',
+				'setlists',
+				null,
+			)
 			if (initialData && initialData.length > 0) {
 				setlists.value = initialData
 				isLoaded.value = true
@@ -37,7 +41,9 @@ export const useSetlistsStore = defineStore('setlists', () => {
 			}
 
 			// Fallback to API if initial state is missing or empty
-			const response = await apiClients.default.setlistApiGetSetlists({ filter: 'all' })
+			const response = await apiClients.default.setlistApiGetSetlists({
+				filter: 'all',
+			})
 			setlists.value = response.data.ocs.data || []
 			isLoaded.value = true
 		} catch (error) {
@@ -89,7 +95,8 @@ export const useSetlistsStore = defineStore('setlists', () => {
 				return 1
 			}
 
-			const dateDifference = Date.parse(b.startDateTime ?? '') - Date.parse(a.startDateTime ?? '')
+			const dateDifference =
+				Date.parse(b.startDateTime ?? '') - Date.parse(a.startDateTime ?? '')
 			return dateDifference || b.id - a.id
 		})
 	}
@@ -99,7 +106,11 @@ export const useSetlistsStore = defineStore('setlists', () => {
 	 */
 	const drafts = computed(() => {
 		const now = Date.now()
-		return sortSetlists(setlists.value.filter((setlist) => setlist.isDraft && !isPast(setlist, now)))
+		return sortSetlists(
+			setlists.value.filter(
+				(setlist) => setlist.isDraft && !isPast(setlist, now),
+			),
+		)
 	})
 
 	/**
@@ -107,17 +118,21 @@ export const useSetlistsStore = defineStore('setlists', () => {
 	 */
 	const futureSetlists = computed(() => {
 		const now = Date.now()
-		return sortSetlists(setlists.value.filter((setlist) => {
-			const endTime = getEndTime(setlist)
-			return endTime !== null && endTime > now
-		}))
+		return sortSetlists(
+			setlists.value.filter((setlist) => {
+				const endTime = getEndTime(setlist)
+				return endTime !== null && endTime > now
+			}),
+		)
 	})
 
 	/**
 	 * Get setlists without a start date
 	 */
 	const unscheduledSetlists = computed(() => {
-		const unscheduled = setlists.value.filter((setlist) => !setlist.startDateTime)
+		const unscheduled = setlists.value.filter(
+			(setlist) => !setlist.startDateTime,
+		)
 		return sortSetlists(unscheduled)
 	})
 
@@ -128,7 +143,9 @@ export const useSetlistsStore = defineStore('setlists', () => {
 		const now = Date.now()
 		return sortSetlists(setlists.value.filter((setlist) => isPast(setlist, now)))
 	})
-	const hasPastDrafts = computed(() => pastSetlists.value.some((setlist) => setlist.isDraft))
+	const hasPastDrafts = computed(() =>
+		pastSetlists.value.some((setlist) => setlist.isDraft),
+	)
 
 	/**
 	 * Get a specific setlist by ID
@@ -178,7 +195,9 @@ export const useSetlistsStore = defineStore('setlists', () => {
 	 * @throws { Error } if API call fails
 	 */
 	async function cloneSetlist(id: number, title: string): Promise<Setlist> {
-		const response = await apiClients.default.setlistApiPostCloneSetlist(id, { title })
+		const response = await apiClients.default.setlistApiPostCloneSetlist(id, {
+			title,
+		})
 		const created = response.data.ocs.data as Setlist
 		setlists.value.unshift(created)
 		return created

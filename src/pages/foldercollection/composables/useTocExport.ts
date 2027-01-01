@@ -1,5 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { FolderCollection, FolderCollectionVersion } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	FolderCollectionVersion,
+} from '@/api/generated/openapi/data-contracts'
 import type { CollectionEntry } from '@/utils/fcv-xlsx-exporter'
 
 import { toValue } from 'vue'
@@ -29,16 +32,13 @@ export function useTocExport(source: TocExportSource) {
 		if (!folderCollection || !version) {
 			return
 		}
-		await tryShowError(
-			async () => {
-				await exportFolderCollectionToXlsx(
-					folderCollection,
-					version,
-					toValue(source.entries),
-				)
-			},
-			t('Export failed: '),
-		)
+		await tryShowError(async () => {
+			await exportFolderCollectionToXlsx(
+				folderCollection,
+				version,
+				toValue(source.entries),
+			)
+		}, t('Export failed: '))
 	}
 
 	return { exportToc }

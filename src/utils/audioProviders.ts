@@ -1,9 +1,15 @@
 import type { Component } from 'vue'
 import type { ScoreAudio } from '@/api/generated/openapi/data-contracts'
 
-import { AppleMusicIcon, AudioIcon, SpotifyIcon, YoutubeIcon } from '@/icons/vue-material'
+import {
+	AppleMusicIcon,
+	AudioIcon,
+	SpotifyIcon,
+	YoutubeIcon,
+} from '@/icons/vue-material'
 
-export type AudioProviderId = 'youtube' | 'spotify' | 'apple-music' | 'deezer' | 'amazon-music'
+export type AudioProviderId =
+	'youtube' | 'spotify' | 'apple-music' | 'deezer' | 'amazon-music'
 
 export interface ParsedAudioSource {
 	provider: AudioProviderId
@@ -38,7 +44,9 @@ function pathSegments(url: URL): string[] {
  * @param pattern - Pattern matching the locale segment
  */
 function dropLocale(segments: string[], pattern: RegExp): string[] {
-	return segments.length > 0 && pattern.test(segments[0]) ? segments.slice(1) : segments
+	return segments.length > 0 && pattern.test(segments[0])
+		? segments.slice(1)
+		: segments
 }
 
 /**
@@ -76,8 +84,16 @@ const PROVIDERS: AudioProviderConfig[] = [
 			if (url.hostname !== 'open.spotify.com') {
 				return null
 			}
-			const [type, id] = dropLocale(pathSegments(url), /^intl-[a-z]{2}(-[A-Za-z]+)?$/)
-			if (['track', 'album', 'playlist', 'episode', 'show', 'artist'].includes(type) && /^[A-Za-z0-9]{22}$/.test(id ?? '')) {
+			const [type, id] = dropLocale(
+				pathSegments(url),
+				/^intl-[a-z]{2}(-[A-Za-z]+)?$/,
+			)
+			if (
+				['track', 'album', 'playlist', 'episode', 'show', 'artist'].includes(
+					type,
+				)
+				&& /^[A-Za-z0-9]{22}$/.test(id ?? '')
+			) {
 				return `${type}/${id}`
 			}
 			return null
@@ -93,14 +109,21 @@ const PROVIDERS: AudioProviderConfig[] = [
 				return null
 			}
 			const segments = pathSegments(url)
-			if (!/^[a-z]{2}$/.test(segments[0] ?? '') || !['album', 'playlist', 'song', 'artist', 'music-video'].includes(segments[1])) {
+			if (
+				!/^[a-z]{2}$/.test(segments[0] ?? '')
+				|| !['album', 'playlist', 'song', 'artist', 'music-video'].includes(
+					segments[1],
+				)
+			) {
 				return null
 			}
 			if (segments.length < 3 || segments.length > 4) {
 				return null
 			}
 			const track = url.searchParams.get('i')
-			const id = segments.join('/') + (track !== null && /^[0-9]+$/.test(track) ? `?i=${track}` : '')
+			const id =
+				segments.join('/')
+				+ (track !== null && /^[0-9]+$/.test(track) ? `?i=${track}` : '')
 			return /^[A-Za-z0-9_\-.~/?=&%]+$/.test(id) ? id : null
 		},
 	},
@@ -108,18 +131,31 @@ const PROVIDERS: AudioProviderConfig[] = [
 		id: 'deezer',
 		name: 'Deezer',
 		icon: AudioIcon,
-		buildUrl: (id) => id.startsWith('s/') ? `https://link.deezer.com/${id}` : `https://www.deezer.com/${id}`,
+		buildUrl: (id) =>
+			id.startsWith('s/')
+				? `https://link.deezer.com/${id}`
+				: `https://www.deezer.com/${id}`,
 		extractId: (url) => {
 			if (url.hostname === 'link.deezer.com') {
 				// Short share links cannot be resolved to a content ID without network access, so they are kept as-is
 				const [type, id] = pathSegments(url)
-				return type === 's' && /^[A-Za-z0-9]+$/.test(id ?? '') ? `s/${id}` : null
+				return type === 's' && /^[A-Za-z0-9]+$/.test(id ?? '')
+					? `s/${id}`
+					: null
 			}
 			if (url.hostname !== 'www.deezer.com' && url.hostname !== 'deezer.com') {
 				return null
 			}
-			const [type, id] = dropLocale(pathSegments(url), /^[a-z]{2}(-[a-z]{2})?$/)
-			if (['track', 'album', 'playlist', 'artist', 'episode', 'show'].includes(type) && /^[0-9]+$/.test(id ?? '')) {
+			const [type, id] = dropLocale(
+				pathSegments(url),
+				/^[a-z]{2}(-[a-z]{2})?$/,
+			)
+			if (
+				['track', 'album', 'playlist', 'artist', 'episode', 'show'].includes(
+					type,
+				)
+				&& /^[0-9]+$/.test(id ?? '')
+			) {
 				return `${type}/${id}`
 			}
 			return null
@@ -135,7 +171,10 @@ const PROVIDERS: AudioProviderConfig[] = [
 				return null
 			}
 			const [type, id] = pathSegments(url)
-			if (['albums', 'tracks', 'playlists', 'artists'].includes(type) && /^[A-Za-z0-9]+$/.test(id ?? '')) {
+			if (
+				['albums', 'tracks', 'playlists', 'artists'].includes(type)
+				&& /^[A-Za-z0-9]+$/.test(id ?? '')
+			) {
 				return `${type}/${id}`
 			}
 			return null
@@ -192,7 +231,9 @@ export function parseAudioUrl(value: string): ParsedAudioSource | null {
  *
  * @param provider - The provider identifier
  */
-export function getAudioProvider(provider: string | null): AudioProviderConfig | null {
+export function getAudioProvider(
+	provider: string | null,
+): AudioProviderConfig | null {
 	return PROVIDERS.find((candidate) => candidate.id === provider) ?? null
 }
 
@@ -205,7 +246,10 @@ export function getAudioProvider(provider: string | null): AudioProviderConfig |
  */
 export function getAudioUrl(audio: ScoreAudio): string | null {
 	const provider = getAudioProvider(audio.provider)
-	const url = provider !== null && audio.providerId ? provider.buildUrl(audio.providerId) : audio.link
+	const url =
+		provider !== null && audio.providerId
+			? provider.buildUrl(audio.providerId)
+			: audio.link
 	return url && isValidHttpUrl(url) ? url : null
 }
 
@@ -228,5 +272,10 @@ export function getAudioTitle(audio: ScoreAudio): string {
 	if (provider !== null) {
 		return provider.name
 	}
-	return parseHttpUrl(audio.link ?? '')?.hostname ?? audio.link ?? audio.provider ?? ''
+	return (
+		parseHttpUrl(audio.link ?? '')?.hostname
+		?? audio.link
+		?? audio.provider
+		?? ''
+	)
 }

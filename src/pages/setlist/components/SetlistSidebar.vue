@@ -5,9 +5,11 @@
 		:name="formData.title"
 		:forceTabs="false"
 		:nameEditable="nameEditable"
-		@update:name="(event) => {
-			formData.title = event
-		}"
+		@update:name="
+			(event) => {
+				formData.title = event
+			}
+		"
 		@submitName="nameEditable = false"
 		@dismissEditing="nameEditable = false"
 		@close="setlistSidebarStore.closeSidebar()">
@@ -22,9 +24,7 @@
 				</template>
 			</NcButton>
 		</template>
-		<NcAppSidebarTab
-			id="details"
-			:name="t('Details')">
+		<NcAppSidebarTab id="details" :name="t('Details')">
 			<template #icon>
 				<InfoIcon :size="20" />
 			</template>
@@ -69,13 +69,20 @@
 					@input="restrictToTimeFormat"
 					@paste="restrictToTimeFormat" />
 
-				<label v-if="editable && pdfTemplatesStore.templates.length" class="pdf-template-select">
+				<label
+					v-if="editable && pdfTemplatesStore.templates.length"
+					class="pdf-template-select">
 					{{ t('Default PDF template') }}
 					<select
 						v-model="formData.defaultTemplateId"
 						:disabled="!pdfTemplatesStore.isLoaded || isSaving">
-						<option :value="null">{{ t('Standard template (built-in)') }}</option>
-						<option v-for="template in pdfTemplatesStore.templates" :key="template.id" :value="template.id">
+						<option :value="null">
+							{{ t('Standard template (built-in)') }}
+						</option>
+						<option
+							v-for="template in pdfTemplatesStore.templates"
+							:key="template.id"
+							:value="template.id">
 							{{ template.name }}
 						</option>
 					</select>
@@ -133,7 +140,13 @@ import { useSetlistSidebarStore } from '@/stores/setlistSidebarStore'
 import { useSetlistsStore } from '@/stores/setlistsStore'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
-import { formatDurationHHMM, formatDurationHHMMSS, parseDurationHHMM, parseDurationHHMMSS, restrictToTimeFormat as restrictInputToTimeFormat } from '@/utils/timeFormatUtils'
+import {
+	formatDurationHHMM,
+	formatDurationHHMMSS,
+	parseDurationHHMM,
+	parseDurationHHMMSS,
+	restrictToTimeFormat as restrictInputToTimeFormat,
+} from '@/utils/timeFormatUtils'
 
 interface Props {
 	setlist: Setlist | undefined
@@ -178,37 +191,60 @@ const formData = ref<FormData>({
 	folderCollectionVersionId: null,
 })
 
-type FolderCollectionVersionOption = { label: string, value: number | null }
+type FolderCollectionVersionOption = { label: string; value: number | null }
 
 // Selected version that is no longer the active one of its collection
-const inactiveSelectedVersion = ref<{ id: number, folderCollectionId: number, validFrom: string } | null>(null)
+const inactiveSelectedVersion = ref<{
+	id: number
+	folderCollectionId: number
+	validFrom: string
+} | null>(null)
 
 /**
  * Options for the folder collection version select: active versions, plus the
  * currently selected inactive version. Reactive, so it updates once the store loads.
  */
-const folderCollectionVersionOptions = computed<FolderCollectionVersionOption[]>(() => {
-	const options: FolderCollectionVersionOption[] = folderCollectionsStore.folderCollectionsSorted
-		.filter((collection) => collection.activeVersionId)
-		.map((collection) => ({ label: collection.title, value: collection.activeVersionId }))
+const folderCollectionVersionOptions = computed<FolderCollectionVersionOption[]>(
+	() => {
+		const options: FolderCollectionVersionOption[] =
+			folderCollectionsStore.folderCollectionsSorted
+				.filter((collection) => collection.activeVersionId)
+				.map((collection) => ({
+					label: collection.title,
+					value: collection.activeVersionId,
+				}))
 
-	const inactive = inactiveSelectedVersion.value
-	if (inactive && inactive.id === formData.value.folderCollectionVersionId && !options.some((opt) => opt.value === inactive.id)) {
-		const fc = folderCollectionsStore.getFolderCollectionById(inactive.folderCollectionId)
-		if (fc) {
-			options.push({ label: `${fc.title} (${formatDateStr(inactive.validFrom)})`, value: inactive.id })
+		const inactive = inactiveSelectedVersion.value
+		if (
+			inactive
+			&& inactive.id === formData.value.folderCollectionVersionId
+			&& !options.some((opt) => opt.value === inactive.id)
+		) {
+			const fc = folderCollectionsStore.getFolderCollectionById(
+				inactive.folderCollectionId,
+			)
+			if (fc) {
+				options.push({
+					label: `${fc.title} (${formatDateStr(inactive.validFrom)})`,
+					value: inactive.id,
+				})
+			}
 		}
-	}
 
-	return options
-})
-
-const selectedFolderCollectionVersion = computed<FolderCollectionVersionOption | null>({
-	get: () => folderCollectionVersionOptions.value.find(({ value }) => value === formData.value.folderCollectionVersionId) ?? null,
-	set: (option) => {
-		formData.value.folderCollectionVersionId = option?.value ?? null
+		return options
 	},
-})
+)
+
+const selectedFolderCollectionVersion =
+	computed<FolderCollectionVersionOption | null>({
+		get: () =>
+			folderCollectionVersionOptions.value.find(
+				({ value }) => value === formData.value.folderCollectionVersionId,
+			) ?? null,
+		set: (option) => {
+			formData.value.folderCollectionVersionId = option?.value ?? null
+		},
+	})
 
 /**
  * Load details of the setlist's version if it is not an active version
@@ -216,13 +252,23 @@ const selectedFolderCollectionVersion = computed<FolderCollectionVersionOption |
  * @param selectedID - The currently selected folder collection version ID (if any)
  */
 async function loadInactiveSelectedVersion(selectedID: number | null) {
-	const isActive = folderCollectionsStore.folderCollectionsSorted.some((c) => c.activeVersionId === selectedID)
+	const isActive = folderCollectionsStore.folderCollectionsSorted.some(
+		(c) => c.activeVersionId === selectedID,
+	)
 	if (!selectedID || isActive) {
 		inactiveSelectedVersion.value = null
 		return
 	}
-	const fcv = (await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(selectedID)).data.ocs.data
-	inactiveSelectedVersion.value = { id: selectedID, folderCollectionId: fcv.folderCollectionId, validFrom: fcv.validFrom }
+	const fcv = (
+		await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(
+			selectedID,
+		)
+	).data.ocs.data
+	inactiveSelectedVersion.value = {
+		id: selectedID,
+		folderCollectionId: fcv.folderCollectionId,
+		validFrom: fcv.validFrom,
+	}
 }
 
 const debouncedSave = debounce(handleSave, 800)
@@ -241,7 +287,10 @@ async function initializeFormData() {
 	await folderCollectionsStore.initialize()
 	await loadInactiveSelectedVersion(setlist.folderCollectionVersionId)
 	if (props.editable) {
-		await tryShowError(() => pdfTemplatesStore.initialize(), t('Failed to load PDF templates'))
+		await tryShowError(
+			() => pdfTemplatesStore.initialize(),
+			t('Failed to load PDF templates'),
+		)
 	}
 	if (props.setlist?.id !== setlist.id) {
 		return
@@ -256,14 +305,16 @@ async function initializeFormData() {
 
 	formData.value = {
 		title: setlist.title,
-		startDateTime: setlist.startDateTime ? new Date(setlist.startDateTime) : null,
+		startDateTime: setlist.startDateTime
+			? new Date(setlist.startDateTime)
+			: null,
 		description: setlist.description,
-		defaultModerationTimeStr: setlist.defaultModerationDuration !== null
-			? formatDurationHHMMSS(setlist.defaultModerationDuration)
-			: '',
-		durationStr: setlist.duration !== null
-			? formatDurationHHMM(setlist.duration)
-			: '',
+		defaultModerationTimeStr:
+			setlist.defaultModerationDuration !== null
+				? formatDurationHHMMSS(setlist.defaultModerationDuration)
+				: '',
+		durationStr:
+			setlist.duration !== null ? formatDurationHHMM(setlist.duration) : '',
 		defaultTemplateId: setlist.defaultTemplateId,
 		isDraft: setlist.isDraft,
 		isPublished: setlist.isPublished,
@@ -278,18 +329,26 @@ watch(
 	() => pdfTemplatesStore.templates.map((template) => template.id),
 	(ids, previousIds) => {
 		const selectedId = formData.value.defaultTemplateId
-		if (selectedId !== null && previousIds.includes(selectedId) && !ids.includes(selectedId)) {
+		if (
+			selectedId !== null
+			&& previousIds.includes(selectedId)
+			&& !ids.includes(selectedId)
+		) {
 			formData.value.defaultTemplateId = null
 		}
 	},
 )
 
-watch(() => props.setlist?.id, async (newId, oldId) => {
-	if (newId !== oldId) {
-		debouncedSave.cancel()
-		await initializeFormData()
-	}
-}, { immediate: true })
+watch(
+	() => props.setlist?.id,
+	async (newId, oldId) => {
+		if (newId !== oldId) {
+			debouncedSave.cancel()
+			await initializeFormData()
+		}
+	},
+	{ immediate: true },
+)
 
 /**
  * Watch all form fields and auto-save with debounce
@@ -335,7 +394,9 @@ async function handleSave() {
 
 	try {
 		if (formData.value.defaultModerationTimeStr.trim()) {
-			defaultModerationDuration = parseDurationHHMMSS(formData.value.defaultModerationTimeStr)
+			defaultModerationDuration = parseDurationHHMMSS(
+				formData.value.defaultModerationTimeStr,
+			)
 		}
 	} catch {
 		showError(t('Invalid default moderation time format. Use (HH:)MM:SS'))
@@ -368,12 +429,12 @@ async function handleSave() {
 			})
 			isSavingError.value = false
 
-			formData.value.defaultModerationTimeStr = defaultModerationDuration !== null
-				? formatDurationHHMMSS(defaultModerationDuration)
-				: ''
-			formData.value.durationStr = duration !== null
-				? formatDurationHHMM(duration)
-				: ''
+			formData.value.defaultModerationTimeStr =
+				defaultModerationDuration !== null
+					? formatDurationHHMMSS(defaultModerationDuration)
+					: ''
+			formData.value.durationStr =
+				duration !== null ? formatDurationHHMM(duration) : ''
 		},
 		t('Failed to update setlist: '),
 		() => {

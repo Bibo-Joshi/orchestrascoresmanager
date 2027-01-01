@@ -38,14 +38,11 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			await scoreBooksStore.createScoreBook(title)
-			showSuccess(t('Score book created'))
-			showCreateDialog.value = false
-			resetForm()
-		},
-		t('Creating score book failed: '),
-	)
+	await tryShowError(async () => {
+		await scoreBooksStore.createScoreBook(title)
+		showSuccess(t('Score book created'))
+		showCreateDialog.value = false
+		resetForm()
+	}, t('Creating score book failed: '))
 }
 </script>

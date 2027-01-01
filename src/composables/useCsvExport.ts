@@ -5,7 +5,9 @@ import { toValue } from 'vue'
 import { tryShowError } from '@/utils/errorHandling'
 import { t } from '@/utils/l10n'
 
-export type TableExportRef = { exportAsCsv?: (fileName?: string) => Promise<void> } | null
+export type TableExportRef = {
+	exportAsCsv?: (fileName?: string) => Promise<void>
+} | null
 
 /**
  * Composable providing the CSV export action of a table.
@@ -25,12 +27,9 @@ export function useCsvExport(tableRef: MaybeRefOrGetter<TableExportRef>) {
 			return
 		}
 
-		tryShowError(
-			async () => {
-				await exportAsCsv('orchestrascores.csv')
-			},
-			t('Export failed: '),
-		)
+		tryShowError(async () => {
+			await exportAsCsv('orchestrascores.csv')
+		}, t('Export failed: '))
 	}
 
 	return { exportCsv }

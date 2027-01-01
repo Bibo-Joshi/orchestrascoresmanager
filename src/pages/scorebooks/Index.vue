@@ -5,13 +5,13 @@
 				:loading="scoreBooksStore.isLoading"
 				:isEmpty="scoreBooksStore.scoreBooks.length === 0"
 				:emptyText="t('No score books yet')"
-				:emptyDescription="t('Create your first score book to organize your scores')">
+				:emptyDescription="
+					t('Create your first score book to organize your scores')
+				">
 				<template #emptyIcon>
 					<ScoreBookIcon :size="64" />
 				</template>
-				<ScoreBooksTable
-					ref="scoreBooksTableRef"
-					:editable="editable" />
+				<ScoreBooksTable ref="scoreBooksTableRef" :editable="editable" />
 			</ContentStateWrapper>
 		</template>
 
@@ -26,9 +26,7 @@
 					</template>
 					{{ t('Add') }}
 				</NcActionButton>
-				<NcActionButton
-					closeAfterClick
-					@click="exportCsv">
+				<NcActionButton closeAfterClick @click="exportCsv">
 					<template #icon>
 						<DownloadIcon :size="20" />
 					</template>
@@ -76,9 +74,6 @@ const { exportCsv } = useCsvExport(() => scoreBooksTableRef.value?.tableRef ?? n
 
 // Initialize stores on mount
 onMounted(async () => {
-	await Promise.all([
-		scoreBooksStore.initialize(),
-		tagsStore.initialize(),
-	])
+	await Promise.all([scoreBooksStore.initialize(), tagsStore.initialize()])
 })
 </script>

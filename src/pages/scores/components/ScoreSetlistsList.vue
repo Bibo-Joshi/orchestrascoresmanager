@@ -11,7 +11,13 @@
 		</template>
 		<div class="summary">
 			<h4>
-				{{ n('This score is part of %n setlist', 'This score is part of %n setlists', total) }}
+				{{
+					n(
+						'This score is part of %n setlist',
+						'This score is part of %n setlists',
+						total,
+					)
+				}}
 			</h4>
 		</div>
 		<ul>
@@ -19,7 +25,11 @@
 				v-for="setlist in setlists"
 				:key="setlist.id"
 				:name="setlist.title"
-				:details="setlist.startDateTime ? formatDateTimeStr(setlist.startDateTime) : ''"
+				:details="
+					setlist.startDateTime
+						? formatDateTimeStr(setlist.startDateTime)
+						: ''
+				"
 				:to="{ name: 'setlist', params: { id: setlist.id } }">
 				<template v-if="setlist.isDraft" #indicator>
 					<PencilCircleIcon :size="20" :title="t('Draft')" />

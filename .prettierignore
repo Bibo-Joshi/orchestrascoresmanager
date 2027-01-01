@@ -1,0 +1,16 @@
+# version control systems directories
+**/.git
+**/.svn
+**/.hg
+
+# 3rdparty dependencies
+**/node_modules
+**/vendor
+**/vendor-bin
+
+# Compiled JS output
+js/
+
+# PHP
+lib/
+**/*.php

@@ -1,5 +1,7 @@
 <template>
-	<div class="row-action-button-container" :style="props.params.showDeleteButton ? '' : 'position: absolute'">
+	<div
+		class="row-action-button-container"
+		:style="props.params.showDeleteButton ? '' : 'position: absolute'">
 		<NcActions>
 			<NcActionButton
 				v-if="!!props.params.score"
@@ -62,14 +64,11 @@ function handleInfoButton() {
 async function handleDeleteButton() {
 	const entry = props.params.setlistEntry
 
-	const result = await spawnDialog(
-		ConfirmationDialog,
-		{
-			title: t('Delete Setlist Entry'),
-			message: t('Are you sure you want to delete this setlist entry?'),
-			countdown: null,
-		},
-	)
+	const result = await spawnDialog(ConfirmationDialog, {
+		title: t('Delete Setlist Entry'),
+		message: t('Are you sure you want to delete this setlist entry?'),
+		countdown: null,
+	})
 
 	if (!result) {
 		return

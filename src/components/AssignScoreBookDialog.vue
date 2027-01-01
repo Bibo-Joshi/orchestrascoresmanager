@@ -80,7 +80,9 @@ const inputIndex = ref<number>(NaN)
 const occupiedIndices = ref<Set<number>>(new Set())
 const loadingIndices = ref(false)
 
-const scoreBookOptions = computed(() => createScoreBookOptions(scoreBooksStore.scoreBooks))
+const scoreBookOptions = computed(() =>
+	createScoreBookOptions(scoreBooksStore.scoreBooks),
+)
 
 /**
  * Check if the user is removing the score from a book
@@ -97,7 +99,10 @@ async function loadOccupiedIndices(scoreBookId: number) {
 	loadingIndices.value = true
 	try {
 		await scoreBooksStore.loadScoreBookScores(scoreBookId)
-		occupiedIndices.value = scoreBooksStore.getOccupiedIndices(scoreBookId, props.scoreId)
+		occupiedIndices.value = scoreBooksStore.getOccupiedIndices(
+			scoreBookId,
+			props.scoreId,
+		)
 	} catch (error) {
 		console.error('Failed to load occupied indices', error)
 		occupiedIndices.value = new Set()
@@ -173,7 +178,9 @@ const isFormValid = computed<boolean>(() => {
 function resetForm() {
 	// Set initial values based on current assignment
 	if (props.currentScoreBookId !== null) {
-		const currentBook = scoreBookOptions.value.find((o) => o.value === props.currentScoreBookId)
+		const currentBook = scoreBookOptions.value.find(
+			(o) => o.value === props.currentScoreBookId,
+		)
 		selectedScoreBook.value = currentBook ?? null
 		inputIndex.value = props.currentIndex ?? NaN
 	} else {
@@ -197,23 +204,26 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			if (selectedScoreBook.value === null) {
-				// Remove from book
-				await scoresStore.updateScoreBookAssignmentApi(props.scoreId, null)
-				emit('updated', null, null)
-			} else {
-				// Assign to book with index
-				const newScoreBook = { id: selectedScoreBook.value.value, index: inputIndex.value }
-				await scoresStore.updateScoreBookAssignmentApi(props.scoreId, newScoreBook)
-				emit('updated', selectedScoreBook.value.value, inputIndex.value)
+	await tryShowError(async () => {
+		if (selectedScoreBook.value === null) {
+			// Remove from book
+			await scoresStore.updateScoreBookAssignmentApi(props.scoreId, null)
+			emit('updated', null, null)
+		} else {
+			// Assign to book with index
+			const newScoreBook = {
+				id: selectedScoreBook.value.value,
+				index: inputIndex.value,
 			}
+			await scoresStore.updateScoreBookAssignmentApi(
+				props.scoreId,
+				newScoreBook,
+			)
+			emit('updated', selectedScoreBook.value.value, inputIndex.value)
+		}
 
-			showSuccess(t('Score book assignment updated'))
-			showDialog.value = false
-		},
-		t('Failed to update score book assignment: '),
-	)
+		showSuccess(t('Score book assignment updated'))
+		showDialog.value = false
+	}, t('Failed to update score book assignment: '))
 }
 </script>

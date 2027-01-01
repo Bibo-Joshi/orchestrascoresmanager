@@ -93,7 +93,10 @@ const nextcloudThemeParams = {
  */
 export function createNextcloudTheme(): Theme {
 	return themeQuartz
-		.withParams({ ...nextcloudThemeParams, browserColorScheme: 'light' }, 'light')
+		.withParams(
+			{ ...nextcloudThemeParams, browserColorScheme: 'light' },
+			'light',
+		)
 		.withParams({ ...nextcloudThemeParams, browserColorScheme: 'dark' }, 'dark')
 }
 

@@ -32,7 +32,11 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 
 		try {
 			// Try to load from initial state first
-			const initialData = loadState<ScoreBook[] | null>('orchestrascoresmanager', 'scoreBooks', null)
+			const initialData = loadState<ScoreBook[] | null>(
+				'orchestrascoresmanager',
+				'scoreBooks',
+				null,
+			)
 			if (initialData && initialData.length > 0) {
 				scoreBooks.value = initialData
 				isLoaded.value = true
@@ -75,7 +79,9 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @throws { Error } if API call fails
 	 */
 	async function createScoreBook(title: string): Promise<ScoreBook> {
-		const response = await apiClients.default.scoreBookApiPostScoreBook({ title })
+		const response = await apiClients.default.scoreBookApiPostScoreBook({
+			title,
+		})
 		const created = response.data.ocs.data as ScoreBook
 		scoreBooks.value.unshift(created)
 		return created
@@ -88,7 +94,11 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @param scoreId - The score ID to update
 	 * @param index - The new index of the score in the book
 	 */
-	function updateScoreBookScoreIndex(scoreBookId: number, scoreId: number, index: number): void {
+	function updateScoreBookScoreIndex(
+		scoreBookId: number,
+		scoreId: number,
+		index: number,
+	): void {
 		const scores = scoreBookScores.value.get(scoreBookId)
 		if (scores) {
 			const score = scores.find((s) => s.id === scoreId)
@@ -106,7 +116,11 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @param value - The new value
 	 * @throws { Error } if API call fails (local state is reverted)
 	 */
-	async function updateScoreBookFieldApi(id: number, field: string, value: unknown): Promise<void> {
+	async function updateScoreBookFieldApi(
+		id: number,
+		field: string,
+		value: unknown,
+	): Promise<void> {
 		const index = scoreBooks.value.findIndex((sb) => sb.id === id)
 		if (index === -1) {
 			return
@@ -118,10 +132,15 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 		scoreBooks.value[index] = { ...scoreBooks.value[index], [field]: value }
 
 		try {
-			await apiClients.default.scoreBookApiPatchScoreBook(id, { [field]: value })
+			await apiClients.default.scoreBookApiPatchScoreBook(id, {
+				[field]: value,
+			})
 		} catch (error) {
 			// Revert on error
-			scoreBooks.value[index] = { ...scoreBooks.value[index], [field]: oldValue }
+			scoreBooks.value[index] = {
+				...scoreBooks.value[index],
+				[field]: oldValue,
+			}
 			throw error
 		}
 	}
@@ -145,10 +164,15 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @throws { Error } if API call fails
 	 */
 	async function updateScoreBookTags(id: number, tagIds: number[]): Promise<void> {
-		const response = await apiClients.default.scoreBookApiPatchScoreBook(id, { tagIds })
+		const response = await apiClients.default.scoreBookApiPatchScoreBook(id, {
+			tagIds,
+		})
 		const index = scoreBooks.value.findIndex((sb) => sb.id === id)
 		if (index !== -1) {
-			scoreBooks.value[index] = { ...scoreBooks.value[index], tags: response.data.ocs.data.tags }
+			scoreBooks.value[index] = {
+				...scoreBooks.value[index],
+				tags: response.data.ocs.data.tags,
+			}
 		}
 	}
 
@@ -183,7 +207,8 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @return Array of scores in the book
 	 */
 	async function loadScoreBookScores(scoreBookId: number): Promise<Score[]> {
-		const response = await apiClients.default.scoreBookApiGetScoreBookScores(scoreBookId)
+		const response =
+			await apiClients.default.scoreBookApiGetScoreBookScores(scoreBookId)
 		const scores = response.data.ocs.data || []
 		scoreBookScores.value.set(scoreBookId, scores)
 		return scores
@@ -206,14 +231,22 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @param index - The index position in the book
 	 * @return The updated score with scoreBook info
 	 */
-	async function addScoreToBook(scoreBookId: number, scoreId: number, index: number): Promise<Score> {
-		await apiClients.default.scoreBookApiPostScoreBookScore(scoreBookId, { scoreId, index })
+	async function addScoreToBook(
+		scoreBookId: number,
+		scoreId: number,
+		index: number,
+	): Promise<Score> {
+		await apiClients.default.scoreBookApiPostScoreBookScore(scoreBookId, {
+			scoreId,
+			index,
+		})
 
 		// Update cached scores if loaded
 		const cached = scoreBookScores.value.get(scoreBookId)
 		if (cached) {
 			// Find the score to add from a fresh load
-			const response = await apiClients.default.scoreBookApiGetScoreBookScores(scoreBookId)
+			const response =
+				await apiClients.default.scoreBookApiGetScoreBookScores(scoreBookId)
 			scoreBookScores.value.set(scoreBookId, response.data.ocs.data || [])
 		}
 
@@ -231,8 +264,14 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @param scoreBookId - The score book ID
 	 * @param scoreId - The score ID
 	 */
-	async function removeScoreFromBook(scoreBookId: number, scoreId: number): Promise<void> {
-		await apiClients.default.scoreBookApiDeleteScoreBookScore(scoreBookId, scoreId)
+	async function removeScoreFromBook(
+		scoreBookId: number,
+		scoreId: number,
+	): Promise<void> {
+		await apiClients.default.scoreBookApiDeleteScoreBookScore(
+			scoreBookId,
+			scoreId,
+		)
 
 		// Update cached scores if loaded
 		const cached = scoreBookScores.value.get(scoreBookId)
@@ -256,11 +295,17 @@ export const useScoreBooksStore = defineStore('scoreBooks', () => {
 	 * @param excludeScoreId - Optional score ID to exclude from the result
 	 * @return Set of occupied indices, empty if scores not loaded
 	 */
-	function getOccupiedIndices(scoreBookId: number, excludeScoreId?: number): Set<number> {
+	function getOccupiedIndices(
+		scoreBookId: number,
+		excludeScoreId?: number,
+	): Set<number> {
 		const scores = getScoreBookScores(scoreBookId)
 		const indices = new Set<number>()
 		for (const score of scores) {
-			if (score.scoreBook?.index !== undefined && score.id !== excludeScoreId) {
+			if (
+				score.scoreBook?.index !== undefined
+				&& score.id !== excludeScoreId
+			) {
 				indices.add(score.scoreBook.index)
 			}
 		}

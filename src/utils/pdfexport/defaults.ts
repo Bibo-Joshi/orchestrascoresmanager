@@ -7,7 +7,15 @@ import type { SetlistTemplate } from '@/api/generated/openapi/data-contracts'
 type PdfTemplateFontSizes = NonNullable<SetlistTemplate['fontSizes']>
 
 export const FULL_PDF_HEADER_INFO: SetlistTemplate['headerInfo'] = {
-	entries: ['date', 'startTime', 'endTime', 'playDuration', 'breaksDuration', 'overallDuration', 'folderCollection'],
+	entries: [
+		'date',
+		'startTime',
+		'endTime',
+		'playDuration',
+		'breaksDuration',
+		'overallDuration',
+		'folderCollection',
+	],
 	layout: 'table',
 }
 

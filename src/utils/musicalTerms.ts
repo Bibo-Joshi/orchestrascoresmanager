@@ -52,7 +52,10 @@ export function pitchClass(chromatic: number): number {
  * @param value Stored transposition.
  */
 export function findSpelling(value: Transposition): Spelling | undefined {
-	return spellings().find((item) => item.diatonic === value.diatonic && item.chromatic === value.chromatic)
+	return spellings().find(
+		(item) =>
+			item.diatonic === value.diatonic && item.chromatic === value.chromatic,
+	)
 }
 
 /**
@@ -60,22 +63,41 @@ export function findSpelling(value: Transposition): Spelling | undefined {
  * @param value Stored transposition.
  * @param style Octave presentation style.
  */
-export function formatTransposition(value: Transposition, style: 'compact' | 'verbose' = 'compact'): string {
+export function formatTransposition(
+	value: Transposition,
+	style: 'compact' | 'verbose' = 'compact',
+): string {
 	const spelling = findSpelling(value)
 	if (!spelling) {
-		return t('Diatonic: {diatonic}, chromatic: {chromatic}, octave: {octave}', value)
+		return t(
+			'Diatonic: {diatonic}, chromatic: {chromatic}, octave: {octave}',
+			value,
+		)
 	}
 	if (value.octave === 0) {
 		return spelling.label
 	}
 	if (style === 'compact') {
-		const suffix = value.octave === 1 ? '8va' : value.octave === -1 ? '8vb' : value.octave === 2 ? '15ma' : value.octave === -2 ? '15mb' : null
+		const suffix =
+			value.octave === 1
+				? '8va'
+				: value.octave === -1
+					? '8vb'
+					: value.octave === 2
+						? '15ma'
+						: value.octave === -2
+							? '15mb'
+							: null
 		if (suffix) {
 			return `${spelling.label} ${suffix}`
 		}
 	}
 	const count = Math.abs(value.octave)
 	return value.octave > 0
-		? n('{note}, %n octave higher', '{note}, %n octaves higher', count, { note: spelling.label })
-		: n('{note}, %n octave lower', '{note}, %n octaves lower', count, { note: spelling.label })
+		? n('{note}, %n octave higher', '{note}, %n octaves higher', count, {
+				note: spelling.label,
+			})
+		: n('{note}, %n octave lower', '{note}, %n octaves lower', count, {
+				note: spelling.label,
+			})
 }

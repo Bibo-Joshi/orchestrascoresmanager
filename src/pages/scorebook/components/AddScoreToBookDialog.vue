@@ -80,7 +80,9 @@ const indexValidation = useIndexValidation({
 
 const scoreOptions = computed(() => createScoreOptions(scoresStore.scores, false))
 
-const isScoreSelectable = computed(() => createScoreSelectable(props.existingScoreIds))
+const isScoreSelectable = computed(() =>
+	createScoreSelectable(props.existingScoreIds),
+)
 
 const isFormValid = computed<boolean>(() => {
 	if (!selectedScore.value) {
@@ -139,29 +141,26 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			await scoreBooksStore.addScoreToBook(
-				props.scoreBookId,
-				selectedScore.value!.value,
-				inputIndex.value,
-			)
+	await tryShowError(async () => {
+		await scoreBooksStore.addScoreToBook(
+			props.scoreBookId,
+			selectedScore.value!.value,
+			inputIndex.value,
+		)
 
-			// Build the score object to emit with updated scoreBook info
-			const addedScore: Score = {
-				...selectedScore.value!.entity,
-				scoreBook: {
-					id: props.scoreBookId,
-					index: inputIndex.value,
-				},
-			}
-			emit('scoreAdded', addedScore)
+		// Build the score object to emit with updated scoreBook info
+		const addedScore: Score = {
+			...selectedScore.value!.entity,
+			scoreBook: {
+				id: props.scoreBookId,
+				index: inputIndex.value,
+			},
+		}
+		emit('scoreAdded', addedScore)
 
-			showSuccess(t('Score added to book'))
-			showDialog.value = false
-			resetForm()
-		},
-		t('Failed to add score to book: '),
-	)
+		showSuccess(t('Score added to book'))
+		showDialog.value = false
+		resetForm()
+	}, t('Failed to add score to book: '))
 }
 </script>

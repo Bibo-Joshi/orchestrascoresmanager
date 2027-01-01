@@ -4,7 +4,10 @@
  */
 import type { Score, ScoreBook } from '@/api/generated/openapi/data-contracts'
 
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 
 export interface EntityOption<T> {
 	label: string
@@ -18,8 +21,13 @@ export interface EntityOption<T> {
  * @param titleShort - Optional short title or list of short titles (aliases)
  * @return Formatted label string
  */
-export function formatEntityLabel(title: string, titleShort?: string | string[] | null): string {
-	const shortTitles = Array.isArray(titleShort) ? titleShort.join(', ') : titleShort
+export function formatEntityLabel(
+	title: string,
+	titleShort?: string | string[] | null,
+): string {
+	const shortTitles = Array.isArray(titleShort)
+		? titleShort.join(', ')
+		: titleShort
 	if (shortTitles) {
 		return `${title} (${shortTitles})`
 	}
@@ -40,7 +48,10 @@ export function createScoreOptions(
 	excludeScoreBooksIds?: Set<number>,
 	labelFormatter?: (score: Score) => string,
 ): EntityOption<Score>[] {
-	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
+	const shortTitlesAvailable = isScoreFieldAvailable(
+		loadScoreFieldAvailability(),
+		'titlesShort',
+	)
 	return scores
 		.filter((score) => {
 			// If excludeScoreBooksIds is provided, exclude scores belonging to those score books
@@ -51,7 +62,12 @@ export function createScoreOptions(
 			return !excludeInBook || score.scoreBook === null
 		})
 		.map((score) => ({
-			label: labelFormatter ? labelFormatter(score) : formatEntityLabel(score.title, shortTitlesAvailable ? score.titlesShort : undefined),
+			label: labelFormatter
+				? labelFormatter(score)
+				: formatEntityLabel(
+						score.title,
+						shortTitlesAvailable ? score.titlesShort : undefined,
+					),
 			value: score.id,
 			entity: score,
 		}))
@@ -62,7 +78,9 @@ export function createScoreOptions(
  * @param scoreBooks - Array of score books
  * @return Array of score book options for NcSelect
  */
-export function createScoreBookOptions(scoreBooks: ScoreBook[]): EntityOption<ScoreBook>[] {
+export function createScoreBookOptions(
+	scoreBooks: ScoreBook[],
+): EntityOption<ScoreBook>[] {
 	return scoreBooks.map((scoreBook) => ({
 		label: formatEntityLabel(scoreBook.title, scoreBook.titleShort),
 		value: scoreBook.id,
@@ -78,13 +96,24 @@ export function createScoreBookOptions(scoreBooks: ScoreBook[]): EntityOption<Sc
  * @param search - The search string
  * @return Whether the option matches the search
  */
-export function filterScores(option: EntityOption<Score>, _label: string, search: string): boolean {
+export function filterScores(
+	option: EntityOption<Score>,
+	_label: string,
+	search: string,
+): boolean {
 	const searchLower = search.toLowerCase()
 	const score = option.entity
-	const shortTitlesAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'titlesShort')
+	const shortTitlesAvailable = isScoreFieldAvailable(
+		loadScoreFieldAvailability(),
+		'titlesShort',
+	)
 	return (
 		score.title.toLowerCase().includes(searchLower)
-		|| (shortTitlesAvailable && (score.titlesShort?.some((alias) => alias.toLowerCase().includes(searchLower)) ?? false))
+		|| (shortTitlesAvailable
+			&& (score.titlesShort?.some((alias) =>
+				alias.toLowerCase().includes(searchLower),
+			)
+				?? false))
 	)
 }
 
@@ -114,7 +143,9 @@ export function filterScoreBooks(
  * @param excludeIds - Set of score IDs to exclude
  * @return Function to check if a score is selectable
  */
-export function createScoreSelectable(excludeIds: Set<number>): (option: EntityOption<Score>) => boolean {
+export function createScoreSelectable(
+	excludeIds: Set<number>,
+): (option: EntityOption<Score>) => boolean {
 	return (option: EntityOption<Score>) => !excludeIds.has(option.value)
 }
 
@@ -123,6 +154,8 @@ export function createScoreSelectable(excludeIds: Set<number>): (option: EntityO
  * @param excludeIds - Set of score book IDs to exclude
  * @return Function to check if a score book is selectable
  */
-export function createScoreBookSelectable(excludeIds: Set<number>): (option: EntityOption<ScoreBook>) => boolean {
+export function createScoreBookSelectable(
+	excludeIds: Set<number>,
+): (option: EntityOption<ScoreBook>) => boolean {
 	return (option: EntityOption<ScoreBook>) => !excludeIds.has(option.value)
 }

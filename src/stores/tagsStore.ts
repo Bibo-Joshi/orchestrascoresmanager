@@ -32,7 +32,11 @@ export const useTagsStore = defineStore('tags', () => {
 
 		try {
 			// Try to load from initial state first
-			const initialData = loadState<Tag[] | null>('orchestrascoresmanager', 'tags', null)
+			const initialData = loadState<Tag[] | null>(
+				'orchestrascoresmanager',
+				'tags',
+				null,
+			)
 			if (initialData && initialData.length > 0) {
 				tags.value = initialData
 				isLoaded.value = true
@@ -67,7 +71,9 @@ export const useTagsStore = defineStore('tags', () => {
 		}
 
 		// Create new tag via API
-		const response = await apiClients.default.tagApiPostTag({ name: normalizedName })
+		const response = await apiClients.default.tagApiPostTag({
+			name: normalizedName,
+		})
 		const newTag = response.data.ocs.data
 		tags.value.push(newTag)
 		return newTag.id

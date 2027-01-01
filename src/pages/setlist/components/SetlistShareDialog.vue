@@ -7,8 +7,17 @@
 		<div class="share-dialog">
 			<NcLoadingIcon v-if="isGenerating" :size="48" />
 			<template v-else-if="imageUrl">
-				<p>{{ t('Review the image and press "Share" to send it to a messenger.') }}</p>
-				<img class="share-dialog__image" :src="imageUrl" :alt="t('Setlist image')">
+				<p>
+					{{
+						t(
+							'Review the image and press "Share" to send it to a messenger.',
+						)
+					}}
+				</p>
+				<img
+					class="share-dialog__image"
+					:src="imageUrl"
+					:alt="t('Setlist image')" />
 			</template>
 		</div>
 		<template #actions>
@@ -34,7 +43,11 @@
 
 <script setup lang="ts">
 import type { SetlistShareModel } from '../utils/setlistShareModel.ts'
-import type { FolderCollection, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 
 import { onBeforeUnmount, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'

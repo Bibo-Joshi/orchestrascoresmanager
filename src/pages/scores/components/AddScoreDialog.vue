@@ -38,14 +38,11 @@ async function handleSubmit() {
 		return
 	}
 
-	await tryShowError(
-		async () => {
-			await scoresStore.createScore(title)
-			showSuccess(t('Score created'))
-			showCreateDialog.value = false
-			resetForm()
-		},
-		t('Creating score failed: '),
-	)
+	await tryShowError(async () => {
+		await scoresStore.createScore(title)
+		showSuccess(t('Score created'))
+		showCreateDialog.value = false
+		resetForm()
+	}, t('Creating score failed: '))
 }
 </script>

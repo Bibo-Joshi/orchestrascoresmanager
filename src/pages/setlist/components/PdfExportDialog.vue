@@ -4,17 +4,24 @@
 		:open="dialogOpen"
 		@update:open="dialogOpen = $event">
 		<div v-if="pdfTemplatesStore.templates.length" class="pdf-template-select">
-			<label for="pdf-template-select"><strong>{{ t('PDF template') }}</strong></label>
+			<label for="pdf-template-select"
+				><strong>{{ t('PDF template') }}</strong></label
+			>
 			<select id="pdf-template-select" v-model="selectedPdfTemplateId">
 				<option :value="null">
 					{{ t('Standard template (built-in)') }}
 				</option>
-				<option v-for="template in pdfTemplatesStore.templates" :key="template.id" :value="template.id">
+				<option
+					v-for="template in pdfTemplatesStore.templates"
+					:key="template.id"
+					:value="template.id">
 					{{ template.name }}
 				</option>
 			</select>
 		</div>
-		<p>{{ t('Select and reorder the columns to include in the PDF export.') }}</p>
+		<p>
+			{{ t('Select and reorder the columns to include in the PDF export.') }}
+		</p>
 		<draggable
 			:list="dialogColumns"
 			class="column-list"
@@ -45,7 +52,10 @@
 				</template>
 				{{ t('Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="pdfTemplatesStore.isLoading || pdfExporting" @click="onPdfExport">
+			<NcButton
+				variant="primary"
+				:disabled="pdfTemplatesStore.isLoading || pdfExporting"
+				@click="onPdfExport">
 				<template #icon>
 					<DownloadIcon />
 				</template>
@@ -56,7 +66,11 @@
 </template>
 
 <script setup lang="ts">
-import type { FolderCollection, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Setlist,
+	SetlistEntry,
+} from '@/api/generated/openapi/data-contracts'
 import type { PdfColumnConfig, PdfColumnId } from '@/utils/pdfexport'
 
 import { computed, ref, watch } from 'vue'
@@ -105,7 +119,9 @@ const pdfExporting = ref(false)
  * indicator if any of the pieces in the setlist has a comment
  */
 const hasAnyComment = computed<boolean>(() => {
-	return props.entries.some((entry) => entry.comment && entry.comment.trim() !== '')
+	return props.entries.some(
+		(entry) => entry.comment && entry.comment.trim() !== '',
+	)
 })
 
 /** Column IDs that are enabled by default in the export dialog */
@@ -126,7 +142,8 @@ const DEFAULT_ENABLED_IDS = computed<ReadonlySet<PdfColumnId>>(() => {
  * Populate the dialog with the current column order from the table.
  */
 function populateColumns(): void {
-	const currentColumns = props.getColumns()
+	const currentColumns = props
+		.getColumns()
 		.filter((col) => col.label.trim() !== '')
 
 	if (!hasUserCustomizedColumns.value) {
@@ -151,8 +168,10 @@ watch(dialogOpen, async (isOpen) => {
 	if (!dialogOpen.value || setlistId !== props.setlist.id) {
 		return
 	}
-	selectedPdfTemplateId.value = pdfTemplatesStore.templates
-		.find(({ id }) => id === props.setlist.defaultTemplateId)?.id ?? null
+	selectedPdfTemplateId.value =
+		pdfTemplatesStore.templates.find(
+			({ id }) => id === props.setlist.defaultTemplateId,
+		)?.id ?? null
 })
 
 /**
@@ -172,31 +191,36 @@ async function onPdfExport(): Promise<void> {
 	dialogOpen.value = false
 	pdfExporting.value = true
 	const templateId = selectedPdfTemplateId.value
-	const { setlist, entries, fcvScoresMap, fcvScoreBookIndicesMap, folderCollection } = props
+	const {
+		setlist,
+		entries,
+		fcvScoresMap,
+		fcvScoreBookIndicesMap,
+		folderCollection,
+	} = props
 	const selectedColumns = dialogColumns.value
 		.filter((col) => col.enabled)
 		.map(({ id, label }) => ({ id, label }))
 
 	try {
-		await tryShowError(
-			async () => {
-				const data = {
-					setlist,
-					entries,
-					getScoreById: (id: number) => scoresStore.getScoreById(id),
-					getScoreBookById: (id: number) => scoreBooksStore.getScoreBookById(id),
-					fcvScoresMap,
-					fcvScoreBookIndicesMap,
-					folderCollection,
-					columnConfigs: selectedColumns,
-				}
-				const template = templateId === null
+		await tryShowError(async () => {
+			const data = {
+				setlist,
+				entries,
+				getScoreById: (id: number) => scoresStore.getScoreById(id),
+				getScoreBookById: (id: number) =>
+					scoreBooksStore.getScoreBookById(id),
+				fcvScoresMap,
+				fcvScoreBookIndicesMap,
+				folderCollection,
+				columnConfigs: selectedColumns,
+			}
+			const template =
+				templateId === null
 					? undefined
 					: pdfTemplatesStore.getTemplateById(templateId)
-				await exportSetlistToPdf(data, template)
-			},
-			t('Export failed: '),
-		)
+			await exportSetlistToPdf(data, template)
+		}, t('Export failed: '))
 	} finally {
 		pdfExporting.value = false
 	}

@@ -6,9 +6,13 @@
 				:error="loadError || !scoreBook"
 				:isEmpty="scores.length === 0"
 				:errorText="t('Failed to load score book')"
-				:errorDescription="t('Please check if the score book exists and try again.')"
+				:errorDescription="
+					t('Please check if the score book exists and try again.')
+				"
 				:emptyText="t('No scores in this book')"
-				:emptyDescription="t('Add scores to this score book to see them here.')">
+				:emptyDescription="
+					t('Add scores to this score book to see them here.')
+				">
 				<template #emptyIcon>
 					<ScoreIcon :size="64" />
 				</template>
@@ -32,9 +36,7 @@
 					</template>
 					{{ t('Add') }}
 				</NcActionButton>
-				<NcActionButton
-					closeAfterClick
-					@click="exportCsv">
+				<NcActionButton closeAfterClick @click="exportCsv">
 					<template #icon>
 						<DownloadIcon :size="20" />
 					</template>
@@ -151,9 +153,12 @@ onMounted(async () => {
 })
 
 // Reload scores when route parameter changes
-watch(() => route.params.id, () => {
-	loadScores()
-})
+watch(
+	() => route.params.id,
+	() => {
+		loadScores()
+	},
+)
 
 /**
  * Set of existing score IDs in the book (for disabling in dropdown)
@@ -166,7 +171,11 @@ const existingScoreIds = computed<Set<number>>(() => {
  * Set of occupied indices in the book
  */
 const occupiedIndices = computed<Set<number>>(() => {
-	return new Set(scores.value.map((s) => s.scoreBook?.index).filter((i): i is number => i !== null && i !== undefined))
+	return new Set(
+		scores.value
+			.map((s) => s.scoreBook?.index)
+			.filter((i): i is number => i !== null && i !== undefined),
+	)
 })
 
 /**

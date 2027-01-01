@@ -48,7 +48,10 @@ export const useConductorsScoresStore = defineStore('conductorsScores', () => {
 		errorByScore.value.set(scoreId, false)
 		const request = Promise.resolve().then(async () => {
 			try {
-				const response = await apiClients.default.scoreApiGetScoreConductorsScores(scoreId)
+				const response =
+					await apiClients.default.scoreApiGetScoreConductorsScores(
+						scoreId,
+					)
 				if ((generations.get(scoreId) ?? 0) === generation) {
 					scoresByScore.value.set(scoreId, response.data.ocs.data)
 					loadedByScore.value.set(scoreId, true)
@@ -70,7 +73,10 @@ export const useConductorsScoresStore = defineStore('conductorsScores', () => {
 		return request
 	}
 
-	function applyMutation(scoreId: number, mutation: (scores: ConductorsScore[]) => ConductorsScore[]): void {
+	function applyMutation(
+		scoreId: number,
+		mutation: (scores: ConductorsScore[]) => ConductorsScore[],
+	): void {
 		generations.set(scoreId, (generations.get(scoreId) ?? 0) + 1)
 		const scores = scoresByScore.value.get(scoreId)
 		if (isLoaded(scoreId) && scores) {
@@ -80,30 +86,55 @@ export const useConductorsScoresStore = defineStore('conductorsScores', () => {
 		}
 	}
 
-	async function createScore(scoreId: number, payload: ScoreApiPostScoreConductorsScorePayload): Promise<ConductorsScore> {
-		const response = await apiClients.default.scoreApiPostScoreConductorsScore(scoreId, payload)
+	async function createScore(
+		scoreId: number,
+		payload: ScoreApiPostScoreConductorsScorePayload,
+	): Promise<ConductorsScore> {
+		const response = await apiClients.default.scoreApiPostScoreConductorsScore(
+			scoreId,
+			payload,
+		)
 		const created = response.data.ocs.data
 		applyMutation(scoreId, (scores) => [...scores, created])
 		return created
 	}
 
-	async function updateScore(id: number, payload: ConductorsScoreApiPatchPayload): Promise<ConductorsScore> {
-		const response = await apiClients.default.conductorsScoreApiPatch(id, payload)
+	async function updateScore(
+		id: number,
+		payload: ConductorsScoreApiPatchPayload,
+	): Promise<ConductorsScore> {
+		const response = await apiClients.default.conductorsScoreApiPatch(
+			id,
+			payload,
+		)
 		const updated = response.data.ocs.data
-		applyMutation(updated.scoreId, (scores) => scores.map((score) => score.id === id ? updated : score))
+		applyMutation(updated.scoreId, (scores) =>
+			scores.map((score) => (score.id === id ? updated : score)),
+		)
 		return updated
 	}
 
 	async function deleteScore(id: number): Promise<void> {
-		const scoreId = [...scoresByScore.value.entries()].find(([, scores]) => scores.some((score) => score.id === id))?.[0]
+		const scoreId = [...scoresByScore.value.entries()].find(([, scores]) =>
+			scores.some((score) => score.id === id),
+		)?.[0]
 		await apiClients.default.conductorsScoreApiDelete(id)
 		if (scoreId !== undefined) {
-			applyMutation(scoreId, (scores) => scores.filter((score) => score.id !== id))
+			applyMutation(scoreId, (scores) =>
+				scores.filter((score) => score.id !== id),
+			)
 		}
 	}
 
 	function invalidate(scoreId?: number): void {
-		const ids = scoreId === undefined ? [...loadedByScore.value.keys(), ...scoresByScore.value.keys(), ...requests.keys()] : [scoreId]
+		const ids =
+			scoreId === undefined
+				? [
+						...loadedByScore.value.keys(),
+						...scoresByScore.value.keys(),
+						...requests.keys(),
+					]
+				: [scoreId]
 		for (const id of new Set(ids)) {
 			generations.set(id, (generations.get(id) ?? 0) + 1)
 			scoresByScore.value.delete(id)

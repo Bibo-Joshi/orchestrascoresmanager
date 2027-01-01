@@ -14,7 +14,9 @@
 							<ContentStateWrapper
 								:isEmpty="setlistsStore.drafts.length === 0"
 								:emptyText="t('No drafts')"
-								:emptyDescription="t('Create your first setlist draft')">
+								:emptyDescription="
+									t('Create your first setlist draft')
+								">
 								<template #emptyIcon>
 									<SetlistIcon :size="64" />
 								</template>
@@ -26,8 +28,15 @@
 										:editable="editable" />
 								</ul>
 							</ContentStateWrapper>
-							<NcNoteCard v-if="setlistsStore.hasPastDrafts" type="info" class="drafts-hint">
-								{{ t('Drafts with a past date are included in the Past section below') }}
+							<NcNoteCard
+								v-if="setlistsStore.hasPastDrafts"
+								type="info"
+								class="drafts-hint">
+								{{
+									t(
+										'Drafts with a past date are included in the Past section below',
+									)
+								}}
 							</NcNoteCard>
 						</template>
 					</ExpandableListItem>
@@ -65,12 +74,16 @@
 					:expanded="expandedSections.unscheduled"
 					:counterNumber="setlistsStore.unscheduledSetlists.length"
 					:bold="true"
-					@toggle="expandedSections.unscheduled = !expandedSections.unscheduled">
+					@toggle="
+						expandedSections.unscheduled = !expandedSections.unscheduled
+					">
 					<template #nested>
 						<ContentStateWrapper
 							:isEmpty="setlistsStore.unscheduledSetlists.length === 0"
 							:emptyText="t('No unscheduled setlists')"
-							:emptyDescription="t('Setlists without a start date will appear here')">
+							:emptyDescription="
+								t('Setlists without a start date will appear here')
+							">
 							<template #emptyIcon>
 								<SetlistIcon :size="64" />
 							</template>
@@ -96,7 +109,9 @@
 						<ContentStateWrapper
 							:isEmpty="setlistsStore.pastSetlists.length === 0"
 							:emptyText="t('No past setlists')"
-							:emptyDescription="t('Past performances will appear here')">
+							:emptyDescription="
+								t('Past performances will appear here')
+							">
 							<template #emptyIcon>
 								<SetlistIcon :size="64" />
 							</template>

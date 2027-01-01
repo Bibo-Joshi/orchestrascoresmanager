@@ -56,7 +56,10 @@ import { useScoreBookSidebarStore } from '@/stores/scoreBookSidebarStore'
 import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoreSidebarStore } from '@/stores/scoreSidebarStore'
 import { t } from '@/utils/l10n'
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
 
 interface Props {
 	scoreId: number
@@ -69,7 +72,10 @@ const scoreSidebarStore = useScoreSidebarStore()
 const scoreBookSidebarStore = useScoreBookSidebarStore()
 const scoreBooksStore = useScoreBooksStore()
 
-const composerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'composer')
+const composerAvailable = isScoreFieldAvailable(
+	loadScoreFieldAvailability(),
+	'composer',
+)
 
 const loading = ref(false)
 const error = ref(false)
@@ -108,9 +114,12 @@ onMounted(() => {
 	loadScoreBook()
 })
 
-watch(() => props.scoreBookId, () => {
-	loadScoreBook()
-})
+watch(
+	() => props.scoreBookId,
+	() => {
+		loadScoreBook()
+	},
+)
 </script>
 
 <style lang="scss" scoped>

@@ -56,7 +56,12 @@
 </template>
 
 <script setup lang="ts">
-import type { FolderCollection, Score, ScoreIndexed, Setlist } from '@/api/generated/openapi/data-contracts'
+import type {
+	FolderCollection,
+	Score,
+	ScoreIndexed,
+	Setlist,
+} from '@/api/generated/openapi/data-contracts'
 import type { EntityOption } from '@/composables/useEntitySelect'
 
 import { showError } from '@nextcloud/dialogs'
@@ -74,8 +79,15 @@ import { useScoreBooksStore } from '@/stores/scoreBooksStore'
 import { useScoresStore } from '@/stores/scoresStore'
 import { useSetlistEntriesStore } from '@/stores/setlistEntriesStore'
 import { t } from '@/utils/l10n'
-import { isScoreFieldAvailable, loadScoreFieldAvailability } from '@/utils/scoreFieldAvailability'
-import { formatDurationHHMMSS, parseDurationHHMMSS, restrictToTimeFormat as restrictInputToTimeFormat } from '@/utils/timeFormatUtils'
+import {
+	isScoreFieldAvailable,
+	loadScoreFieldAvailability,
+} from '@/utils/scoreFieldAvailability'
+import {
+	formatDurationHHMMSS,
+	parseDurationHHMMSS,
+	restrictToTimeFormat as restrictInputToTimeFormat,
+} from '@/utils/timeFormatUtils'
 
 interface Props {
 	setlist: Setlist
@@ -96,7 +108,10 @@ const setlistEntriesStore = useSetlistEntriesStore()
 const scoresStore = useScoresStore()
 const scoreBooksStore = useScoreBooksStore()
 
-const arrangerAvailable = isScoreFieldAvailable(loadScoreFieldAvailability(), 'arranger')
+const arrangerAvailable = isScoreFieldAvailable(
+	loadScoreFieldAvailability(),
+	'arranger',
+)
 
 /**
  * Entry type options for the first dropdown
@@ -106,7 +121,9 @@ const entryTypeOptions = [
 	{ label: t('Break'), value: 'break' as const },
 ]
 
-const selectedEntryType = ref<{ label: string, value: 'score' | 'break' } | null>(entryTypeOptions[0])
+const selectedEntryType = ref<{ label: string; value: 'score' | 'break' } | null>(
+	entryTypeOptions[0],
+)
 const selectedScore = ref<EntityOption<Score> | null>(null)
 const breakDurationStr = ref('')
 const fcvScoreOptions = ref<EntityOption<Score>[]>([])
@@ -132,9 +149,13 @@ function formatScoreLabel(score: Score): string {
 
 	const details = [
 		arrangerAvailable ? score.arranger : null,
-		score.scoreBook ? scoreBooksStore.getScoreBookById(score.scoreBook.id)?.title : null,
+		score.scoreBook
+			? scoreBooksStore.getScoreBookById(score.scoreBook.id)?.title
+			: null,
 	].filter((detail): detail is string => !!detail)
-	return details.length > 0 ? `${score.title} (${details.join(', ')})` : score.title
+	return details.length > 0
+		? `${score.title} (${details.join(', ')})`
+		: score.title
 }
 
 /**
@@ -142,12 +163,20 @@ function formatScoreLabel(score: Score): string {
  */
 const availableScoreOptions = computed(() => {
 	// If setlist has FCV and we've loaded FCV scores, use those
-	if (props.setlist.folderCollectionVersionId && fcvScoreOptions.value.length > 0) {
+	if (
+		props.setlist.folderCollectionVersionId
+		&& fcvScoreOptions.value.length > 0
+	) {
 		return fcvScoreOptions.value
 	}
 
 	// Otherwise, show all scores
-	return createScoreOptions(scoresStore.scoresSorted, false, undefined, formatScoreLabel)
+	return createScoreOptions(
+		scoresStore.scoresSorted,
+		false,
+		undefined,
+		formatScoreLabel,
+	)
 })
 
 /**
@@ -182,7 +211,9 @@ const isFormValid = computed(() => {
  *
  * @param option - The selected entry type option
  */
-function handleEntryTypeChange(option: { label: string, value: 'score' | 'break' } | null) {
+function handleEntryTypeChange(
+	option: { label: string; value: 'score' | 'break' } | null,
+) {
 	selectedEntryType.value = option
 	// Reset the other fields when changing type
 	selectedScore.value = null
@@ -205,9 +236,10 @@ function resetForm() {
 	// keep default
 	selectedEntryType.value = entryTypeOptions[0]
 	selectedScore.value = null
-	breakDurationStr.value = props.setlist.defaultModerationDuration !== null
-		? formatDurationHHMMSS(props.setlist.defaultModerationDuration)
-		: ''
+	breakDurationStr.value =
+		props.setlist.defaultModerationDuration !== null
+			? formatDurationHHMMSS(props.setlist.defaultModerationDuration)
+			: ''
 }
 
 /**
@@ -231,18 +263,27 @@ async function loadFcvScores() {
 
 	try {
 		// Get the folder collection version to find the folder collection ID
-		const versionResponse = await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(props.setlist.folderCollectionVersionId)
+		const versionResponse =
+			await apiClients.default.folderCollectionVersionApiGetFolderCollectionVersion(
+				props.setlist.folderCollectionVersionId,
+			)
 		const version = versionResponse.data.ocs.data
 
 		// Load the scores for this folder collection version
-		const scoresResponse = await apiClients.default.folderCollectionApiGetFolderCollectionScores(
-			version.folderCollectionId,
-			{ versionId: props.setlist.folderCollectionVersionId },
-		)
+		const scoresResponse =
+			await apiClients.default.folderCollectionApiGetFolderCollectionScores(
+				version.folderCollectionId,
+				{ versionId: props.setlist.folderCollectionVersionId },
+			)
 		const fcvScores = scoresResponse.data.ocs.data as (Score | ScoreIndexed)[]
 
 		// Build options from FCV scores
-		const options = createScoreOptions(fcvScores, false, undefined, formatScoreLabel)
+		const options = createScoreOptions(
+			fcvScores,
+			false,
+			undefined,
+			formatScoreLabel,
+		)
 
 		// Sort by title
 		options.sort((a, b) => a.entity.title.localeCompare(b.entity.title))
@@ -277,10 +318,13 @@ async function handleSubmit() {
 
 	try {
 		// Get the current entries to determine the next index
-		const currentEntries = setlistEntriesStore.getEntriesBySetlistId(props.setlist.id)
-		const nextIndex = currentEntries.length > 0
-			? Math.max(...currentEntries.map((e) => e.index)) + 10
-			: 0
+		const currentEntries = setlistEntriesStore.getEntriesBySetlistId(
+			props.setlist.id,
+		)
+		const nextIndex =
+			currentEntries.length > 0
+				? Math.max(...currentEntries.map((e) => e.index)) + 10
+				: 0
 
 		if (selectedEntryType.value?.value === 'score' && selectedScore.value) {
 			// Create score entry

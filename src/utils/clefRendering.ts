@@ -12,12 +12,15 @@ const types: Record<string, Record<number, string>> = {
  * Resolve configurations VexFlow can render without losing notation.
  * @param clef Clef configuration.
  */
-export function getClefRendering(clef: Pick<Clef, 'sign' | 'line' | 'octave'>): { type: string, annotation?: string } | undefined {
-	const type = clef.sign === 'TAB' && clef.line === null
-		? 'tab'
-		: clef.sign === 'percussion' && clef.line === null
-			? 'percussion'
-			: types[clef.sign]?.[clef.line ?? 0]
+export function getClefRendering(
+	clef: Pick<Clef, 'sign' | 'line' | 'octave'>,
+): { type: string; annotation?: string } | undefined {
+	const type =
+		clef.sign === 'TAB' && clef.line === null
+			? 'tab'
+			: clef.sign === 'percussion' && clef.line === null
+				? 'percussion'
+				: types[clef.sign]?.[clef.line ?? 0]
 	if (!type) {
 		return undefined
 	}
@@ -25,8 +28,12 @@ export function getClefRendering(clef: Pick<Clef, 'sign' | 'line' | 'octave'>): 
 	if (clef.octave === 0) {
 		return { type }
 	}
-	const annotation = ({ '-2': '15mb', '-1': '8vb', 1: '8va', 2: '15ma' } as Record<number, string>)[clef.octave]
-	return annotation && ['G', 'F'].includes(clef.sign) ? { type, annotation } : undefined
+	const annotation = (
+		{ '-2': '15mb', '-1': '8vb', 1: '8va', 2: '15ma' } as Record<number, string>
+	)[clef.octave]
+	return annotation && ['G', 'F'].includes(clef.sign)
+		? { type, annotation }
+		: undefined
 }
 
 /**
@@ -34,6 +41,15 @@ export function getClefRendering(clef: Pick<Clef, 'sign' | 'line' | 'octave'>): 
  * @param clef Clef configuration.
  */
 export function formatClef(clef: Pick<Clef, 'sign' | 'line' | 'octave'>): string {
-	const sign = clef.sign === 'percussion' ? t('Percussion') : clef.sign === 'TAB' ? t('Tablature') : clef.sign
-	return t('Sign: {sign}, line: {line}, octave: {octave}', { sign, line: clef.line ?? '–', octave: clef.octave })
+	const sign =
+		clef.sign === 'percussion'
+			? t('Percussion')
+			: clef.sign === 'TAB'
+				? t('Tablature')
+				: clef.sign
+	return t('Sign: {sign}, line: {line}, octave: {octave}', {
+		sign,
+		line: clef.line ?? '–',
+		octave: clef.octave,
+	})
 }

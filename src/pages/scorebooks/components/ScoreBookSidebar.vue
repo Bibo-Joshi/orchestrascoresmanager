@@ -1,25 +1,26 @@
 <template>
 	<NcAppSidebar
-		v-if="scoreBookSidebarStore.isOpen && scoreBookSidebarStore.selectedScoreBook"
+		v-if="
+			scoreBookSidebarStore.isOpen && scoreBookSidebarStore.selectedScoreBook
+		"
 		v-model="scoreBookSidebarStore.isOpen"
 		:name="scoreBookSidebarStore.selectedScoreBook.title"
 		:forceTabs="true"
 		@close="scoreBookSidebarStore.closeSidebar()">
-		<NcAppSidebarTab
-			id="scores"
-			:name="t('Scores')">
+		<NcAppSidebarTab id="scores" :name="t('Scores')">
 			<template #icon>
 				<ScoreIcon :size="20" />
 			</template>
-			<ScoreBookScoresList :scoreBookId="scoreBookSidebarStore.selectedScoreBook.id" />
+			<ScoreBookScoresList
+				:scoreBookId="scoreBookSidebarStore.selectedScoreBook.id" />
 		</NcAppSidebarTab>
-		<NcAppSidebarTab
-			id="foldercollections"
-			:name="t('Folder Collections')">
+		<NcAppSidebarTab id="foldercollections" :name="t('Folder Collections')">
 			<template #icon>
 				<FolderCollectionIcon :size="20" />
 			</template>
-			<EntityFolderCollectionsList type="scorebook" :entityId="scoreBookSidebarStore.selectedScoreBook.id" />
+			<EntityFolderCollectionsList
+				type="scorebook"
+				:entityId="scoreBookSidebarStore.selectedScoreBook.id" />
 		</NcAppSidebarTab>
 	</NcAppSidebar>
 </template>
