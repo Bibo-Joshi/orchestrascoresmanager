@@ -58,6 +58,7 @@
 
 <script setup lang="ts">
 import type { Score, ScoreBook } from '@/api/generated/openapi/data-contracts'
+import type { TableExportRef } from '@/composables/useCsvExport'
 
 import { loadState } from '@nextcloud/initial-state'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -88,7 +89,7 @@ const editable = ref<boolean>(!!loadState('orchestrascoresmanager', 'editable'))
 
 // Define interface for ScoresTable exposed methods
 interface ScoresTableRef {
-	tableRef: { exportAsCsv?: (fileName?: string) => boolean } | null
+	tableRef: TableExportRef
 }
 
 // Ref to access ScoresTable and its tableRef

@@ -10,6 +10,7 @@
 <script setup lang="ts">
 import type { CellValueChangedEvent, ColDef } from 'ag-grid-community'
 import type { ScoreBook } from '@/api/generated/openapi/data-contracts'
+import type { TableExportRef } from '@/composables/useCsvExport'
 
 import { showSuccess } from '@nextcloud/dialogs'
 import { markRaw, ref } from 'vue'
@@ -35,8 +36,7 @@ const tagsStore = useTagsStore()
 const { columnPin } = useBreakpoints()
 
 // Ref to access FullPageTable exposed methods
-type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean }
-const tableRef = ref<TableExportRef | null>(null)
+const tableRef = ref<TableExportRef>(null)
 
 // Define per-column edit handlers
 type ColumnEditHandler = (

@@ -114,6 +114,7 @@
 
 <script setup lang="ts">
 import type { FolderCollectionVersion, Score, ScoreBook, ScoreBookIndexed, ScoreIndexed } from '@/api/generated/openapi/data-contracts'
+import type { TableExportRef } from '@/composables/useCsvExport'
 
 import { loadState } from '@nextcloud/initial-state'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
@@ -171,7 +172,7 @@ const editable = ref<boolean>(!!loadState('orchestrascoresmanager', 'editable'))
 const searchText = ref<string | undefined>(undefined)
 
 // Ref to access ScoresTable and its tableRef
-const scoresTableRef = ref<{ tableRef: { exportAsCsv?: (fileName?: string) => boolean } | null } | null>(null)
+const scoresTableRef = ref<{ tableRef: TableExportRef } | null>(null)
 
 /**
  * Get folder collection from store by route parameter

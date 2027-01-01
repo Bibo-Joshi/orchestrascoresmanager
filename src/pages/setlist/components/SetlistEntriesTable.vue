@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import type { CellValueChangedEvent, ColDef, GridApi, RowDragEndEvent } from 'ag-grid-community'
 import type { FolderCollection, Score, Setlist, SetlistEntry } from '@/api/generated/openapi/data-contracts'
+import type { TableExportRef } from '@/composables/useCsvExport'
 import type { PdfColumnConfig, PdfColumnId } from '@/utils/pdfexport'
 import type { ScoreInfoField } from '@/utils/setlistScoreUtils'
 
@@ -80,8 +81,8 @@ const unavailableScoreColumns = new Set<string>((['difficulty', 'gemaIds'] as co
 	.filter((field) => !isScoreFieldAvailable(availableScoreFields, field)))
 
 // Ref to access FullPageTable exposed methods
-type TableExportRef = { exportAsCsv?: (fileName?: string) => boolean, getGridApi?: () => GridApi | null }
-const tableRef = ref<TableExportRef | null>(null)
+type SetlistTableRef = NonNullable<TableExportRef> & { getGridApi?: () => GridApi | null }
+const tableRef = ref<SetlistTableRef | null>(null)
 
 /**
  * Extended entry type for table display with computed fields
